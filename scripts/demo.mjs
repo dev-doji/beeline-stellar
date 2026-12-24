@@ -1,9 +1,9 @@
 // The whole product on Stellar testnet, in three short rounds. Needs only Node:
 //   npm install && npm run demo
-import { Keypair } from '@stellar/stellar-sdk'
+import { Keypair, Operation } from '@stellar/stellar-sdk'
 import {
-  Side, UNIT, USDC_CONTRACT, balance, call, contractLink, fundWithFriendbot, format, keySigner, networkTime, percent,
-  practiceAccount, read, stellarAsset, summary, txLink
+  Side, UNIT, USDC_CONTRACT, assetOf, balance, call, contractLink, fundWithFriendbot, format, holdings, keySigner,
+  networkTime, offerOperation, percent, practiceAccount, read, stellarAsset, submit, summary, tradeNow, txLink
 } from '../shared/testnet.js'
 import { START_NAV, createMarket, deployment } from './setup.mjs'
 
@@ -41,16 +41,17 @@ heading('Setting up')
 say('  Creating test accounts, buying test USDC and creating fresh contracts (about a minute)…')
 const admin = keySigner(Keypair.random())
 await fundWithFriendbot(admin.address)
-const { exit, fund, navFeed } = await createMarket(deployment().wasm, admin, { roundSecs: ROUND, voidWaitSecs: 20 })
-const [ada, bola, one, two] = await Promise.all([fund, fund, fund, fund].map((f) => practiceAccount(f)))
+const market = await createMarket(deployment().wasm, admin, { roundSecs: ROUND, voidWaitSecs: 20 })
+const { exit, fund, navFeed } = market
+const [ada, bola, one, two] = await Promise.all([1, 2, 3, 4].map(() => practiceAccount(market, ['BTBILL'])))
 const outsider = await practiceAccount()
 say(`  Market contract ${contractLink(exit)}`)
-say(`  Fund token      ${contractLink(fund)}  (stand-in)`)
+say(`  Fund asset      ${contractLink(fund)}  (stand-in)`)
 say(`  Fund value feed ${contractLink(navFeed)}  (stand-in)`)
 say('  USDC            Circle test USDC, priced by Reflector')
 
 const sell = (who, tokens, max_step) =>
-  step(`sells ${tokens} fund tokens, accepting up to ${percent(max_step)} off`,
+  step(`sells ${tokens} fund units, accepting up to ${percent(max_step)} off`,
     call(exit, 'sell', { from: who.address, units: BigInt(tokens) * UNIT, max_step }, who.signer))
 const buy = (who, dollars, min_step) =>
   step(`offers $${dollars}, wanting ${percent(min_step)} off`,
@@ -105,5 +106,16 @@ await step('anyone can now cancel the round', call(exit, 'cancel_round', {}, out
 await Promise.all([collect(3, ada, Side.Sell, 'Ada'), collect(3, two, Side.Buy, 'Second buyer')])
 check((await balance(fund, ada.address)) === before, 'Ada has every fund token back')
 check((await balance(USDC_CONTRACT, two.address)) === cashBefore, 'The buyer has all their USDC back')
+
+heading('Trading at once on Stellar\'s exchange')
+const bill = assetOf(market, 'BTBILL')
+await step('Ada offers 100 fund units for sale at $1.05 each',
+  submit(ada.signer, [offerOperation(bill, false, 100n * UNIT, START_NAV)]))
+await submit(outsider.signer, [Operation.changeTrust({ asset: bill })])
+const blocked = await tradeNow(outsider.signer, bill, true, 10n * UNIT, 0n).then(() => null, (e) => e)
+check(/not approved/.test(blocked?.message), `The exchange itself refuses an unapproved buyer: "${blocked?.message}"`)
+const held = (await holdings(one.address, market)).assets.BTBILL.units
+await step('an approved buyer spends $52.50 and is filled at once', tradeNow(one.signer, bill, true, (525n * UNIT) / 10n, 49n * UNIT))
+check((await holdings(one.address, market)).assets.BTBILL.units - held === 50n * UNIT, 'The buyer received 50 units')
 
 heading(`Done: ${checks} checks passed in ${Math.round((Date.now() - started) / 1000)}s`)

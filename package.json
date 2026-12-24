@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "demo": "node scripts/demo.mjs",
+    "market": "node scripts/market.mjs",
     "dev": "npm run dev -w web",
     "build": "npm run build -w web",
     "build:contracts": "stellar contract build --out-dir build",

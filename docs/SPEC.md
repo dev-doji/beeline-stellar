@@ -5,24 +5,32 @@
 ## Parts
 
 ```
- web app ──┐                          ┌── fund token (SEP-41) + approved list
-           ├── Exit contract (Rust) ──┼── USDC (Stellar Asset Contract)
- demo CLI ─┘                          ├── fund value feed (SEP-40)
-                                      └── USDC/USD feed (SEP-40, Reflector)
+             ┌── Stellar's exchange ── tokenized assets / USDC          (trade now)
+ web app ────┤
+ demo CLI ───┴── Exit contract ──┬── fund asset (Stellar Asset Contract, approval required)
+                                 ├── USDC (Stellar Asset Contract)
+                                 ├── fund value feed (SEP-40)
+                                 └── USDC/USD feed (SEP-40, Reflector)
 ```
 
 | Part | Built with | Ours? |
 |---|---|---|
+| Assets BTBILL, ACME, ZUMA | Stellar assets with approval required and revocable, each with its asset contract | Issued by us, stand-ins |
+| Trading at once | Stellar's built-in exchange: path payments and offers, read through Horizon | No |
 | `exit` contract | Soroban Rust SDK 30.0.0 | Yes |
-| `test-fund` contract: token and approved list | Soroban Rust SDK 30.0.0 | Yes, stand-in |
-| `test-nav` contract: publishes the fund value, fixed or growing at a set yearly rate | SEP-40 `lastprice` and `decimals` | Yes, stand-in |
+| `test-gate` contract: admin of the three assets. `join` approves the caller and gives up to 10,000 units; `admit` (admin only) approves a contract | Soroban Rust SDK 30.0.0 | Yes, stand-in |
+| `test-nav` contract: publishes values, fixed or growing at a set yearly rate | SEP-40 `lastprice` and `decimals` | Yes, stand-in |
 | USDC/USD price | Reflector testnet, `CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63`, asset `Other("USDC")`, 14 decimals, updates every 300 s | No |
+| Market maker | `scripts/market.mjs` posts three offers each side around each value | Yes, stand-in |
 | Web app | Vite, React, JavaScript SDK 17.4.0, Varial | Yes |
-| Demo script | Node 22.12 or later | Yes |
 
-OpenZeppelin's Stellar contracts were the first choice for the token, but the release we found needs SDK 28, so the stand-in is written directly.
+One `exit` contract serves one fund. It has no upgrade function and no owner who can move funds. Only the fund has exit rounds; stocks trade on the exchange only.
 
-One `exit` contract serves one fund token. It has no upgrade function and no owner who can move funds.
+## Trading at once
+
+- **Best price** is a `pathPaymentStrictSend`: it trades against existing offers or not at all. The app quotes from the order book and refuses a result more than 0.5% worse.
+- **My price** is a `manageBuyOffer` or `manageSellOffer`. Whatever does not match waits on the exchange until taken or cancelled.
+- The exchange enforces approval: an account the issuer has not approved cannot receive the asset.
 
 ## Settings, fixed at deployment
 
@@ -129,9 +137,9 @@ Leftover dust stays in the contract. Amounts use `i128` with 7 decimals and chec
 
 ## Approved holders
 
-`buy` asks the fund's approved list whether the buyer may hold the token. The exit contract itself must also be on the list, because it holds tokens during a round.
+`buy` asks the fund's asset contract whether the buyer is `authorized`; no trustline counts as no. The exit contract itself must also be authorized, because it holds units during a round.
 
-If a buyer loses approval before collecting, the transfer fails and their tokens stay claimable until approval returns. Other users are unaffected. We document this and do not solve it now.
+If a buyer loses approval before collecting, the transfer fails and their units stay claimable until approval returns. Other users are unaffected. An issuer could also freeze the exit contract's own balance. We document both and do not solve them now.
 
 ## Threats and answers
 
@@ -162,29 +170,27 @@ Two throwaway Python drafts were run on 24 December. One checked seller limits o
 
 | Screen | Shows |
 |---|---|
-| Round | Countdown, fund value and its age, both price checks, totals, estimated result |
-| Sell / Buy | Amount, discount limit, plain-words summary before signing |
-| Receipt | Sold, average price, discount, returned, transaction link |
+| Markets | Every asset: published value, best buy and sell, your holding |
+| Asset, trade now | Offers on both sides, buy or sell at the best price or your own, your open offers |
+| Asset, exit round (fund only) | Countdown, price checks, order form, estimate, receipts |
+| Portfolio | Holdings and their value, open offers, exit orders |
 
-Two ways to sign: a **practice wallet**, a testnet key made in the browser and funded automatically, so anyone can try the app without installing anything; or the Varial extension. An "Add a practice buyer" button places a real testnet order from a second practice key, for people testing alone.
+Two ways to sign: a **practice wallet**, a testnet key made in the browser and funded automatically, or the Varial extension. **Get approved** adds the trustline and asks the approval desk. An "Add a practice buyer" button places a real testnet exit order from a second practice key.
 
-A banner on every screen says that this is testnet and that the fund and its value are stand-ins.
+A banner on every screen says that this is testnet and that the assets and their values are made up.
 
 ## Repository
 
-A new public repository, separate from the Elysium work:
-
 ```
-contracts/exit/   contracts/test-fund/   contracts/test-nav/
+contracts/exit/   contracts/test-gate/   contracts/test-nav/
 model/            reference model and cross-check
 shared/           testnet code used by the app and the scripts
-web/              app
-scripts/demo.mjs  one-command demo
+web/              landing page and app
+scripts/          deploy, market maker, demo, tests
 docs/             PRD.md, SPEC.md
-README.md         what it is, how to run, contract IDs, stand-ins, earlier work
 ```
 
-The demo script creates and funds test accounts, runs three rounds and prints links: a normal round, a crowded round with little cash, and one with an old fund value that is refused, cancelled and refunded. Keys are generated locally and never committed. Circle's test USDC is bought with test XLM on the testnet exchange, so no manual faucet step is needed.
+The demo creates test accounts and its own contracts, runs three exit rounds, then trades on the exchange. Keys are generated locally and never committed. Circle's test USDC is bought with test XLM, so no manual faucet step is needed.
 
 ## Schedule
 

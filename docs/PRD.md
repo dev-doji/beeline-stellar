@@ -4,7 +4,9 @@
 
 ## In one line
 
-A daily market where holders of a tokenized fund can sell for stablecoins, and everyone who sells that day gets the same price.
+A place on Stellar to buy and sell tokenized assets, where fund holders can also leave through a daily round that gives every seller the same price.
+
+**Scope added on 24 December:** trading at any time on Stellar's built-in exchange for one made-up fund and two made-up stocks, with markets, asset and portfolio screens. The exit round below is the core feature inside it. The sections that follow describe the exit round.
 
 ## What we are building
 

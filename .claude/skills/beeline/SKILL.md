@@ -12,7 +12,8 @@ Read `GOAL.md` for what counts as done, and `docs/SPEC.md` before changing behav
 | Path | Holds |
 |---|---|
 | `contracts/exit/` | The market contract (Rust, Soroban) |
-| `contracts/test-fund/`, `contracts/test-nav/` | Stand-in fund token and fund value feed |
+| `contracts/test-gate/`, `contracts/test-nav/` | Stand-in approval desk and value feed |
+| `scripts/market.mjs` | Stand-in market maker on Stellar's exchange |
 | `model/` | Python reference model, cross-checked against the contract |
 | `web/` | Web app |
 | `scripts/demo.mjs` | One-command demo |

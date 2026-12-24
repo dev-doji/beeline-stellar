@@ -26,7 +26,7 @@ export const ERRORS = {
   1006: 'This round has closed. Settle it to start the next one.',
   1007: 'This round is still open.',
   1008: 'It is too early to cancel this round.',
-  1009: 'This account is not approved to hold the fund token.',
+  1009: 'This account is not approved to hold this asset.',
   1010: 'You already have an order this round with a different discount. Use the same one.',
   1011: 'There is no order to act on.',
   1012: 'This order has already been collected.',
@@ -129,30 +129,155 @@ export async function fundWithFriendbot(address) {
   await server.fundAddress(address)
 }
 
-/** Let the account hold test USDC, and buy some with test XLM on Stellar's exchange. */
-export async function getUsdc(signer, xlm = '4000') {
+/** Why Stellar's exchange said no, in plain words. */
+export const TRADE_ERRORS = {
+  op_under_dest_min: 'The price moved, or there are not enough offers for that amount. Try a smaller one.',
+  op_too_few_offers: 'There are not enough offers for that amount.',
+  op_underfunded: 'You do not have enough for that.',
+  op_not_authorized: 'This account is not approved for this asset.',
+  op_src_not_authorized: 'This account is not approved for this asset.',
+  op_no_trust: 'This account is not approved for this asset.',
+  op_src_no_trust: 'This account is not approved for this asset.',
+  op_buy_not_authorized: 'This account is not approved for this asset.',
+  op_sell_not_authorized: 'This account is not approved for this asset.',
+  op_buy_no_trust: 'This account is not approved for this asset.',
+  op_sell_no_trust: 'This account is not approved for this asset.',
+  op_cross_self: 'That would trade with your own offer. Cancel that offer first.',
+  op_low_reserve: 'Not enough test XLM to keep another offer open.',
+  op_line_full: 'That is more than this account can hold.'
+}
+
+/** Sign and send ordinary (non-contract) operations in one transaction. Returns `{ hash }`. */
+export async function submit(signer, operations) {
   const account = await horizon.loadAccount(signer.address)
-  const transaction = new TransactionBuilder(account, { fee: String(Number(BASE_FEE) * 100), networkPassphrase: PASSPHRASE })
-    .addOperation(Operation.changeTrust({ asset: USDC }))
-    .addOperation(Operation.pathPaymentStrictSend({
-      sendAsset: Asset.native(), sendAmount: xlm, destination: signer.address, destAsset: USDC, destMin: '1'
-    }))
-    .setTimeout(300) // generous, because computer clocks can be a minute off
-    .build()
+  const builder = new TransactionBuilder(account, { fee: String(Number(BASE_FEE) * 100), networkPassphrase: PASSPHRASE })
+  for (const operation of operations) builder.addOperation(operation)
+  const transaction = builder.setTimeout(300).build() // generous, because computer clocks can be a minute off
   const { signedTxXdr } = await signer.signTransaction(transaction.toXDR(), {
     networkPassphrase: PASSPHRASE, address: signer.address
   })
-  const signed = TransactionBuilder.fromXDR(signedTxXdr, PASSPHRASE)
-  return (await horizon.submitTransaction(signed)).hash
+  try {
+    const sent = await horizon.submitTransaction(TransactionBuilder.fromXDR(signedTxXdr, PASSPHRASE))
+    return { hash: sent.hash }
+  } catch (cause) {
+    const codes = cause.response?.data?.extras?.result_codes
+    const code = codes?.operations?.find((c) => c !== 'op_success') ?? codes?.transaction
+    const error = new Error(TRADE_ERRORS[code] ?? (code ? `Stellar refused the transaction (${code}).` : cause.message))
+    error.code = code
+    throw error
+  }
 }
 
-/** A new account with test XLM, test USDC and, if a fund is given, approval and fund tokens. */
-export async function practiceAccount(fund, keypair = Keypair.random()) {
+/** Let the account hold test USDC and any `trust` assets, and buy USDC with test XLM. */
+export async function getUsdc(signer, { xlm = '4000', trust = [] } = {}) {
+  return submit(signer, [
+    ...[USDC, ...trust].map((asset) => Operation.changeTrust({ asset })),
+    Operation.pathPaymentStrictSend({
+      sendAsset: Asset.native(), sendAmount: xlm, destination: signer.address, destAsset: USDC, destMin: '1'
+    })
+  ])
+}
+
+export const assetOf = (market, code) => new Asset(code, market.issuer)
+
+/** What `join` gives a practice account. */
+export const GRANT = 10_000n * UNIT
+
+/** A new account with test XLM and USDC. Given a market, it is also approved for `codes` and gets units. */
+export async function practiceAccount(market, codes = [], keypair = Keypair.random()) {
   const signer = keySigner(keypair)
   await fundWithFriendbot(signer.address)
-  await getUsdc(signer)
-  if (fund) await call(fund, 'faucet', { to: signer.address }, signer)
+  await getUsdc(signer, { trust: codes.map((code) => assetOf(market, code)) })
+  for (const code of codes) {
+    const { contract: token } = market.assets.find((a) => a.code === code)
+    await call(market.gate, 'join', { asset: token, who: signer.address, amount: GRANT }, signer)
+  }
   return { keypair, signer, address: signer.address }
+}
+
+/** Amounts on the classic ledger are decimal strings with 7 places. */
+export const decimal = (units) => `${units / UNIT}.${String(units % UNIT).padStart(7, '0')}`
+
+/** Offers from others on Stellar's exchange, best first. `amount` is in asset units. */
+export async function orderBook(asset) {
+  const book = await horizon.orderbook(asset, USDC).call()
+  const level = (amountOf) => ({ price, amount }) => {
+    const p = toUnits(Number(price).toFixed(7))
+    return { price: p, amount: amountOf(toUnits(amount), p) }
+  }
+  return {
+    asks: book.asks.map(level((amount) => amount)),
+    bids: book.bids.map(level((cash, price) => (cash * UNIT) / price)) // bids are quoted in USDC
+  }
+}
+
+/**
+ * What trading now would give, walking the order book. Buying spends `amount` USDC and
+ * returns asset units; selling spends asset units and returns USDC. `filled` says
+ * whether the offers cover the whole amount.
+ */
+export function quote(book, buying, amount) {
+  let left = amount
+  let got = 0n
+  for (const { price, amount: size } of buying ? book.asks : book.bids) {
+    if (left === 0n) break
+    const takes = buying ? (size * price) / UNIT : size
+    const used = left < takes ? left : takes
+    got += buying ? (used * UNIT) / price : (used * price) / UNIT
+    left -= used
+  }
+  return { got, filled: left === 0n && got > 0n }
+}
+
+/** Trade at once against existing offers, or not at all. */
+export function tradeNow(signer, asset, buying, amount, minimum) {
+  return submit(signer, [Operation.pathPaymentStrictSend({
+    sendAsset: buying ? USDC : asset, sendAmount: decimal(amount), destination: signer.address,
+    destAsset: buying ? asset : USDC, destMin: decimal(minimum > 0n ? minimum : 1n)
+  })])
+}
+
+/** Leave an offer on the exchange for `amount` asset units at `price` USDC each. */
+export function offerOperation(asset, buying, amount, price) {
+  return buying
+    ? Operation.manageBuyOffer({ selling: USDC, buying: asset, buyAmount: decimal(amount), price: decimal(price) })
+    : Operation.manageSellOffer({ selling: asset, buying: USDC, amount: decimal(amount), price: decimal(price) })
+}
+
+export const cancelOperation = (offer) => Operation.manageSellOffer({
+  selling: offer.selling, buying: offer.buying, amount: '0', price: offer.price, offerId: offer.id
+})
+
+const toAsset = (a) => (a.asset_type === 'native' ? Asset.native() : new Asset(a.asset_code, a.asset_issuer))
+
+/** The account's open offers, described from the asset's side. */
+export async function openOffers(address) {
+  const { records } = await horizon.offers().forAccount(address).limit(100).call()
+  return records.map((r) => {
+    const selling = toAsset(r.selling)
+    const buying = toAsset(r.buying)
+    const isBuy = selling.equals(USDC)
+    // A buy offer is stored as USDC for sale, priced in asset per USDC.
+    const price = toUnits(isBuy ? (r.price_r.d / r.price_r.n).toFixed(7) : Number(r.price).toFixed(7))
+    const amount = isBuy ? (toUnits(r.amount) * UNIT) / price : toUnits(r.amount)
+    return { id: r.id, selling, buying, price: r.price_r, side: isBuy ? 'buy' : 'sell',
+      asset: isBuy ? buying : selling, each: price, amount }
+  })
+}
+
+/** XLM, USDC and asset holdings of an account, and which assets it is approved for. */
+export async function holdings(address, market) {
+  const account = await horizon.loadAccount(address).catch((e) => {
+    if (e.response?.status === 404) return { balances: [] } // not created yet
+    throw e
+  })
+  const line = (asset) => account.balances.find((b) => b.asset_code === asset.code && b.asset_issuer === asset.issuer)
+  const assets = Object.fromEntries(market.assets.map(({ code }) => {
+    const found = line(assetOf(market, code))
+    return [code, { approved: Boolean(found?.is_authorized), units: found ? toUnits(found.balance) : 0n }]
+  }))
+  const usdc = line(USDC)
+  return { usdc: usdc ? toUnits(usdc.balance) : 0n, assets }
 }
 
 /** USDC or fund token balance, in base units. */

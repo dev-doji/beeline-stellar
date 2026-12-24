@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { BASE_FEE, Keypair, Operation, TransactionBuilder, hash } from '@stellar/stellar-sdk'
 import { PASSPHRASE, contractLink, fundWithFriendbot, keySigner, server } from '../shared/testnet.js'
-import { createMarket } from './setup.mjs'
+import { ASSETS, createMarket } from './setup.mjs'
 
 const root = new URL('../', import.meta.url)
 
@@ -30,11 +30,11 @@ mkdirSync(new URL('.keys/', root), { recursive: true })
 writeFileSync(new URL('.keys/testnet-admin.txt', root), admin.secret())
 
 const wasm = {}
-for (const name of ['exit', 'test_fund', 'test_nav']) {
+for (const name of ['exit', 'test_gate', 'test_nav']) {
   wasm[name] = await upload(name, admin)
   console.log(`uploaded ${name}: ${wasm[name]}`)
 }
-const market = await createMarket(wasm, keySigner(admin), { roundSecs: 300, voidWaitSecs: 300 })
+const market = await createMarket(wasm, keySigner(admin), { roundSecs: 300, voidWaitSecs: 300, assets: ASSETS })
 mkdirSync(new URL('deployments/', root), { recursive: true })
 writeFileSync(
   new URL('deployments/testnet.json', root),

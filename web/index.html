@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A daily market where holders of a tokenized fund sell for USDC, all at the same price. Running on Stellar testnet." />
+    <meta name="description" content="Buy and sell tokenized assets with USDC on Stellar testnet, with exit rounds where every seller gets the same price." />
     <meta name="theme-color" content="#16162a" />
     <link rel="icon" href="/icon.svg" />
-    <title>Beeline: one price for everyone who exits</title>
+    <title>Beeline: trade tokenized assets on Stellar</title>
   </head>
   <body>
     <nav class="nav" aria-label="Main">
@@ -19,12 +19,12 @@
 
     <header class="hero">
       <div>
-        <p class="kicker">exit market for tokenized funds · stellar testnet</p>
-        <h1>One price<br />for every <mark>exit.</mark></h1>
-        <p class="sub">First in line gets nothing extra.</p>
-        <p class="lead">Holders of a tokenized fund sell for USDC in daily rounds. Every accepted seller in a round gets the same price and sells the same share of their order.</p>
+        <p class="kicker">tokenized assets · stellar testnet</p>
+        <h1>Trade it.<br />Or <mark>exit</mark><br />together.</h1>
+        <p class="sub">One price for everyone in the round.</p>
+        <p class="lead">Buy and sell tokenized funds and stocks with USDC on Stellar. When many holders want out of a fund at once, an exit round gives every accepted seller the same price and the same sold share.</p>
         <p class="buttons"><a class="button primary" href="/trade/">Open app</a><a class="button" href="#how">How it works</a></p>
-        <p class="small">test money only · the fund and its value are stand-ins</p>
+        <p class="small">test money only · every asset and value is made up</p>
       </div>
 
       <figure class="example" aria-label="A worked example of one round">
@@ -36,6 +36,14 @@
     </header>
 
     <main>
+      <section aria-labelledby="ways-title">
+        <h2 id="ways-title">Two ways<br /><span>to trade.</span></h2>
+        <ul class="ways">
+          <li class="card"><h3>Trade now</h3><p>Take the best offer on Stellar's own exchange, or leave an offer at your price. For buying, selling and small amounts.</p></li>
+          <li class="card dark"><h3>Exit round</h3><p>Orders are collected, then settled together near the fund's published value. For selling a lot, or when many sell at once.</p></li>
+        </ul>
+      </section>
+
       <section class="why" aria-labelledby="why-title">
         <h2 id="why-title">When everyone wants out,<br /><span>the queue decides.</span></h2>
         <ul>
@@ -46,7 +54,7 @@
       </section>
 
       <section id="how" aria-labelledby="how-title">
-        <h2 id="how-title">Order.<br /><span>Settle. Collect.</span></h2>
+        <h2 id="how-title">In an exit round:<br /><span>order, settle, collect.</span></h2>
         <ol class="steps">
           <li><b>1</b><h3>Set your limit</h3><p>Sellers lock tokens and set the largest discount they accept. Buyers lock USDC and set the discount they want. Both run from 0% to 2% below the fund's published value.</p></li>
           <li><b>2</b><h3>The round settles</h3><p>Anyone can settle a closed round. The contract checks the prices, then uses the cheapest buyers first.</p></li>
@@ -57,16 +65,17 @@
       <section id="real" aria-labelledby="real-title">
         <h2 id="real-title">What works<br /><span>today.</span></h2>
         <dl class="status">
-          <div><dt class="yes">On testnet</dt><dd><strong>The market contract</strong>Orders, settlement, receipts and refunds. It has no owner and can't be upgraded. <a data-contract="exit">See the contract</a></dd></div>
+          <div><dt class="yes">On testnet</dt><dd><strong>Buying and selling</strong>Real trades on Stellar's exchange, between accounts approved to hold the asset.</dd></div>
+          <div><dt class="yes">On testnet</dt><dd><strong>The exit round contract</strong>Orders, settlement, receipts and refunds. It has no owner and can't be upgraded. <a data-contract="exit">See the contract</a></dd></div>
           <div><dt class="yes">On testnet</dt><dd><strong>USDC price check</strong>Read from Reflector's testnet oracle before a round settles.</dd></div>
-          <div><dt class="standin">Stand-in</dt><dd><strong>The fund token and its value</strong>We made both so the market can be tried. No real fund is involved.</dd></div>
+          <div><dt class="standin">Stand-in</dt><dd><strong>The assets, their values and the offers</strong>One fund and two stocks, all made up. A script of ours posts the offers, so there is someone to trade with.</dd></div>
           <div><dt class="no">Not done</dt><dd><strong>Audit and mainnet</strong>Nothing here has been audited, and no real money can be used.</dd></div>
         </dl>
       </section>
 
       <section class="cta">
-        <h2>Try a round.</h2>
-        <p>The app can make a practice wallet in your browser and add a practice buyer. A round lasts up to five minutes.</p>
+        <h2>Try it.</h2>
+        <p>The app can make a practice wallet in your browser. Trades happen in seconds; an exit round lasts up to five minutes.</p>
         <a class="button primary" href="/trade/">Open app</a>
       </section>
     </main>

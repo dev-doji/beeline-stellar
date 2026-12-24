@@ -5,8 +5,8 @@ export function Orders({ state, account, wallet, now, busy, send }) {
   const orders = account?.orders ?? []
   return (
     <section className="panel orders" aria-labelledby="orders-title">
-      <h2 id="orders-title">Your orders</h2>
-      {account && orders.length === 0 && <p className="note">None yet. Your orders and receipts will appear here.</p>}
+      <h2 id="orders-title">Your exit orders</h2>
+      {account && orders.length === 0 && <p className="note">None yet. Your exit orders and receipts will appear here.</p>}
       {!account && <p className="note">Loading…</p>}
       <ul>
         {orders.map((entry) => (

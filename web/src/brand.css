@@ -48,5 +48,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 500; line-height: 1.15; l
 @media (max-width: 720px) {
   .nav { width: calc(100% - 16px); margin-top: 8px; }
   .nav .rule, .nav .optional { display: none; }
+  .nav .button { padding-inline: 10px; }
   .nav .brand { margin-right: auto; }
 }

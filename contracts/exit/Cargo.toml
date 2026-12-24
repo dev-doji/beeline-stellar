@@ -14,5 +14,4 @@ soroban-sdk = { workspace = true }
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
-test-fund = { path = "../test-fund" }
 test-nav = { path = "../test-nav" }

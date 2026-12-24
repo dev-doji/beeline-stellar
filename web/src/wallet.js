@@ -1,7 +1,9 @@
 // Two ways to sign: a practice wallet kept in this browser, or the Varial extension.
 import { Keypair } from '@stellar/stellar-sdk'
 import * as varial from '@stellar/freighter-api'
-import { PASSPHRASE, call, fundWithFriendbot, getUsdc, keySigner, server } from '../../shared/testnet.js'
+import { Operation } from '@stellar/stellar-sdk'
+import { GRANT, PASSPHRASE, UNIT, assetOf, call, fundWithFriendbot, getUsdc, keySigner, server, submit } from '../../shared/testnet.js'
+import market from '../../deployments/testnet.json'
 
 const PRACTICE = 'beeline-practice-key'
 const PARTNER = 'beeline-practice-buyer-key'
@@ -41,13 +43,23 @@ export async function varialWallet() {
   }
 }
 
-/** Test XLM, test USDC, approval to hold the fund token, and some of it. */
-export async function getTestMoney(signer, fund, report = () => {}) {
+/** Test XLM, test USDC, approval to hold the fund, and some of it. */
+export async function getTestMoney(signer, report = () => {}) {
   report('Creating the account…')
   const exists = await server.getAccount(signer.address).then(() => true, () => false)
   if (!exists) await fundWithFriendbot(signer.address)
   report('Buying test USDC…')
-  await getUsdc(signer)
-  report('Getting fund tokens…')
-  await call(fund, 'faucet', { to: signer.address }, signer)
+  const fund = market.assets[0]
+  await getUsdc(signer, { trust: [assetOf(market, fund.code)] })
+  report(`Getting ${fund.code}…`)
+  await call(market.gate, 'join', { asset: fund.contract, who: signer.address, amount: GRANT }, signer)
+}
+
+/** Allow the account to hold an asset, then ask the stand-in approval desk to approve it. */
+export async function approve(signer, asset, report = () => {}) {
+  report(`Adding ${asset.code} to your wallet…`)
+  await submit(signer, [Operation.changeTrust({ asset: assetOf(market, asset.code) })])
+  report('Asking for approval…')
+  const amount = asset.kind === 'fund' ? GRANT : 100n * UNIT
+  return call(market.gate, 'join', { asset: asset.contract, who: signer.address, amount }, signer)
 }

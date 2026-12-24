@@ -11,19 +11,17 @@ mod storage;
 mod test;
 pub mod types;
 
-use soroban_sdk::{contract, contractclient, contractimpl, token::TokenClient, Address, Env};
+use soroban_sdk::{
+    contract, contractimpl,
+    token::{StellarAssetClient, TokenClient},
+    Address, Env,
+};
 
 use clearing::{MAX_NAV, MAX_TOTAL, MIN_NAV, STEPS, UNIT};
 use types::{
     Collected, Config, Error, Order, Ordered, Preview, Receipt, Round, RoundSettled, RoundCancelled,
     SellCancelled, Side, Status,
 };
-
-/// How we ask the fund who may hold its token.
-#[contractclient(name = "ApprovedClient")]
-pub trait ApprovedList {
-    fn allowed(env: Env, account: Address) -> bool;
-}
 
 #[contract]
 pub struct Exit;
@@ -79,7 +77,9 @@ impl Exit {
         if cash < cfg.min_order {
             return Err(Error::TooSmall);
         }
-        if !ApprovedClient::new(&env, &cfg.fund).allowed(&from) {
+        // The fund is a Stellar asset that needs approval. No trustline also means no.
+        let approved = StellarAssetClient::new(&env, &cfg.fund).try_authorized(&from);
+        if !matches!(approved, Ok(Ok(true))) {
             return Err(Error::NotApproved);
         }
         add_order(&env, &cfg, &from, Side::Buy, cash, min_step)?;

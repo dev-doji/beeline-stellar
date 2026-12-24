@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import { Side, format, payout, percent, summary, toUnits } from './testnet.js'
+import { Side, UNIT, decimal, format, payout, percent, quote, summary, toUnits } from './testnet.js'
 
 test('amounts are read exactly', () => {
   assert.equal(toUnits('1,234.5'), 12_345_000_000n)
@@ -36,4 +36,13 @@ test('payouts match the Python model on every cross-check round', () => {
     assert.deepEqual(paid(sellers, Side.Sell).map((r) => [r.usdc, r.tokens]), pairs(sellerPaid))
     assert.deepEqual(paid(buyers, Side.Buy).map((r) => [r.tokens, r.usdc]), pairs(buyerPaid))
   }
+})
+
+test('a quote walks the offers, best first, and says when they run out', () => {
+  const book = { asks: [{ price: 2n * UNIT, amount: 5n * UNIT }, { price: 4n * UNIT, amount: 5n * UNIT }], bids: [{ price: UNIT, amount: 3n * UNIT }] }
+  assert.deepEqual(quote(book, true, 14n * UNIT), { got: 6n * UNIT, filled: true }) // $10 buys 5, $4 buys 1
+  assert.deepEqual(quote(book, true, 31n * UNIT), { got: 10n * UNIT, filled: false })
+  assert.deepEqual(quote(book, false, 3n * UNIT), { got: 3n * UNIT, filled: true })
+  assert.equal(quote(book, false, 4n * UNIT).filled, false)
+  assert.equal(decimal(12_345_678n), '1.2345678')
 })

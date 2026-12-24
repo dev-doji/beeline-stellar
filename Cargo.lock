@@ -733,7 +733,6 @@ name = "exit"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
- "test-fund",
  "test-nav",
 ]
 
@@ -1845,15 +1844,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "soroban-token-sdk"
-version = "30.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2986fc733093967b358c42f2dec244c30eda4ff6eae81e586f3d5aa4f56161f"
-dependencies = [
- "soroban-sdk",
-]
-
-[[package]]
 name = "soroban-wasmi"
 version = "29.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1976,11 +1966,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "test-fund"
+name = "test-gate"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",
- "soroban-token-sdk",
 ]
 
 [[package]]

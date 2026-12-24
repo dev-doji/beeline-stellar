@@ -1,12 +1,11 @@
 extern crate std;
 
 use soroban_sdk::{
-    testutils::{Address as _, Ledger as _},
+    testutils::{Address as _, IssuerFlags, Ledger as _},
     token::{StellarAssetClient, TokenClient},
     Address, Env, IntoVal, Symbol,
 };
 use std::{vec, vec::Vec};
-use test_fund::{TestFund, TestFundClient};
 use test_nav::{Asset as FeedAsset, TestNav, TestNavClient};
 
 use crate::clearing::{self, STEPS, UNIT};
@@ -22,7 +21,7 @@ const LOTS: i128 = 1_000_000_000 * UNIT;
 struct World {
     env: Env,
     exit: ExitClient<'static>,
-    fund: TestFundClient<'static>,
+    fund: TokenClient<'static>,
     usdc: TokenClient<'static>,
     nav_feed: TestNavClient<'static>,
     usdc_feed: TestNavClient<'static>,
@@ -39,7 +38,11 @@ impl World {
         env.mock_all_auths();
         env.ledger().set_timestamp(START);
         let admin = Address::generate(&env);
-        let fund = TestFundClient::new(&env, &env.register(TestFund, (&admin,)));
+        // The fund is a Stellar asset that only approved accounts may hold.
+        let asset = env.register_stellar_asset_contract_v2(admin.clone());
+        asset.issuer().set_flag(IssuerFlags::RequiredFlag);
+        asset.issuer().set_flag(IssuerFlags::RevocableFlag);
+        let fund = TokenClient::new(&env, &asset.address());
         let usdc = env.register_stellar_asset_contract_v2(admin.clone()).address();
         let nav_feed = TestNavClient::new(&env, &env.register(TestNav, (&admin,)));
         let usdc_feed = TestNavClient::new(&env, &env.register(TestNav, (&admin,)));
@@ -59,7 +62,7 @@ impl World {
         };
         change(&env, &mut cfg);
         let exit = ExitClient::new(&env, &env.register(Exit, (cfg.clone(), NAV)));
-        fund.set_allowed(&exit.address, &true);
+        StellarAssetClient::new(&env, &fund.address).set_authorized(&exit.address, &true);
         let usdc = TokenClient::new(&env, &usdc);
         let world = World { exit, fund, usdc, nav_feed, usdc_feed, cfg, env };
         world.publish(NAV, UNIT);
@@ -91,10 +94,18 @@ impl World {
     /// An approved user with plenty of both tokens.
     fn user(&self) -> Address {
         let user = Address::generate(&self.env);
-        self.fund.set_allowed(&user, &true);
-        self.fund.mint(&user, &LOTS);
+        self.approve(&user, true);
+        self.issue(&user, LOTS);
         StellarAssetClient::new(&self.env, &self.usdc.address).mint(&user, &LOTS);
         user
+    }
+
+    fn approve(&self, who: &Address, approved: bool) {
+        StellarAssetClient::new(&self.env, &self.fund.address).set_authorized(who, &approved);
+    }
+
+    fn issue(&self, to: &Address, amount: i128) {
+        StellarAssetClient::new(&self.env, &self.fund.address).mint(to, &amount);
     }
 
     fn held(&self) -> (i128, i128) {
@@ -244,7 +255,7 @@ fn orders_are_checked() {
 fn a_step_total_has_a_ceiling() {
     let w = World::new();
     let user = w.user();
-    w.fund.mint(&user, &(2 * clearing::MAX_TOTAL));
+    w.issue(&user, 2 * clearing::MAX_TOTAL);
     w.exit.sell(&user, &clearing::MAX_TOTAL, &3);
     assert_eq!(w.exit.try_sell(&user, &UNIT, &3).unwrap_err().unwrap(), Error::TooLarge);
 }
@@ -264,7 +275,7 @@ fn adding_to_an_order_keeps_its_step() {
 fn an_unapproved_buyer_is_refused_when_ordering() {
     let w = World::new();
     let user = w.user();
-    w.fund.set_allowed(&user, &false);
+    w.approve(&user, false);
     let refused = w.exit.try_buy(&user, &(10 * UNIT), &0).unwrap_err().unwrap();
     assert_eq!(refused, Error::NotApproved);
     assert_eq!(w.held(), (0, 0));
@@ -277,10 +288,10 @@ fn losing_approval_blocks_only_that_buyer_until_it_returns() {
     w.exit.sell(&seller, &(100 * UNIT), &0);
     w.exit.buy(&buyer, &(105 * UNIT), &0);
     let n = w.settle();
-    w.fund.set_allowed(&buyer, &false);
+    w.approve(&buyer, false);
     assert!(w.exit.try_collect(&n, &buyer, &Side::Buy).is_err());
     assert_eq!(w.exit.collect(&n, &seller, &Side::Sell).usdc, 105 * UNIT);
-    w.fund.set_allowed(&buyer, &true);
+    w.approve(&buyer, true);
     assert_eq!(w.exit.collect(&n, &buyer, &Side::Buy).tokens, 100 * UNIT);
 }
 
@@ -678,7 +689,7 @@ fn settlement_fits_the_network_limits() {
     let wasm = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../build/exit.wasm")).unwrap();
     let exit = w.env.register(wasm.as_slice(), (w.cfg.clone(), NAV));
     let exit = ExitClient::new(&w.env, &exit);
-    w.fund.set_allowed(&exit.address, &true);
+    w.approve(&exit.address, true);
     for step in 0..STEPS as u32 {
         let user = w.user();
         exit.sell(&user, &((1_000 + step as i128) * UNIT), &step);

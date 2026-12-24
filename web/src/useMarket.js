@@ -1,24 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { REFLECTOR, Side, balance, networkTime, otherAsset, read, stellarAsset } from '../../shared/testnet.js'
+import {
+  REFLECTOR, Side, assetOf, holdings, networkTime, openOffers, orderBook, otherAsset, read, stellarAsset
+} from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
 export { market }
-const EVERY = 6000
+// Stellar's public server allows 3,600 requests an hour, and each refresh makes five.
+const EVERY = 8000
 /** How many finished rounds to look through for the user's orders. */
 const HISTORY = 12
 
 const price = (feed, asset) => read(feed, 'lastprice', { asset }).catch(() => null)
 
+/** Published value and current offers for every asset. */
+async function loadQuotes() {
+  const found = await Promise.all(market.assets.map(async (asset) => {
+    const [published, book] = await Promise.all([
+      price(market.navFeed, stellarAsset(asset.contract)),
+      orderBook(assetOf(market, asset.code))
+    ])
+    return [asset.code, { value: published?.price, book }]
+  }))
+  return Object.fromEntries(found)
+}
+
 async function loadMarket() {
   const n = await read(market.exit, 'current')
-  const [round, preview, nav, usdc, now] = await Promise.all([
+  const [round, preview, nav, usdc, now, quotes] = await Promise.all([
     read(market.exit, 'round', { n }),
     read(market.exit, 'preview'),
     price(market.navFeed, stellarAsset(market.fund)),
     price(REFLECTOR, otherAsset('USDC')),
-    networkTime()
+    networkTime(),
+    loadQuotes()
   ])
-  return { n, round, preview, nav, usdc, clockGap: now - Date.now() / 1000 }
+  return { n, round, preview, nav, usdc, quotes, clockGap: now - Date.now() / 1000 }
 }
 
 /** The user's orders in recent rounds, newest first. Collected ones never change, so keep them. */
@@ -62,16 +78,23 @@ export function useMarket(address) {
     const turn = ++started.current
     try {
       const next = await loadMarket()
-      const mine = address && {
-        address,
-        tokens: await balance(market.fund, address),
-        usdc: await balance(await usdcContract(), address),
-        orders: await loadOrders(address, next.n, cache.current)
+      let mine = null
+      if (address) {
+        const [held, offers, orders] = await Promise.all([
+          holdings(address, market),
+          openOffers(address).catch((e) => {
+            if (e.response?.status === 404) return []
+            throw e
+          }),
+          loadOrders(address, next.n, cache.current)
+        ])
+        const fund = market.assets[0].code
+        mine = { address, usdc: held.usdc, assets: held.assets, tokens: held.assets[fund].units, offers, orders }
       }
       if (turn < shown.current) return // something newer is already on screen
       shown.current = turn
       setState(next)
-      setAccount(mine || null)
+      setAccount(mine)
       setOffline(false)
     } catch (error) {
       console.error(error)
@@ -96,9 +119,6 @@ export function useMarket(address) {
 
   return { state, account: account?.address === address ? account : null, offline, refresh }
 }
-
-let usdcId
-const usdcContract = async () => (usdcId ??= (await read(market.exit, 'config')).usdc)
 
 /** The network's time in seconds, ticking. Computer clocks can be a minute off. */
 export function useNow(clockGap = 0) {

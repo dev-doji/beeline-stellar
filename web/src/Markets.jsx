@@ -1,0 +1,38 @@
+import { format } from '../../shared/testnet.js'
+import { market } from './useMarket.js'
+
+export const money = (units, decimals = 2) => (units === undefined || units === null ? '—' : `$${format(units, decimals)}`)
+
+export function Markets({ state, account }) {
+  return (
+    <main className="one">
+      <header>
+        <h1>Markets</h1>
+        <p className="lead">Buy and sell tokenized assets with USDC on Stellar. Funds also have exit rounds, where every seller gets the same price.</p>
+      </header>
+      <ul className="assets">
+        {market.assets.map((asset) => {
+          const quote = state?.quotes[asset.code]
+          const held = account?.assets[asset.code]
+          return (
+            <li key={asset.code} className="panel">
+              <a href={`#/asset/${asset.code}`}>
+                <span className="who">
+                  <strong>{asset.code}</strong>
+                  <span className="note">{asset.name}</span>
+                </span>
+                <span className="tag">{asset.kind === 'fund' ? 'Fund · exit rounds' : 'Stock'}</span>
+                <dl className="facts">
+                  <div><dt>Value</dt><dd>{money(quote?.value, 4)}</dd></div>
+                  <div><dt>Buy at</dt><dd>{money(quote?.book.asks[0]?.price, 4)}</dd></div>
+                  <div><dt>Sell at</dt><dd>{money(quote?.book.bids[0]?.price, 4)}</dd></div>
+                  <div><dt>You hold</dt><dd>{held ? format(held.units) : '—'}</dd></div>
+                </dl>
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </main>
+  )
+}

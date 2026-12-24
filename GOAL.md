@@ -2,7 +2,7 @@
 
 **By midday on 29 December 2026 (Lagos time), submit Beeline to Stellar Hacks: Full Orbit as a working testnet app that a judge can clone and run with one command.** The hard deadline is 21:00 the same day.
 
-Beeline is a daily market where holders of a tokenized fund sell for stablecoins, and everyone who sells that day gets the same price. Details: [PRD](docs/PRD.md) and [spec](docs/SPEC.md).
+Beeline is a place to buy and sell tokenized assets on Stellar. Its core feature is the exit round: fund holders sell for stablecoins and everyone who sells that round gets the same price. Details: [PRD](docs/PRD.md) and [spec](docs/SPEC.md).
 
 ## Done means
 
@@ -14,6 +14,8 @@ Tick a box only when you have seen it work.
 - [x] A stale, missing or jumping fund value, or USDC away from $1, stops the round
 - [x] A stuck round can be refunded with the oracle switched off
 - [x] An unapproved buyer is refused
+- [x] Approved accounts buy and sell the fund and the stocks on Stellar's exchange, at the best price or their own
+- [x] Markets, asset and portfolio screens work on testnet
 - [ ] The web page takes a first-time user through a full round
 - [x] One command runs the demo from a fresh clone and prints transaction links
 - [x] The public README gives run steps and contract IDs, and names every stand-in and all earlier work
@@ -31,7 +33,7 @@ Tick a box only when you have seen it work.
 
 ## Not doing
 
-Borrowing, prediction markets, options, a stablecoin, AI agents, other chains, naira, real fund tokens, mainnet, our own token, fees.
+Borrowing, prediction markets, options, a stablecoin, AI agents, other chains, naira, real fund or stock tokens, price charts, mainnet, our own token, fees.
 
 ## If we fall behind
 

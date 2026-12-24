@@ -1,20 +1,57 @@
-// Create a full set of contracts on testnet: stand-in fund, stand-in value feed, and Exit.
+// Create the testnet market: stand-in assets, approval gate, value feed and the exit contract.
 import { readFileSync } from 'node:fs'
-import { REFLECTOR, UNIT, USDC_CONTRACT, call, deploy, otherAsset, stellarAsset } from '../shared/testnet.js'
+import { Asset, AuthRequiredFlag, AuthRevocableFlag, BASE_FEE, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
+import {
+  PASSPHRASE, REFLECTOR, UNIT, USDC_CONTRACT, call, deploy, otherAsset, server, stellarAsset, submit
+} from '../shared/testnet.js'
 
 const file = new URL('../deployments/testnet.json', import.meta.url)
 export const deployment = () => JSON.parse(readFileSync(file, 'utf8'))
 
 export const START_NAV = 10_500_000n // $1.05
-const GROWTH_BPS = 450 // 4.50% a year, made up
 
-/** `admin` runs the stand-ins. It has no power over the Exit contract. */
-export async function createMarket(wasm, admin, { roundSecs, voidWaitSecs }) {
-  const [fund, navFeed] = [
-    await deploy(wasm.test_fund, { admin: admin.address }, admin),
-    await deploy(wasm.test_nav, { publisher: admin.address }, admin)
-  ]
-  await call(navFeed, 'grow', { asset: stellarAsset(fund), price: START_NAV, bps_a_year: GROWTH_BPS }, admin)
+/** Every one is made up. `growth` is in basis points a year. Only the fund has exit rounds. */
+export const ASSETS = [
+  { code: 'BTBILL', name: 'Beeline Test Treasury Fund', kind: 'fund', value: START_NAV, growth: 450 },
+  { code: 'ACME', name: 'Acme, a made-up stock', kind: 'stock', value: 48n * UNIT + UNIT / 5n, growth: 0 },
+  { code: 'ZUMA', name: 'Zuma, a made-up stock', kind: 'stock', value: 12n * UNIT + (3n * UNIT) / 4n, growth: 0 }
+]
+
+/** Put a Stellar asset on the contract side, so that contracts can hold it. */
+async function createAssetContract(asset, signer) {
+  const account = await server.getAccount(signer.address)
+  const built = new TransactionBuilder(account, { fee: String(Number(BASE_FEE) * 100), networkPassphrase: PASSPHRASE })
+    .addOperation(Operation.createStellarAssetContract({ asset }))
+    .setTimeout(300)
+    .build()
+  const prepared = await server.prepareTransaction(built)
+  const { signedTxXdr } = await signer.signTransaction(prepared.toXDR(), { networkPassphrase: PASSPHRASE })
+  const sent = await server.sendTransaction(TransactionBuilder.fromXDR(signedTxXdr, PASSPHRASE))
+  if (sent.status !== 'PENDING') throw new Error(`Creating ${asset.code} was not accepted: ${sent.status}`)
+  const done = await server.pollTransaction(sent.hash, { attempts: 30 })
+  if (done.status !== 'SUCCESS') throw new Error(`Creating ${asset.code} failed: ${done.status}`)
+  return asset.contractId(PASSPHRASE)
+}
+
+/**
+ * `admin` issues the assets and runs the stand-ins. It has no power over the exit contract.
+ * As the issuer it could stop an account holding an asset, as a regulated issuer can.
+ */
+export async function createMarket(wasm, admin, { roundSecs, voidWaitSecs, assets = ASSETS.slice(0, 1) }) {
+  // Holders need the issuer's approval.
+  await submit(admin, [Operation.setOptions({ setFlags: AuthRequiredFlag | AuthRevocableFlag })])
+  const gate = await deploy(wasm.test_gate, { admin: admin.address }, admin)
+  const navFeed = await deploy(wasm.test_nav, { publisher: admin.address }, admin)
+
+  const listed = []
+  for (const { code, name, kind, value, growth } of assets) {
+    const token = await createAssetContract(new Asset(code, admin.address), admin)
+    await call(token, 'set_admin', { new_admin: gate }, admin)
+    await call(navFeed, 'grow', { asset: stellarAsset(token), price: value, bps_a_year: growth }, admin)
+    listed.push({ code, name, kind, contract: token })
+  }
+
+  const fund = listed[0].contract
   const config = {
     fund,
     usdc: USDC_CONTRACT,
@@ -29,7 +66,7 @@ export async function createMarket(wasm, admin, { roundSecs, voidWaitSecs }) {
     usdc_max_gap_bps: 100,
     min_order: UNIT
   }
-  const exit = await deploy(wasm.exit, { config, starting_nav: START_NAV }, admin)
-  await call(fund, 'set_allowed', { account: exit, allowed: true }, admin)
-  return { exit, fund, navFeed }
+  const exit = await deploy(wasm.exit, { config, starting_nav: assets[0].value }, admin)
+  await call(gate, 'admit', { asset: fund, who: exit }, admin)
+  return { exit, gate, navFeed, fund, issuer: admin.address, assets: listed }
 }
