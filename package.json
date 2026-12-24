@@ -1,0 +1,30 @@
+{
+  "name": "beeline-stellar",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "workspaces": [
+    "web"
+  ],
+  "scripts": {
+    "demo": "node scripts/demo.mjs",
+    "dev": "npm run dev -w web",
+    "build": "npm run build -w web",
+    "build:contracts": "stellar contract build --out-dir build",
+    "test": "node scripts/test.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "overrides": {
+    "axios": "^1.21.2",
+    "@stellar/freighter-api": {
+      "semver": "^7.8.6"
+    }
+  }
+}

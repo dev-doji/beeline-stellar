@@ -1,0 +1,7 @@
+node_modules/
+.keys/
+build/
+target/
+web/dist/
+.claude/
+.env*

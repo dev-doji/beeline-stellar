@@ -1,0 +1,71 @@
+/* The app. Colours, type and the top bar are in brand.css. */
+dd, .when, input { font-variant-numeric: tabular-nums; }
+
+.banner { background: var(--ink); color: #fff; text-align: center; padding: 8px 16px; font: 0.8125rem var(--mono); }
+
+.top, .status, main, footer { max-width: 1120px; margin: 0 auto; padding-inline: 20px; }
+.top { display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between; align-items: center; padding-block: 28px 12px; }
+.top > div:first-child { flex: 1 1 320px; }
+h1 { font-size: clamp(2rem, 4vw, 2.75rem); }
+.top p { color: var(--muted); max-width: 48ch; }
+
+.wallet { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.wallet dl { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+dt, .note { color: var(--muted); font-size: 0.875rem; }
+.wallet dd { font-weight: 600; }
+
+.status { position: sticky; top: 0; z-index: 1; min-height: 52px; padding-block: 4px; }
+.status p { border: 1px solid var(--ink); padding: 10px 14px; background: var(--blue-tint); overflow-wrap: anywhere; }
+.status p + p { margin-top: 4px; }
+.status .failed { background: var(--bad-tint); color: var(--bad); }
+
+main { display: grid; gap: 20px; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; padding-block: 8px 32px; }
+.panel { background: var(--card); border: 1px solid var(--line); padding: 24px; }
+.orders { grid-column: 1 / -1; }
+h2 { font-size: 1.25rem; line-height: 1.3; }
+h3 { font-size: 1rem; }
+
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+.when strong { font-size: 1.25rem; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-block: 20px; }
+.facts dd:not(.note) { font-size: 1.25rem; font-weight: 600; }
+.check { font-weight: 600; }
+.check.good { color: var(--good); }
+.check.bad { color: var(--bad); }
+.estimate { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 16px 8px; }
+
+button { font: 600 0.8125rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; min-height: 44px; padding: 8px 16px; border: 1px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--honey); }
+button.primary:hover:not(:disabled) { background: var(--honey); color: var(--ink); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--paper); border: 1px solid var(--line); padding: 4px; margin-block: 16px; }
+.tabs button { border-color: transparent; background: transparent; }
+.tabs button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+form { display: grid; gap: 8px; }
+input { font: inherit; font-size: 1.125rem; width: 100%; min-height: 48px; padding: 8px 12px; border: 1px solid var(--ink); border-radius: 0; background: var(--card); color: var(--ink); }
+input[aria-invalid='true'] { border-color: var(--bad); }
+input[type='range'] { padding: 0; border: 0; min-height: 32px; accent-color: var(--ink); }
+.problem { color: var(--bad); font-size: 0.875rem; min-height: 1.4em; }
+.summary { background: var(--honey-tint); padding: 12px; }
+
+.orders ul { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); margin-top: 16px; }
+article { border: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; height: 100%; align-content: start; }
+article button { justify-self: start; }
+.tag { font-size: 0.8125rem; font-weight: 600; background: var(--blue-tint); font-family: var(--mono); padding: 2px 8px; margin-left: 4px; white-space: nowrap; }
+.tag.ready { background: var(--honey-tint); color: var(--amber); }
+.receipt { display: grid; gap: 6px; }
+.receipt div { display: flex; justify-content: space-between; gap: 16px; }
+.receipt dd { font-weight: 600; text-align: right; }
+
+footer { display: flex; flex-wrap: wrap; gap: 8px 24px; padding-block: 0 40px; font-size: 0.875rem; }
+
+@media (max-width: 1180px) {
+  .facts { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 18px; }
+}
