@@ -1,47 +1,57 @@
-// Two ways to sign: a practice wallet kept in this browser, or the Varial extension.
+// Signing is done by the user's own Stellar wallet, through the Varial (formerly Freighter) extension.
 import { Keypair } from '@stellar/stellar-sdk'
 import * as varial from '@stellar/freighter-api'
 import { Operation } from '@stellar/stellar-sdk'
 import { GRANT, PASSPHRASE, UNIT, assetOf, call, fundWithFriendbot, getUsdc, keySigner, server, submit } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
-const PRACTICE = 'beeline-practice-key'
-const PARTNER = 'beeline-practice-buyer-key'
+const BUYER = 'beeline-test-buyer-key'
+const CHOSEN = 'beeline-wallet-connected'
 
-function storedSigner(name, create) {
-  let secret = localStorage.getItem(name)
-  if (!secret && create) {
+/**
+ * A second account for people trying a round alone: it places the other side's order.
+ * Testnet only: its key sits in this browser's storage and guards nothing of value.
+ */
+export function testBuyer() {
+  let secret = localStorage.getItem(BUYER)
+  if (!secret) {
     secret = Keypair.random().secret()
-    localStorage.setItem(name, secret)
+    localStorage.setItem(BUYER, secret)
   }
-  return secret && keySigner(Keypair.fromSecret(secret))
+  return keySigner(Keypair.fromSecret(secret))
 }
 
-/** Testnet only: the key sits in this browser's storage and guards nothing of value. */
-export const practiceWallet = (create = false) => {
-  const signer = storedSigner(PRACTICE, create)
-  return signer ? { ...signer, kind: 'practice' } : null
-}
-
-export const practiceBuyer = () => storedSigner(PARTNER, true)
-
-export async function varialWallet() {
-  const { isConnected } = await varial.isConnected()
-  if (!isConnected) throw new Error('Varial was not found in this browser. Install it, or use a practice wallet.')
-  const access = await varial.requestAccess()
-  if (access.error) throw new Error(access.error.message ?? 'Varial did not give access.')
+async function signerFor(address) {
   const { networkPassphrase } = await varial.getNetwork()
-  if (networkPassphrase !== PASSPHRASE) throw new Error('Switch Varial to Testnet, then connect again.')
+  if (networkPassphrase !== PASSPHRASE) throw new Error('Switch your wallet to Testnet, then connect again.')
   return {
-    kind: 'varial',
-    address: access.address,
+    address,
     async signTransaction(xdr) {
-      const signed = await varial.signTransaction(xdr, { networkPassphrase: PASSPHRASE, address: access.address })
-      if (signed.error) throw new Error(signed.error.message ?? 'Varial did not sign.')
+      const signed = await varial.signTransaction(xdr, { networkPassphrase: PASSPHRASE, address })
+      if (signed.error) throw new Error(signed.error.message ?? 'Your wallet did not sign.')
       return signed
     }
   }
 }
+
+export async function connectWallet() {
+  const { isConnected } = await varial.isConnected()
+  if (!isConnected) throw new Error('No wallet found. Install Varial (formerly Freighter), set it to Testnet, then reload this page.')
+  const access = await varial.requestAccess()
+  if (access.error) throw new Error(access.error.message ?? 'Your wallet did not give access.')
+  const signer = await signerFor(access.address)
+  localStorage.setItem(CHOSEN, 'yes')
+  return signer
+}
+
+/** The wallet connected last time, if it still allows this site. Never opens a prompt. */
+export async function reconnectWallet() {
+  if (!localStorage.getItem(CHOSEN)) return null
+  const { address } = await varial.getAddress()
+  return address ? signerFor(address) : null
+}
+
+export const forgetWallet = () => localStorage.removeItem(CHOSEN)
 
 /** Test XLM, test USDC, approval to hold the fund, and some of it. */
 export async function getTestMoney(signer, report = () => {}) {

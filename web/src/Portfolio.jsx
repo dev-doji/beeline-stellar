@@ -17,7 +17,7 @@ export function Portfolio(shared) {
       <header>
         <h1>Portfolio</h1>
         <p className="lead">
-          {!wallet ? 'Start a practice wallet to see your holdings.'
+          {!wallet ? 'Connect your wallet to see your holdings.'
             : total === null || total === undefined ? 'Loading…'
               : `About ${money(total)} in test money, at published values.`}
         </p>

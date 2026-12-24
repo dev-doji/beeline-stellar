@@ -175,7 +175,7 @@ Two throwaway Python drafts were run on 24 December. One checked seller limits o
 | Asset, exit round (fund only) | Countdown, price checks, order form, estimate, receipts |
 | Portfolio | Holdings and their value, open offers, exit orders |
 
-Two ways to sign: a **practice wallet**, a testnet key made in the browser and funded automatically, or the Varial extension. **Get approved** adds the trustline and asks the approval desk. An "Add a practice buyer" button places a real testnet exit order from a second practice key.
+The user signs with their own wallet through the Varial (formerly Freighter) extension, set to Testnet. **Get approved** adds the trustline and asks the approval desk. An "Add a test buyer" button places a real testnet exit order from a second key kept in the browser, so one person can try a round.
 
 A banner on every screen says that this is testnet and that the assets and their values are made up.
 

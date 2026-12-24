@@ -79,7 +79,7 @@ export function OrderForm({ state, account, wallet, now, busy, send }) {
         <button className="primary" disabled={busy || !wallet || !state || waiting || amount === 0n || Boolean(problem)}>
           {side === Side.Sell ? 'Sell in this round' : 'Buy in this round'}
         </button>
-        {!wallet && <p className="note">Start a practice wallet first. It takes about 20 seconds.</p>}
+        {!wallet && <p className="note">Connect your wallet first.</p>}
         {wallet && waiting && <p className="note">This round has closed. Settle it to start the next one.</p>}
       </form>
     </section>

@@ -117,7 +117,7 @@ export function TradeForm({ asset, quote, account, wallet, busy, run }) {
         )}
         {!atOnce && buying && cost > 0n && !problem && <p className="summary">You set aside up to {money(cost)}.</p>}
         <button className="primary" disabled={busy || !ready}>{buying ? 'Buy' : 'Sell'} {asset.code}</button>
-        {!wallet && <p className="note">Start a practice wallet first. It takes about 30 seconds.</p>}
+        {!wallet && <p className="note">Connect your wallet first.</p>}
       </form>
     </section>
   )

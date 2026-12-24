@@ -80,14 +80,14 @@ export function RoundPanel({ state, now, wallet, busy, send, addBuyer }) {
           </button>
         )}
         {(!closed || empty) && wallet && (
-          <button disabled={busy} onClick={addBuyer}>Add a practice buyer</button>
+          <button disabled={busy} onClick={addBuyer}>Add a test buyer</button>
         )}
       </div>
       {closed && !empty && problem && now < closes + VOID_WAIT && (
         <p className="note">If this lasts, anyone can cancel the round and refund everyone in {clock(closes + VOID_WAIT - now)}.</p>
       )}
-      {closed && !empty && !wallet && <p className="note">Anyone can settle. Start a practice wallet to do it.</p>}
-      {(!closed || empty) && wallet && <p className="note">On your own here? A practice buyer offers $1,000, wanting {percent(4)} off.</p>}
+      {closed && !empty && !wallet && <p className="note">Anyone can settle. Connect your wallet to do it.</p>}
+      {(!closed || empty) && wallet && <p className="note">On your own here? A second test account can offer $1,000, wanting {percent(4)} off.</p>}
     </section>
   )
 }

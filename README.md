@@ -52,14 +52,12 @@ The demo takes about six minutes, because it waits for real rounds to close on t
 npm run dev
 ```
 
-Open http://localhost:5173/trade/ and choose **Use a practice wallet**. It makes a testnet key in your browser and funds it.
+Open http://localhost:5173/trade/ and choose **Connect wallet**. You need the [Varial](https://www.freighter.app) extension (formerly Freighter), set to Testnet. Then choose **Get test money**.
 
 - **Trade now:** open a market, choose **Get approved** if asked, then buy or sell.
-- **Exit round:** open BTBILL, then **Exit round**. Sell, choose **Add a practice buyer**, wait for the round to close (up to five minutes), then settle and collect.
+- **Exit round:** open BTBILL, then **Exit round**. Sell, choose **Add a test buyer**, wait for the round to close (up to five minutes), then settle and collect.
 
-The Varial extension also works if it is set to Testnet.
-
-The offers on the exchange come from a practice market maker. To refill them on your own deployment, run `npm run market`.
+The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
 
 ### Tests
 
@@ -112,7 +110,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Approval | **Stand-in.** A contract that approves anyone who asks and gives free units |
 | Values | **Stand-ins.** We publish them. The fund starts at $1.05 and grows 4.5% a year; the stocks stay put |
 | Offers | **Stand-in.** A script of ours posts them |
-| Practice wallet | A testnet key kept in your browser's storage. Never send it anything of value |
+| Test buyer | A second testnet key kept in your browser, so one person can try a round |
 
 ## Design choices
 

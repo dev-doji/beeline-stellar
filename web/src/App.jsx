@@ -5,7 +5,7 @@ import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
 import { WalletBar } from './WalletBar.jsx'
 import { market, useMarket, useNow } from './useMarket.js'
-import { approve, getTestMoney, practiceBuyer, practiceWallet } from './wallet.js'
+import { approve, getTestMoney, reconnectWallet, testBuyer } from './wallet.js'
 
 const BUYER_CASH = 1000n * UNIT
 const BUYER_STEP = 4
@@ -26,12 +26,16 @@ function useRoute() {
 }
 
 export function App() {
-  const [wallet, setWallet] = useState(() => practiceWallet())
+  const [wallet, setWallet] = useState(null)
   const [busy, setBusy] = useState('')
   const [notice, setNotice] = useState(null)
   const { state, account, offline, refresh } = useMarket(wallet?.address)
   const now = useNow(state?.clockGap)
   const route = useRoute()
+
+  useEffect(() => {
+    reconnectWallet().then((found) => found && setWallet(found), () => {}) // the Connect button says what is wrong
+  }, [])
 
   /** Run one action at a time, say what is happening, then show the result or the reason it failed. */
   const run = useCallback(async (doing, action, done) => {
@@ -55,16 +59,16 @@ export function App() {
   const getApproved = (asset) => run(`Getting approval for ${asset.code}…`, (report) => approve(wallet, asset, report),
     `You are approved to hold ${asset.code}, and have some test units.`)
 
-  const addBuyer = () => run('Adding a practice buyer…', async (report) => {
-    const buyer = practiceBuyer()
+  const addBuyer = () => run('Adding a test buyer…', async (report) => {
+    const buyer = testBuyer()
     const order = { from: buyer.address, cash: BUYER_CASH, min_step: BUYER_STEP }
     try {
       return await call(market.exit, 'buy', order, buyer)
     } catch {
-      await getTestMoney(buyer, (step) => report(`Practice buyer: ${step}`)) // first use, or out of money
+      await getTestMoney(buyer, (step) => report(`Test buyer: ${step}`)) // first use, or out of money
       return call(market.exit, 'buy', order, buyer)
     }
-  }, 'A practice buyer offered $1,000, wanting 0.20% off.')
+  }, 'A test buyer offered $1,000, wanting 0.20% off.')
 
   const shared = { state, account, wallet, now, busy: Boolean(busy), send, run, getApproved, addBuyer }
   const asset = route.page === 'asset' && market.assets.find((a) => a.code === route.code)
@@ -73,7 +77,7 @@ export function App() {
     <>
       <p className="banner">Testnet. The assets and their values are made up. Nothing here is worth money.</p>
       <nav className="nav" aria-label="Main">
-        <a className="brand" href="/"><span><img src="/mark.svg" alt="" /></span>Beeline</a>
+        <a className="brand" href="/"><span><img src="/beeline-mark.svg" alt="" /></span>Beeline</a>
         <i className="rule" aria-hidden="true" />
         <a className="button" href="#/" aria-current={here('')}>Markets</a>
         <a className="button" href="#/portfolio" aria-current={here('portfolio')}>Portfolio</a>
