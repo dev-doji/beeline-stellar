@@ -43,14 +43,3 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; l
 .button.primary, button.primary { background: var(--ink); color: #fff; }
 .button:hover { background: var(--soft); }
 .button.primary:hover { background: var(--ink-soft); }
-
-/* The app's top bar. */
-.nav { display: flex; align-items: center; gap: 12px; width: calc(100% - 40px); max-width: 1080px; margin: 16px auto 0; padding: 8px 8px 8px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; }
-.rule { flex: 1; }
-
-@media (max-width: 720px) {
-  .nav { width: calc(100% - 16px); margin-top: 8px; gap: 8px; }
-  .nav .rule, .nav .optional { display: none; }
-  .nav .button { padding-inline: 12px; }
-  .nav .brand { margin-right: auto; }
-}

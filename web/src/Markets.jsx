@@ -1,11 +1,12 @@
 import { format } from '../../shared/testnet.js'
 import { market } from './useMarket.js'
+import { Coin } from './ui.jsx'
 
 export const money = (units, decimals = 2) => (units === undefined || units === null ? '—' : `$${format(units, decimals)}`)
 
 export function Markets({ state, account }) {
   return (
-    <main className="one">
+    <div className="view">
       <header>
         <h1>Markets</h1>
         <p className="lead">Buy and sell tokenized assets with USDC on Stellar. Funds also have exit rounds, where every seller gets the same price.</p>
@@ -17,6 +18,7 @@ export function Markets({ state, account }) {
           return (
             <li key={asset.code} className="panel">
               <a href={`#/asset/${asset.code}`}>
+                <Coin code={asset.code} />
                 <span className="who">
                   <strong>{asset.code}</strong>
                   <span className="note">{asset.name}</span>
@@ -33,6 +35,6 @@ export function Markets({ state, account }) {
           )
         })}
       </ul>
-    </main>
+    </div>
   )
 }

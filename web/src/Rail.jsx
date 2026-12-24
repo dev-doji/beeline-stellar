@@ -1,0 +1,83 @@
+import { useState } from 'react'
+import { UNIT, format } from '../../shared/testnet.js'
+import { money } from './Markets.jsx'
+import { market } from './useMarket.js'
+import { Coin } from './ui.jsx'
+import { connectWallet, forgetWallet, getTestMoney } from './wallet.js'
+
+const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
+
+/** The right-hand column: the wallet, what it is worth, and everything it can hold. */
+export function Rail({ wallet, setWallet, state, account, selected, busy, run }) {
+  const [hideEmpty, setHideEmpty] = useState(false)
+  const worth = (code) => {
+    const value = state?.quotes[code]?.value
+    const units = account?.assets[code]?.units
+    return value !== undefined && units !== undefined ? (units * value) / UNIT : undefined
+  }
+  const total = account && state ? market.assets.reduce((sum, a) => sum + (worth(a.code) ?? 0n), account.usdc) : undefined
+  const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
+  const disconnect = () => {
+    forgetWallet()
+    setWallet(null)
+  }
+  const rows = market.assets.filter((a) => !(hideEmpty && account && account.assets[a.code].units === 0n))
+
+  return (
+    <>
+      <section className="account" aria-label="Wallet">
+        {wallet ? (
+          <div className="who">
+            <span className="chip" title={wallet.address}>{short(wallet.address)}</span>
+            <button className="quiet" disabled={busy} onClick={disconnect}>Disconnect</button>
+          </div>
+        ) : (
+          <div className="who">
+            <button className="primary" disabled={busy} onClick={connect}>Connect wallet</button>
+          </div>
+        )}
+        <p className="label">Total balance</p>
+        <p className="total">{money(total)}</p>
+        {wallet ? (
+          <button disabled={busy} onClick={() => run('Getting test money…', (report) => getTestMoney(wallet, report), 'You have more test money.')}>
+            Get test money
+          </button>
+        ) : (
+          <p className="note">
+            Use your own testnet wallet: <a href="https://www.freighter.app" target="_blank" rel="noreferrer">get Varial</a> and set it to Testnet.
+          </p>
+        )}
+      </section>
+
+      <section className="tokens" aria-labelledby="tokens-title">
+        <div className="head">
+          <h2 id="tokens-title">Assets</h2>
+          <label className="toggle">
+            <input type="checkbox" checked={hideEmpty} onChange={(e) => setHideEmpty(e.target.checked)} /> Hide empty
+          </label>
+        </div>
+        <ul>
+          <li>
+            <div className="token">
+              <Coin code="USDC" />
+              <span><strong>USDC</strong><small>Test dollars</small></span>
+              <span className="end"><strong>{account ? format(account.usdc) : '—'}</strong><small>{money(account?.usdc)}</small></span>
+            </div>
+          </li>
+          {rows.map((asset) => (
+            <li key={asset.code}>
+              <a className="token" href={`#/asset/${asset.code}`} aria-current={selected === asset.code ? 'true' : undefined}>
+                <Coin code={asset.code} />
+                <span><strong>{asset.code}</strong><small>{money(state?.quotes[asset.code]?.value, 4)}</small></span>
+                <span className="end">
+                  <strong>{account ? format(account.assets[asset.code].units) : '—'}</strong>
+                  <small>{money(worth(asset.code))}</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  )
+}

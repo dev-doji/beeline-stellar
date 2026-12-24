@@ -13,7 +13,7 @@ export function Portfolio(shared) {
   }
   const total = account && state && market.assets.reduce((sum, a) => sum + (worth(a.code) ?? 0n), account.usdc)
   return (
-    <main className="one">
+    <div className="view">
       <header>
         <h1>Portfolio</h1>
         <p className="lead">
@@ -23,7 +23,7 @@ export function Portfolio(shared) {
         </p>
       </header>
       {wallet && (
-        <div className="columns">
+        <>
           <section className="panel holdings">
             <h2>Holdings</h2>
             <table>
@@ -41,10 +41,10 @@ export function Portfolio(shared) {
             </table>
             <p className="note">Units locked in an offer or a round are not counted until they come back.</p>
           </section>
-          <Offers {...shared} />
+          <div className="panel"><Offers {...shared} /></div>
           {state && <Orders {...shared} />}
-        </div>
+        </>
       )}
-    </main>
+    </div>
   )
 }
