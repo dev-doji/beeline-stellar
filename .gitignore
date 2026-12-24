@@ -3,9 +3,8 @@ build/
 node_modules/
 dist/
 .keys/
-.env
-.env.local
+.env*
 __pycache__/
 *.log
 test_snapshots/
-.vercel/
+.vercel
