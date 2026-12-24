@@ -16,7 +16,7 @@ Tick a box only when you have seen it work.
 - [x] An unapproved buyer is refused
 - [ ] The web page takes a first-time user through a full round
 - [x] One command runs the demo from a fresh clone and prints transaction links
-- [ ] The public README gives run steps and contract IDs, and names every stand-in and all earlier work
+- [x] The public README gives run steps and contract IDs, and names every stand-in and all earlier work
 - [ ] Submitted on DoraHacks
 
 ## Milestones
