@@ -26,7 +26,7 @@ test('a round with no trades has no summary', () => {
 test('payouts match the Python model on every cross-check round', () => {
   const file = new URL('../contracts/exit/testdata/vectors.txt', import.meta.url)
   const pairs = (text) => text.split(',').filter(Boolean).map((p) => p.split(':').map(BigInt))
-  const lines = readFileSync(file, 'utf8').trim().split('\n')
+  const lines = readFileSync(file, 'utf8').trim().split(/\r?\n/)
   assert.ok(lines.length > 1000)
   for (const line of lines) {
     const [nav, sellers, buyers, out, sellerPaid, buyerPaid] = line.split('|')
