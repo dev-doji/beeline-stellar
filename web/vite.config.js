@@ -10,6 +10,6 @@ export default defineConfig({
   server: { fs: { allow: ['..'] } },
   build: {
     chunkSizeWarningLimit: 1500,
-    rolldownOptions: { input: { home: page('index.html'), app: page('app/index.html') } }
+    rolldownOptions: { input: { home: page('index.html'), trade: page('trade/index.html') } }
   }
 })

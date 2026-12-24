@@ -2,6 +2,8 @@
 
 A daily market where holders of a tokenized fund sell for USDC, and everyone who sells in a round gets the same price. Built on Stellar for Stellar Hacks: Full Orbit.
 
+**Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade)).
+
 **Testnet only. The fund token and its published value are stand-ins, and nothing here has been audited.**
 
 ## The problem
@@ -39,7 +41,7 @@ The demo takes about six minutes, because it waits for real rounds to close on t
 npm run dev
 ```
 
-Open http://localhost:5173 and choose **Use a practice wallet**. It makes a testnet key in your browser and funds it. Place a sell order, choose **Add a practice buyer**, wait for the round to close (up to five minutes), then settle and collect. The Varial extension also works if it is set to Testnet.
+Open http://localhost:5173/trade/ and choose **Use a practice wallet**. It makes a testnet key in your browser and funds it. Place a sell order, choose **Add a practice buyer**, wait for the round to close (up to five minutes), then settle and collect. The Varial extension also works if it is set to Testnet.
 
 ### Tests
 
