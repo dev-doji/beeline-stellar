@@ -39,7 +39,7 @@ export function TradeView({ asset, tab, ...shared }) {
   const isFund = asset.contract === market.fund
   const exit = isFund && tab === 'exit'
   const about = !exit && !trading
-  const aboutLabel = HOLDINGS[asset.code] ? 'What’s inside' : 'Performance'
+  const aboutLabel = HOLDINGS[asset.code] || asset.kind === 'index' ? 'What’s inside' : 'Performance'
   const value = held && quote?.value !== undefined ? (held.units * quote.value) / UNIT : undefined
 
   const pick = (next) => {
@@ -103,7 +103,7 @@ export function TradeView({ asset, tab, ...shared }) {
         <button type="button" aria-pressed={!about} onClick={() => setTrading(true)}>Trade</button>
       </div>
 
-      {about ? <Insights code={asset.code} /> : (
+      {about ? <Insights code={asset.code} shared={shared} /> : (
         <>
       <h2 className="label">Choose how to trade</h2>
       <div className="ways" role="group" aria-label="How to trade">
@@ -112,7 +112,7 @@ export function TradeView({ asset, tab, ...shared }) {
         {way(exit, 'Exit round', isFund ? 'One price for all' : 'Funds only', () => { window.location.hash = `#/asset/${asset.code}/exit` }, !isFund)}
       </div>
 
-      {wallet && account && !broke && !held?.approved && (
+      {wallet && account && !broke && !held?.approved && !(about && asset.kind === 'index') && (
         <section className="box approve">
           <p>Only approved accounts can hold {asset.code}, as with regulated tokens. On testnet approval is free and instant.</p>
           <button className="primary" disabled={busy} onClick={() => getApproved(asset)}>Get approved</button>

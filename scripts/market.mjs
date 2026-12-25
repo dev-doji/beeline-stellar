@@ -9,7 +9,7 @@ import {
 import { deployment } from './setup.mjs'
 
 /** Distance from the value, in basis points, for each price level. */
-const SPREADS = { fund: [20n, 50n, 100n], equity: [50n, 100n, 200n], stock: [50n, 100n, 200n] }
+const SPREADS = { fund: [20n, 50n, 100n], equity: [50n, 100n, 200n], index: [50n, 100n, 200n], bills: [20n, 50n, 100n], stock: [50n, 100n, 200n] }
 /** USDC worth of each offer. */
 const SIZE = 2_000n * UNIT
 
@@ -29,25 +29,46 @@ await fundWithFriendbot(maker.address).catch(() => {}) // already created
 let has = await holdings(maker.address, market)
 
 // Take the old offers down first, so their cash and units are free again.
-const mine = (await openOffers(maker.address)).filter((o) => market.assets.some((a) => a.code === o.asset.code))
+const mine = await openOffers(maker.address)
 if (mine.length) await submit(maker, mine.map(cancelOperation))
 
 const trust = market.assets.map(({ code }) => assetOf(market, code))
 await submit(maker, [USDC, ...trust].map((asset) => Operation.changeTrust({ asset })))
-// Enough for every buy offer (five assets, three levels each), plus cash already tied up in other offers.
-while (has.usdc < SIZE * 28n) {
+// Enough for every buy offer (ten assets, three levels each), with a little to spare.
+while (has.usdc < SIZE * 33n) {
   await sendTestUsdc(maker.address)
   has = await holdings(maker.address, market)
 }
-for (const { code, contract } of market.assets) {
-  if (!has.assets[code].approved || has.assets[code].units < (GRANT * 8n) / 10n) {
-    await call(market.gate, 'join', { asset: contract, who: maker.address, amount: GRANT }, maker)
+/** An index share is priced by its own contract; everything else by the value feed. */
+const valueOf = async ({ kind, contract }) => kind === 'index'
+  ? read(market.index, 'value')
+  : (await read(market.navFeed, 'lastprice', { asset: stellarAsset(contract) })).price
+
+/** Units needed for three sell offers, with some to spare. A cheap asset needs many. */
+const needed = async (asset, times) => (SIZE * times * UNIT) / (2n * await valueOf(asset))
+
+// The desk hands out at most GRANT at a time.
+async function stock(asset, units) {
+  while (!has.assets[asset.code].approved || has.assets[asset.code].units < units) {
+    await call(market.gate, 'join', { asset: asset.contract, who: maker.address, amount: GRANT }, maker)
+    has = await holdings(maker.address, market)
   }
 }
 
+const components = market.assets.filter((a) => a.kind !== 'index')
+for (const asset of components) await stock(asset, await needed(asset, 10n))
+// Index shares cannot be handed out: they are made by putting the stocks in.
+for (const asset of market.assets.filter((a) => a.kind === 'index')) {
+  const short = await needed(asset, 7n) - has.assets[asset.code].units
+  if (short > 0n) await call(market.index, 'create', { who: maker.address, shares: short }, maker)
+  has = await holdings(maker.address, market)
+}
+for (const asset of components) await stock(asset, await needed(asset, 7n))
+
 const offers = []
-for (const { code, kind, contract } of market.assets) {
-  const { price } = await read(market.navFeed, 'lastprice', { asset: stellarAsset(contract) })
+for (const listed of market.assets) {
+  const { code, kind } = listed
+  const price = await valueOf(listed)
   const asset = assetOf(market, code)
   for (const spread of SPREADS[kind]) {
     for (const buying of [true, false]) {

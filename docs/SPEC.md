@@ -15,7 +15,7 @@
 
 | Part | Built with | Ours? |
 |---|---|---|
-| Assets BTBILL, ACME, ZUMA | Stellar assets with approval required and revocable, each with its asset contract | Issued by us, stand-ins |
+| Assets BTBILL, BEQ, tTSLA, tAAPL, tNVDA, NGTB, tDANGCEM, tMTNN, tGTCO | Stellar assets with approval required and revocable, each with its asset contract | Issued by us, stand-ins |
 | Trading at once | Stellar's built-in exchange: path payments and offers, read through Horizon | No |
 | `exit` contract | Soroban Rust SDK 30.0.0 | Yes |
 | `test-gate` contract: admin of the three assets. `join` approves the caller and gives up to 10,000 units; `admit` (admin only) approves a contract | Soroban Rust SDK 30.0.0 | Yes, stand-in |
@@ -210,3 +210,11 @@ The demo creates test accounts and its own contracts, runs three exit rounds, th
 - [x] Stellar CLI 30.0.1 installed; the compile target is `wasm32v1-none`.
 - [x] OpenZeppelin's token library does not work with SDK 30; not used.
 - [x] Test USDC can be bought on the testnet exchange.
+
+## Index fund (`contracts/index`)
+
+One BIX stands for a fixed amount of each of the six stock tokens. `create` takes the tokens
+in and mints shares; `redeem` burns shares and returns the tokens; `value` adds up the
+amounts times their prices. There is no owner and the mix cannot be changed. Rounding
+favours the fund. The share token's issuer is locked, so only the contract can create
+shares. There is no rebalancing and no exit round for BIX yet.

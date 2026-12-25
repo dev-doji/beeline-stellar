@@ -38,7 +38,10 @@ export const ERRORS = {
   1024: 'The fund value moved more than 1% since the last settled round.',
   1025: 'The USDC price is missing.',
   1026: 'The USDC price is too old.',
-  1027: 'USDC is more than 1% away from $1.'
+  1027: 'USDC is more than 1% away from $1.',
+  2001: 'Enter an amount above zero.',
+  2002: 'The fund\'s mix is not valid.',
+  2003: 'A price is missing.'
 }
 
 export class ContractError extends Error {
@@ -196,7 +199,7 @@ export async function getUsdc(signer, { xlm = '4000', trust = [] } = {}) {
   ])
 }
 
-export const assetOf = (market, code) => new Asset(code, market.issuer)
+export const assetOf = (market, code) => new Asset(code, market.assets?.find((a) => a.code === code)?.issuer ?? market.issuer)
 
 /** What `join` gives a practice account. */
 export const GRANT = 10_000n * UNIT

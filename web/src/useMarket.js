@@ -5,8 +5,8 @@ import {
 import market from '../../deployments/testnet.json'
 
 export { market }
-// Stellar's public server allows 3,600 requests an hour, and each refresh makes five.
-const EVERY = 8000
+// Stellar's public server allows 3,600 requests an hour, and each refresh makes about a dozen.
+const EVERY = 15000
 /** How many finished rounds to look through for the user's orders. */
 const HISTORY = 12
 
@@ -16,7 +16,9 @@ const price = (feed, asset) => read(feed, 'lastprice', { asset }).catch(() => nu
 async function loadQuotes() {
   const found = await Promise.all(market.assets.map(async (asset) => {
     const [published, book] = await Promise.all([
-      price(market.navFeed, stellarAsset(asset.contract)),
+      asset.kind === 'index'
+        ? read(market.index, 'value').then((value) => ({ price: value }), () => null)
+        : price(market.navFeed, stellarAsset(asset.contract)),
       orderBook(assetOf(market, asset.code))
     ])
     return [asset.code, { value: published?.price, book }]
@@ -26,15 +28,16 @@ async function loadQuotes() {
 
 async function loadMarket() {
   const n = await read(market.exit, 'current')
-  const [round, preview, nav, usdc, now, quotes] = await Promise.all([
+  const [round, preview, nav, usdc, now, quotes, parts] = await Promise.all([
     read(market.exit, 'round', { n }),
     read(market.exit, 'preview'),
     price(market.navFeed, stellarAsset(market.fund)),
     price(REFLECTOR, otherAsset('USDC')),
     networkTime(),
-    loadQuotes()
+    loadQuotes(),
+    market.index ? read(market.index, 'parts') : []
   ])
-  return { n, round, preview, nav, usdc, quotes, clockGap: now - Date.now() / 1000 }
+  return { n, round, preview, nav, usdc, quotes, parts, clockGap: now - Date.now() / 1000 }
 }
 
 /** The user's orders in recent rounds, newest first. Collected ones never change, so keep them. */

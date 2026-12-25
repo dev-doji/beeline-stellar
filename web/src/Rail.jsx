@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { UNIT, format } from '../../shared/testnet.js'
-import { money } from './Markets.jsx'
+import { REGIONS, money } from './Markets.jsx'
 import { market } from './useMarket.js'
 import { Coin } from './ui.jsx'
 import { forgetWallet } from './wallet.js'
@@ -63,7 +63,12 @@ export function Rail({ wallet, setWallet, connect, getMoney, state, account, sel
               <span className="end"><strong>{account ? format(account.usdc) : '—'}</strong><small>{money(account?.usdc)}</small></span>
             </div>
           </li>
-          {rows.map((asset) => (
+        </ul>
+        {REGIONS.map(([region, title]) => rows.some((a) => a.region === region) && (
+          <div key={region}>
+            <h3 className="region">{title}</h3>
+            <ul>
+          {rows.filter((a) => a.region === region).map((asset) => (
             <li key={asset.code}>
               <a className="token" href={`#/asset/${asset.code}`} aria-current={selected === asset.code ? 'true' : undefined}>
                 <Coin code={asset.code} />
@@ -75,7 +80,9 @@ export function Rail({ wallet, setWallet, connect, getMoney, state, account, sel
               </a>
             </li>
           ))}
-        </ul>
+            </ul>
+          </div>
+        ))}
       </section>
     </>
   )

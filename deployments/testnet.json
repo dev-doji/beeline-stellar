@@ -5,7 +5,8 @@
   "wasm": {
     "exit": "1db30531c6724eb298a1e5ccb77d4abaa2c4d7db48187909a345b961c28f7b30",
     "test_gate": "0079c0e5f78468f429ce9c24025826eb9b8cfb0d25161f5fe395348b5fee54a8",
-    "test_nav": "0d3e862da294974cb520203b6e20a98fc557a04dae6fe5084180e78f82296ad0"
+    "test_nav": "0d3e862da294974cb520203b6e20a98fc557a04dae6fe5084180e78f82296ad0",
+    "index_fund": "ea895edf2fbd322d514df888cfb76886c9e0e8b42dfb6edcdd59a97c5c50e078"
   },
   "exit": "CAYSOLVAHZZ52UPYBPBLJJAXJSKRIHMMMEVBNLFTLLSEN4BJBGQOFIBX",
   "gate": "CAC5OK4HT3SWBHLGI35RPGMBJE7V4ZLWXPTWFNDM26N474R3ZYJR6VXQ",
@@ -17,31 +18,73 @@
       "code": "BTBILL",
       "name": "Beeline Test Treasury Fund",
       "kind": "fund",
+      "region": "US",
       "contract": "CBHEY4L2WEQFW257FMJIMDYIFIJDP42SKY3YKVJ3XLDMIICF3Q3A7OAJ"
     },
     {
       "code": "BEQ",
       "name": "Beeline Test Stock Fund",
       "kind": "equity",
+      "region": "US",
       "contract": "CDXJVJITNOXTPAW46XFSG453FUQXH42B6X2TJQYOOZV7D62Q54MCWVQX"
     },
     {
       "code": "tTSLA",
       "name": "Test token for Tesla",
       "kind": "stock",
+      "region": "US",
       "contract": "CD5FXFRRVIQGLNVH7AO4FPSOLV64GZRAFUEVVXRV3DV27QN3YMMJEOQM"
     },
     {
       "code": "tAAPL",
       "name": "Test token for Apple",
       "kind": "stock",
+      "region": "US",
       "contract": "CDAFLR3AHYZRZSML75WTFXR5ZYLPSRDR5XEMGK3ROE23SC2QBSYQYOFH"
     },
     {
       "code": "tNVDA",
       "name": "Test token for Nvidia",
       "kind": "stock",
+      "region": "US",
       "contract": "CCRSOODAWTTAXNMEPVKOWQHM25PIEQXURIH54M4PLABFQEHUEMCKFDQP"
+    },
+    {
+      "code": "NGTB",
+      "name": "Test Nigerian Treasury Bill Fund",
+      "kind": "bills",
+      "region": "NG",
+      "contract": "CB2YSY2ASKQBZDR4YSGNXLI75ZAG5HBUFM2ADU3WHBGIPWWSS5G7JO4Q"
+    },
+    {
+      "code": "tDANGCEM",
+      "name": "Test token for Dangote Cement",
+      "kind": "stock",
+      "region": "NG",
+      "contract": "CBNDA7LEPNZRFKVVG2E7OHI2PFPTRF3XICPEBY2WRWBC5DK4CZK5R5O2"
+    },
+    {
+      "code": "tMTNN",
+      "name": "Test token for MTN Nigeria",
+      "kind": "stock",
+      "region": "NG",
+      "contract": "CDNBJOUDF7MJN2THJPE7BFH5HRUSL7TEUFYN7VROW4WYHTPAAMP35IKG"
+    },
+    {
+      "code": "tGTCO",
+      "name": "Test token for GTCO",
+      "kind": "stock",
+      "region": "NG",
+      "contract": "CCID2MEI6223SKC4MBCZUPXPHJGPNKN6H4F6PQTO2E5H5I5FDX7JUEME"
+    },
+    {
+      "code": "BIX",
+      "name": "Beeline Index of US and Nigerian stocks",
+      "kind": "index",
+      "region": "MIX",
+      "issuer": "GCMPBUIA7OA2BN33TWLJ57N4MUOGQL7K376IWTC2NAZ4D5TOFISRP46W",
+      "contract": "CD3XWXK73IMN2SQFGAQBIWA4QKU5URFU76CUW33LPQC55NCHGXSETQBG"
     }
-  ]
+  ],
+  "index": "CB52YJ6N33C2SEIWWERVOWZYSVVPFGHZAPYJI6FS2H5IV53ULSL5364Z"
 }

@@ -92,10 +92,18 @@ The new contract IDs go into `deployments/testnet.json`, which the app and the d
 | Approval desk (stand-in) | [`CAC5OK4HT3SWBHLGI35RPGMBJE7V4ZLWXPTWFNDM26N474R3ZYJR6VXQ`](https://stellar.expert/explorer/testnet/contract/CAC5OK4HT3SWBHLGI35RPGMBJE7V4ZLWXPTWFNDM26N474R3ZYJR6VXQ) |
 | Value feed (stand-in) | [`CAEK7CAQ2UKCACBVJPNNW2CLEVD7NZKTM7CLMF2PQ6QJ5XUHMHUWS7PJ`](https://stellar.expert/explorer/testnet/contract/CAEK7CAQ2UKCACBVJPNNW2CLEVD7NZKTM7CLMF2PQ6QJ5XUHMHUWS7PJ) |
 | BTBILL (fund, stand-in) | [`CBHEY4L2WEQFW257FMJIMDYIFIJDP42SKY3YKVJ3XLDMIICF3Q3A7OAJ`](https://stellar.expert/explorer/testnet/contract/CBHEY4L2WEQFW257FMJIMDYIFIJDP42SKY3YKVJ3XLDMIICF3Q3A7OAJ) |
-| ACME (stock, stand-in) | [`CC2RQMZEJMVTZ45OFX5JUFAENFI6QZQAU56BWONRUWAMGVCFR547G3EZ`](https://stellar.expert/explorer/testnet/contract/CC2RQMZEJMVTZ45OFX5JUFAENFI6QZQAU56BWONRUWAMGVCFR547G3EZ) |
-| ZUMA (stock, stand-in) | [`CAI32Y3SXEDKJMPACRDNIYXOCHQOV6E7OAS572JQY24NUGXU2Z44425G`](https://stellar.expert/explorer/testnet/contract/CAI32Y3SXEDKJMPACRDNIYXOCHQOV6E7OAS572JQY24NUGXU2Z44425G) |
+| Index fund (BIX) | [`CB52YJ6N33C2SEIWWERVOWZYSVVPFGHZAPYJI6FS2H5IV53ULSL5364Z`](https://stellar.expert/explorer/testnet/contract/CB52YJ6N33C2SEIWWERVOWZYSVVPFGHZAPYJI6FS2H5IV53ULSL5364Z) |
+| BEQ (stand-in) | [`CDXJVJITNOXTPAW46XFSG453FUQXH42B6X2TJQYOOZV7D62Q54MCWVQX`](https://stellar.expert/explorer/testnet/contract/CDXJVJITNOXTPAW46XFSG453FUQXH42B6X2TJQYOOZV7D62Q54MCWVQX) |
+| tTSLA (stand-in) | [`CD5FXFRRVIQGLNVH7AO4FPSOLV64GZRAFUEVVXRV3DV27QN3YMMJEOQM`](https://stellar.expert/explorer/testnet/contract/CD5FXFRRVIQGLNVH7AO4FPSOLV64GZRAFUEVVXRV3DV27QN3YMMJEOQM) |
+| tAAPL (stand-in) | [`CDAFLR3AHYZRZSML75WTFXR5ZYLPSRDR5XEMGK3ROE23SC2QBSYQYOFH`](https://stellar.expert/explorer/testnet/contract/CDAFLR3AHYZRZSML75WTFXR5ZYLPSRDR5XEMGK3ROE23SC2QBSYQYOFH) |
+| tNVDA (stand-in) | [`CCRSOODAWTTAXNMEPVKOWQHM25PIEQXURIH54M4PLABFQEHUEMCKFDQP`](https://stellar.expert/explorer/testnet/contract/CCRSOODAWTTAXNMEPVKOWQHM25PIEQXURIH54M4PLABFQEHUEMCKFDQP) |
+| NGTB (stand-in) | [`CB2YSY2ASKQBZDR4YSGNXLI75ZAG5HBUFM2ADU3WHBGIPWWSS5G7JO4Q`](https://stellar.expert/explorer/testnet/contract/CB2YSY2ASKQBZDR4YSGNXLI75ZAG5HBUFM2ADU3WHBGIPWWSS5G7JO4Q) |
+| tDANGCEM (stand-in) | [`CBNDA7LEPNZRFKVVG2E7OHI2PFPTRF3XICPEBY2WRWBC5DK4CZK5R5O2`](https://stellar.expert/explorer/testnet/contract/CBNDA7LEPNZRFKVVG2E7OHI2PFPTRF3XICPEBY2WRWBC5DK4CZK5R5O2) |
+| tMTNN (stand-in) | [`CDNBJOUDF7MJN2THJPE7BFH5HRUSL7TEUFYN7VROW4WYHTPAAMP35IKG`](https://stellar.expert/explorer/testnet/contract/CDNBJOUDF7MJN2THJPE7BFH5HRUSL7TEUFYN7VROW4WYHTPAAMP35IKG) |
+| tGTCO (stand-in) | [`CCID2MEI6223SKC4MBCZUPXPHJGPNKN6H4F6PQTO2E5H5I5FDX7JUEME`](https://stellar.expert/explorer/testnet/contract/CCID2MEI6223SKC4MBCZUPXPHJGPNKN6H4F6PQTO2E5H5I5FDX7JUEME) |
+| BIX (stand-in) | [`CD3XWXK73IMN2SQFGAQBIWA4QKU5URFU76CUW33LPQC55NCHGXSETQBG`](https://stellar.expert/explorer/testnet/contract/CD3XWXK73IMN2SQFGAQBIWA4QKU5URFU76CUW33LPQC55NCHGXSETQBG) |
 
-Issuer of the three assets: `GBSPS4NGXF7RR3ERXSMJPQVQ2XFEIP7QLSX2CGOXVDFMSNOBMQIULQ3O`.
+Issuer of the listed assets, BIX aside: `GBSPS4NGXF7RR3ERXSMJPQVQ2XFEIP7QLSX2CGOXVDFMSNOBMQIULQ3O`.
 
 The demo creates fresh contracts from the same code each time, so its IDs differ.
 
@@ -106,7 +114,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Trades on the exchange, exit rounds, approval rules | Real, on Stellar testnet |
 | USDC price check | Real: [Reflector](https://reflector.network)'s testnet oracle |
 | USDC | Circle's test token, bought with test XLM. No value |
-| BTBILL, BEQ, tTSLA, tAAPL, tNVDA | **Stand-ins.** Test tokens issued by us that hold nothing |
+| BTBILL, BEQ, tTSLA, tAAPL, tNVDA, NGTB, tDANGCEM, tMTNN, tGTCO, BIX | **Stand-ins.** Test tokens issued by us that hold nothing |
 | Approval | **Stand-in.** A contract that approves anyone who asks and gives free units |
 | Values | **Stand-ins.** We publish them. The fund starts at $1.05 and grows 4.5% a year; the stocks stay put |
 | Offers | **Stand-in.** A script of ours posts them |

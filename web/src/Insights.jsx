@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { HOLDINGS, TICKERS } from './assets.js'
+import ngBills from './ng-bills.json'
+import { IndexFund } from './IndexFund.jsx'
+import { market } from './useMarket.js'
 import { Coin } from './ui.jsx'
 
 /** One of TradingView's free embedded widgets: real market data, drawn and credited by them. */
@@ -38,7 +41,7 @@ function Stock({ code }) {
   return (
     <>
       <p className="note">
-        Real market history of {ticker}. {code} is a test token: it is not a share, and its test price does not follow the market.
+        Real market history of {ticker}. {code} is a test token: it is not a share, and its test price is copied from a recent close and does not update by itself.
       </p>
       <Widget kind="symbol-overview" height={420} symbol={symbol} label={`${ticker} price`} config={{
         ...common, symbols: [[ticker, `${symbol}|12M`]], chartType: 'area', lineColor: '#1f6f4a', topColor: 'rgba(143, 217, 176, 0.35)',
@@ -55,10 +58,9 @@ const month = (date) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en', {
 const RANGES = [['1Y', 12], ['5Y', 60], ['10Y', 120]]
 
 /** The average interest rate the US government pays on one kind of Treasury security, month by month. */
-function RateHistory({ security }) {
+function UsRates({ security }) {
   const [points, setPoints] = useState(null)
   const [failed, setFailed] = useState(false)
-  const [months, setMonths] = useState(60)
   useEffect(() => {
     let stopped = false
     const query = new URLSearchParams({
@@ -75,6 +77,23 @@ function RateHistory({ security }) {
 
   if (failed) return <p className="note">The Treasury's data could not be loaded. Try again later.</p>
   if (!points?.length) return <p className="note">Loading the Treasury's figures…</p>
+  return (
+    <RateChart points={points} what={security} kind="average rate">
+      Real figures from <a href="https://fiscaldata.treasury.gov/datasets/average-interest-rates-treasury-securities/" target="_blank" rel="noreferrer">US Treasury Fiscal Data</a>.
+    </RateChart>
+  )
+}
+
+/** Auction results saved from the Central Bank of Nigeria by scripts/ngbills.mjs. */
+const NigerianRates = ({ tenor }) => (
+  <RateChart points={ngBills[tenor]} what={`${tenor}-day Nigerian Treasury bills`} kind="auction rate">
+    Real auction results from the <a href="https://www.cbn.gov.ng/rates/govtsecurities.html" target="_blank" rel="noreferrer">Central Bank of Nigeria</a>, one
+    a month, saved up to the date shown. These rates are in naira; the test token trades in test dollars and does not earn them.
+  </RateChart>
+)
+
+function RateChart({ points, what, kind, children }) {
+  const [months, setMonths] = useState(60)
   const shown = points.slice(-months)
   const rates = shown.map((p) => p.rate)
   const low = Math.min(...rates)
@@ -88,13 +107,13 @@ function RateHistory({ security }) {
   return (
     <figure className="chart">
       <div className="head">
-        <p><span className="big">{last.rate.toFixed(2)}%</span> <span className="note">average rate, {month(last.date)}</span></p>
+        <p><span className="big">{last.rate.toFixed(2)}%</span> <span className="note">{kind}, {month(last.date)}</span></p>
         <div className="ranges" role="group" aria-label="Period">
           {RANGES.map(([label, n]) => <button key={label} type="button" aria-pressed={months === n} onClick={() => setMonths(n)}>{label}</button>)}
         </div>
       </div>
       <svg viewBox="0 0 600 180" preserveAspectRatio="none" role="img"
-        aria-label={`Average rate on ${security}: ${first.rate.toFixed(2)}% in ${month(first.date)}, ${last.rate.toFixed(2)}% in ${month(last.date)}.`}>
+        aria-label={`${kind} on ${what}: ${first.rate.toFixed(2)}% in ${month(first.date)}, ${last.rate.toFixed(2)}% in ${month(last.date)}.`}>
         <path className="area" d={`${line}L600 180L0 180Z`} />
         <path className="line" d={line} />
       </svg>
@@ -104,9 +123,7 @@ function RateHistory({ security }) {
         <div><dt>Highest</dt><dd>{high.toFixed(2)}%</dd></div>
         <div><dt>Change</dt><dd>{(last.rate - first.rate >= 0 ? '+' : '') + (last.rate - first.rate).toFixed(2)} points</dd></div>
       </dl>
-      <figcaption className="note">
-        Real figures from <a href="https://fiscaldata.treasury.gov/datasets/average-interest-rates-treasury-securities/" target="_blank" rel="noreferrer">US Treasury Fiscal Data</a>.
-      </figcaption>
+      <figcaption className="note">{children}</figcaption>
     </figure>
   )
 }
@@ -135,13 +152,18 @@ function Fund({ code }) {
           </li>
         ))}
       </ul>
-      {!stocks && <RateHistory security={open} />}
+      {!stocks && (holdings[0].tenor
+        ? <NigerianRates key={open} tenor={holdings.find((h) => h.key === open).tenor} />
+        : <UsRates security={open} />)}
     </>
   )
 }
 
-export const Insights = ({ code }) => (
-  <section className="insights" aria-label={HOLDINGS[code] ? 'What is inside' : 'Performance'}>
-    {HOLDINGS[code] ? <Fund code={code} /> : <Stock code={code} />}
-  </section>
-)
+export function Insights({ code, shared }) {
+  const index = market.assets.find((a) => a.code === code)?.kind === 'index'
+  return (
+    <section className="insights" aria-label={index || HOLDINGS[code] ? 'What is inside' : 'Performance'}>
+      {index ? <IndexFund {...shared} /> : HOLDINGS[code] ? <Fund code={code} /> : <Stock code={code} />}
+    </section>
+  )
+}

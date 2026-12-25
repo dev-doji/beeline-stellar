@@ -8,7 +8,7 @@ import { ASSETS, createAssetContract, deployment } from './setup.mjs'
 const market = deployment()
 const admin = keySigner(Keypair.fromSecret(readFileSync(new URL('../.keys/testnet-admin.txt', import.meta.url), 'utf8').trim()))
 const listed = []
-for (const { code, name, kind, value, growth } of ASSETS) {
+for (const { code, name, kind, value, growth, region } of ASSETS) {
   let token = market.assets.find((a) => a.code === code)?.contract
   if (!token) {
     token = await createAssetContract(new Asset(code, admin.address), admin)
@@ -16,6 +16,8 @@ for (const { code, name, kind, value, growth } of ASSETS) {
     await call(market.navFeed, 'grow', { asset: stellarAsset(token), price: value, bps_a_year: growth }, admin)
     console.log(`listed ${code}: ${token}`)
   }
-  listed.push({ code, name, kind, contract: token })
+  listed.push({ code, name, kind, region, contract: token })
 }
+// The index share is added by scripts/index-fund.mjs, not from ASSETS.
+listed.push(...market.assets.filter((a) => a.kind === 'index'))
 writeFileSync(new URL('../deployments/testnet.json', import.meta.url), JSON.stringify({ ...market, assets: listed }, null, 2) + '\n')

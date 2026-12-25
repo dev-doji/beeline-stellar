@@ -4,6 +4,8 @@ import { Coin } from './ui.jsx'
 
 export const money = (units, decimals = 2) => (units === undefined || units === null ? '—' : `$${format(units, decimals)}`)
 
+export const REGIONS = [['MIX', 'Index fund'], ['US', 'United States'], ['NG', 'Nigeria']]
+
 export function Markets({ state, account }) {
   return (
     <div className="view">
@@ -11,8 +13,11 @@ export function Markets({ state, account }) {
         <h1>Markets</h1>
         <p className="lead">Buy and sell tokenized assets with USDC on Stellar. Funds also have exit rounds, where every seller gets the same price.</p>
       </header>
+      {REGIONS.map(([region, title]) => (
+      <section key={region} aria-label={title}>
+      <h2 className="region">{title}</h2>
       <ul className="assets">
-        {market.assets.map((asset) => {
+        {market.assets.filter((a) => a.region === region).map((asset) => {
           const quote = state?.quotes[asset.code]
           const held = account?.assets[asset.code]
           return (
@@ -23,7 +28,7 @@ export function Markets({ state, account }) {
                   <strong>{asset.code}</strong>
                   <span className="note">{asset.name}</span>
                 </span>
-                <span className="tag">{{ fund: 'Treasury fund · exit rounds', equity: 'Stock fund', stock: 'Stock token' }[asset.kind]}</span>
+                <span className="tag">{{ fund: 'Treasury fund · exit rounds', equity: 'Stock fund', bills: 'Treasury bill fund', index: 'Index fund', stock: 'Stock token' }[asset.kind]}</span>
                 <dl className="facts">
                   <div><dt>Value</dt><dd>{money(quote?.value, 4)}</dd></div>
                   <div><dt>Buy at</dt><dd>{money(quote?.book.asks[0]?.price, 4)}</dd></div>
@@ -35,6 +40,8 @@ export function Markets({ state, account }) {
           )
         })}
       </ul>
+      </section>
+      ))}
     </div>
   )
 }

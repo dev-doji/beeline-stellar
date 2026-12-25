@@ -212,3 +212,12 @@ article button { justify-self: start; }
 .meter { display: block; width: 120px; height: 6px; border-radius: 999px; background: var(--soft); overflow: hidden; }
 .meter i { display: block; height: 100%; background: var(--mint-strong); }
 @media (max-width: 480px) { .meter { width: 64px; } }
+
+h2.region { margin-bottom: 14px; }
+h3.region { margin-top: 20px; font: 500 0.75rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.coin.ngtb, .coin.\39 1-day { background: var(--ink); color: var(--mint); }
+
+.swap-form { display: grid; gap: 10px; }
+.swap-form .tabs { margin-block: 4px; }
+.swap-form button.large { justify-self: start; }
+.coin.bix { background: var(--ink); color: var(--mint); }

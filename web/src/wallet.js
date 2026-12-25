@@ -99,6 +99,8 @@ export async function approve(signer, asset, report = () => {}) {
     report(`Adding ${asset.code} to your wallet…`)
     await submit(signer, lines.map((line) => Operation.changeTrust({ asset: line })))
   }
+  // The index share needs no approval of its own: the stocks inside it do.
+  if (asset.kind === 'index') return undefined
   report('Asking for approval…')
   return join(signer, asset)
 }

@@ -18,11 +18,15 @@ const usd = (cents) => (BigInt(cents) * UNIT) / 100n
  * Only the treasury fund has exit rounds.
  */
 export const ASSETS = [
-  { code: 'BTBILL', name: 'Beeline Test Treasury Fund', kind: 'fund', value: START_NAV, growth: 450 },
-  { code: 'BEQ', name: 'Beeline Test Stock Fund', kind: 'equity', value: usd(10_000), growth: 0 },
-  { code: 'tTSLA', name: 'Test token for Tesla', kind: 'stock', value: usd(39_350), growth: 0 },
-  { code: 'tAAPL', name: 'Test token for Apple', kind: 'stock', value: usd(34_570), growth: 0 },
-  { code: 'tNVDA', name: 'Test token for Nvidia', kind: 'stock', value: usd(14_180), growth: 0 }
+  { code: 'BTBILL', name: 'Beeline Test Treasury Fund', kind: 'fund', value: START_NAV, growth: 450, region: 'US' },
+  { code: 'BEQ', name: 'Beeline Test Stock Fund', kind: 'equity', value: usd(10_000), growth: 0, region: 'US' },
+  { code: 'tTSLA', name: 'Test token for Tesla', kind: 'stock', value: usd(39_350), growth: 0, region: 'US' },
+  { code: 'tAAPL', name: 'Test token for Apple', kind: 'stock', value: usd(34_570), growth: 0, region: 'US' },
+  { code: 'tNVDA', name: 'Test token for Nvidia', kind: 'stock', value: usd(14_180), growth: 0, region: 'US' },
+  { code: 'NGTB', name: 'Test Nigerian Treasury Bill Fund', kind: 'bills', value: usd(100), growth: 0, region: 'NG' },
+  { code: 'tDANGCEM', name: 'Test token for Dangote Cement', kind: 'stock', value: usd(50), growth: 0, region: 'NG' },
+  { code: 'tMTNN', name: 'Test token for MTN Nigeria', kind: 'stock', value: usd(30), growth: 0, region: 'NG' },
+  { code: 'tGTCO', name: 'Test token for GTCO', kind: 'stock', value: usd(10), growth: 0, region: 'NG' }
 ]
 
 /** Put a Stellar asset on the contract side, so that contracts can hold it. */
