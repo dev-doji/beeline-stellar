@@ -10,7 +10,7 @@ export function Sidebar({ route }) {
   )
   return (
     <aside className="side">
-      <a className="brand" href="/"><span><img src="/beeline-mark.svg" alt="" /></span>Beeline</a>
+      <a className="brand" href="/"><span><img src="/logo-mark.svg" alt="" /></span>Beeline</a>
       <nav aria-label="Main">
         {item('dashboard', '#/', 'Dashboard')}
         {item('markets', '#/markets', 'Markets')}
@@ -18,7 +18,7 @@ export function Sidebar({ route }) {
         {item('portfolio', '#/portfolio', 'Portfolio')}
       </nav>
       <div className="promo">
-        <img src="/art/blocks.svg" alt="" width="150" height="150" />
+        <img src="/art-lime/blocks.svg" alt="" width="150" height="150" />
         <strong>Leaving a fund?</strong>
         <p>Every seller in a round gets one price.</p>
         <a className="button primary" href={`#/asset/${fund}/exit`}>Join a round</a>
