@@ -18,5 +18,5 @@ export const Icon = ({ name }) => (
 )
 
 export const Coin = ({ code }) => (
-  <span className={`coin ${code.toLowerCase()}`} aria-hidden="true">{code === 'USDC' ? '$' : code[0]}</span>
+  <span className={`coin ${code.toLowerCase().replace(' ', '-')}`} aria-hidden="true">{code === 'USDC' ? '$' : code.replace(/^t(?=[A-Z])|^Treasury /, '')[0]}</span>
 )

@@ -58,11 +58,11 @@ export function App() {
   const send = (doing, method, args, done) => run(doing, () => call(market.exit, method, args, wallet), done)
 
   const getApproved = (asset) => run(`Getting approval for ${asset.code}…`, (report) => approve(wallet, asset, report),
-    `You are approved to hold ${asset.code}, and have some test units.`)
+    `You are approved to hold ${asset.code}.`)
 
   const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
   const getMoney = () => run('Getting test money…', (report) => getTestMoney(wallet, report),
-    'You are ready: test dollars and all three assets are in your wallet.')
+    'You are ready: test dollars and some of the treasury fund are in your wallet.')
 
   const addBuyer = () => run('Adding a test buyer…', async (report) => {
     const buyer = testBuyer()

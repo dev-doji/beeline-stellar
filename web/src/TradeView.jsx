@@ -2,6 +2,8 @@ import { useState } from 'react'
 import {
   UNIT, assetOf, contractLink, decimal, format, offerOperation, quote as quoteFor, submit, toUnits, tradeNow
 } from '../../shared/testnet.js'
+import { HOLDINGS } from './assets.js'
+import { Insights } from './Insights.jsx'
 import { money } from './Markets.jsx'
 import { OrderForm } from './OrderForm.jsx'
 import { Orders } from './Orders.jsx'
@@ -31,18 +33,23 @@ export function TradeView({ asset, tab, ...shared }) {
   const [buying, setBuying] = useState(true)
   const [atOnce, setAtOnce] = useState(true)
   const [list, setList] = useState('book')
+  const [trading, setTrading] = useState(false)
   const quote = state?.quotes[asset.code]
   const held = account?.assets[asset.code]
   const isFund = asset.contract === market.fund
   const exit = isFund && tab === 'exit'
+  const about = !exit && !trading
+  const aboutLabel = HOLDINGS[asset.code] ? 'What’s inside' : 'Performance'
   const value = held && quote?.value !== undefined ? (held.units * quote.value) / UNIT : undefined
 
   const pick = (next) => {
     setAtOnce(next)
+    setTrading(true)
     if (exit) window.location.hash = `#/asset/${asset.code}`
   }
   const side = (next) => {
     setBuying(next)
+    setTrading(true)
     if (exit) window.location.hash = `#/asset/${asset.code}`
   }
   const way = (key, title, note, onClick, disabled) => (
@@ -73,7 +80,7 @@ export function TradeView({ asset, tab, ...shared }) {
             <h2>{wallet ? 'Get free test money' : 'Start here'}</h2>
             <p>
               {wallet
-                ? 'Test dollars and all three assets, free. Your wallet asks you to approve up to 4 times.'
+                ? 'Free test dollars and some of the treasury fund. Your wallet asks you to approve twice.'
                 : 'Connect a Stellar wallet set to Testnet, then get free test money. No real money is used.'}
             </p>
           </div>
@@ -84,13 +91,20 @@ export function TradeView({ asset, tab, ...shared }) {
       )}
 
       <div className="bar">
-        <button className={!exit && buying ? 'primary' : ''} aria-pressed={!exit && buying} onClick={() => side(true)}>Buy <Icon name="up" /></button>
-        <button className={!exit && !buying ? 'primary' : ''} aria-pressed={!exit && !buying} onClick={() => side(false)}>Sell <Icon name="down" /></button>
+        <button className={!exit && !about && buying ? 'primary' : ''} aria-pressed={!exit && !about && buying} onClick={() => side(true)}>Buy <Icon name="up" /></button>
+        <button className={!exit && !about && !buying ? 'primary' : ''} aria-pressed={!exit && !about && !buying} onClick={() => side(false)}>Sell <Icon name="down" /></button>
         <a className="round-button" href={contractLink(asset.contract)} target="_blank" rel="noreferrer" aria-label={`${asset.code} on Stellar Expert`}>
           <Icon name="info" />
         </a>
       </div>
 
+      <div className="switch" role="group" aria-label="View">
+        <button type="button" aria-pressed={about} onClick={() => { setTrading(false); if (exit) window.location.hash = `#/asset/${asset.code}` }}>{aboutLabel}</button>
+        <button type="button" aria-pressed={!about} onClick={() => setTrading(true)}>Trade</button>
+      </div>
+
+      {about ? <Insights code={asset.code} /> : (
+        <>
       <h2 className="label">Choose how to trade</h2>
       <div className="ways" role="group" aria-label="How to trade">
         {way(!exit && atOnce, 'Best price', 'Trade at once', () => pick(true))}
@@ -132,6 +146,8 @@ export function TradeView({ asset, tab, ...shared }) {
             </div>
             {list === 'book' ? <OrderBook quote={quote} /> : wallet ? <Offers code={asset.code} {...shared} /> : <p className="note">Connect your wallet to see your offers.</p>}
           </section>
+        </>
+      )}
         </>
       )}
     </div>

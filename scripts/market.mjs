@@ -9,7 +9,7 @@ import {
 import { deployment } from './setup.mjs'
 
 /** Distance from the value, in basis points, for each price level. */
-const SPREADS = { fund: [20n, 50n, 100n], stock: [50n, 100n, 200n] }
+const SPREADS = { fund: [20n, 50n, 100n], equity: [50n, 100n, 200n], stock: [50n, 100n, 200n] }
 /** USDC worth of each offer. */
 const SIZE = 2_000n * UNIT
 
@@ -29,13 +29,13 @@ await fundWithFriendbot(maker.address).catch(() => {}) // already created
 let has = await holdings(maker.address, market)
 
 // Take the old offers down first, so their cash and units are free again.
-const mine = await openOffers(maker.address)
+const mine = (await openOffers(maker.address)).filter((o) => market.assets.some((a) => a.code === o.asset.code))
 if (mine.length) await submit(maker, mine.map(cancelOperation))
 
 const trust = market.assets.map(({ code }) => assetOf(market, code))
 await submit(maker, [USDC, ...trust].map((asset) => Operation.changeTrust({ asset })))
-// Enough for every buy offer: three assets, three levels each.
-while (has.usdc < SIZE * 10n) {
+// Enough for every buy offer (five assets, three levels each), plus cash already tied up in other offers.
+while (has.usdc < SIZE * 28n) {
   await sendTestUsdc(maker.address)
   has = await holdings(maker.address, market)
 }

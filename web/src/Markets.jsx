@@ -23,7 +23,7 @@ export function Markets({ state, account }) {
                   <strong>{asset.code}</strong>
                   <span className="note">{asset.name}</span>
                 </span>
-                <span className="tag">{asset.kind === 'fund' ? 'Fund · exit rounds' : 'Stock'}</span>
+                <span className="tag">{{ fund: 'Treasury fund · exit rounds', equity: 'Stock fund', stock: 'Stock token' }[asset.kind]}</span>
                 <dl className="facts">
                   <div><dt>Value</dt><dd>{money(quote?.value, 4)}</dd></div>
                   <div><dt>Buy at</dt><dd>{money(quote?.book.asks[0]?.price, 4)}</dd></div>

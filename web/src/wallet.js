@@ -3,7 +3,7 @@ import { Keypair } from '@stellar/stellar-sdk'
 import * as varial from '@stellar/freighter-api'
 import { Operation } from '@stellar/stellar-sdk'
 import {
-  GRANT, PASSPHRASE, UNIT, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, sendTestUsdc, server, submit
+  GRANT, PASSPHRASE, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, sendTestUsdc, server, submit
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
@@ -56,46 +56,49 @@ export async function reconnectWallet() {
 export const forgetWallet = () => localStorage.removeItem(CHOSEN)
 
 /**
- * Everything a new wallet needs: an account, test USDC, approval to hold every asset and some
- * units of each. The wallet is only asked to sign for what is missing.
+ * What a new wallet needs to start: an account, test USDC, room for every asset and some of
+ * the treasury fund. The wallet is only asked to sign for what is missing.
  */
 export async function getTestMoney(signer, report = () => {}) {
   report('Checking your account…')
   const exists = await server.getAccount(signer.address).then(() => true, () => false)
   if (!exists) await fundWithFriendbot(signer.address)
-  const held = await holdings(signer.address, market)
-  const missing = market.assets.filter((a) => !held.assets[a.code].approved)
-  // One signature to add the assets, then one approval for each.
-  const lines = [USDC, ...market.assets.map((a) => assetOf(market, a.code))]
-  const steps = missing.length ? missing.length + 1 : await needsLine(signer.address) ? 1 : 0
+  const fund = market.assets[0]
+  const lines = await missingLines(signer.address, [USDC, ...market.assets.map((a) => assetOf(market, a.code))])
+  const locked = !(await holdings(signer.address, market)).assets[fund.code].approved
+  const steps = (lines.length ? 1 : 0) + (locked ? 1 : 0)
   let step = 0
   const ask = (what) => report(`Approve in your wallet, ${++step} of ${steps}: ${what}…`)
-  if (steps) {
+  if (lines.length) {
     ask('add the test assets')
     await submit(signer, lines.map((asset) => Operation.changeTrust({ asset })))
   }
   report('Sending you test dollars…')
   const sent = await sendTestUsdc(signer.address)
-  for (const asset of missing) {
-    ask(`unlock ${asset.code}`)
-    await join(signer, asset)
+  if (locked) {
+    ask(`unlock ${fund.code}`)
+    await join(signer, fund)
   }
   return sent
 }
 
-const needsLine = async (address) => {
+/** The assets this account cannot hold yet. */
+async function missingLines(address, assets) {
   const { balances } = await horizon.loadAccount(address)
-  return !balances.some((b) => b.asset_code === USDC.code && b.asset_issuer === USDC.issuer)
+  return assets.filter((asset) => !balances.some((b) => b.asset_code === asset.code && b.asset_issuer === asset.issuer))
 }
 
-/** Ask the stand-in approval desk to approve the account, with some free units. */
+/** Ask the stand-in approval desk to approve the account. Only the treasury fund comes with units. */
 const join = (signer, asset) => call(market.gate, 'join',
-  { asset: asset.contract, who: signer.address, amount: asset.kind === 'fund' ? GRANT : 100n * UNIT }, signer)
+  { asset: asset.contract, who: signer.address, amount: asset.kind === 'fund' ? GRANT : 0n }, signer)
 
 /** Allow the account to hold an asset, then ask for approval. */
 export async function approve(signer, asset, report = () => {}) {
-  report(`Adding ${asset.code} to your wallet…`)
-  await submit(signer, [Operation.changeTrust({ asset: assetOf(market, asset.code) })])
+  const lines = await missingLines(signer.address, [assetOf(market, asset.code)])
+  if (lines.length) {
+    report(`Adding ${asset.code} to your wallet…`)
+    await submit(signer, lines.map((line) => Operation.changeTrust({ asset: line })))
+  }
   report('Asking for approval…')
   return join(signer, asset)
 }

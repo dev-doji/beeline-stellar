@@ -1,11 +1,11 @@
-// Draws the landing page's isometric artwork into web/public/art-lime. Run: node scripts/art.mjs
+// Draws the landing page's isometric artwork into web/public/art-mint. Run: node scripts/art.mjs
 import { mkdirSync, writeFileSync } from 'node:fs'
 
 const COS = Math.cos(Math.PI / 6)
 const light = ['#ffffff', '#e8ece0', '#d3d9c6']
-const mid = ['#e3fabc', '#c6ee84', '#a9dc58']
-const dark = ['#a3f237', '#74c91c', '#52990f']
-const out = new URL('../web/public/art-lime/', import.meta.url)
+const mid = ['#e3f6ec', '#c4ead7', '#a6dbc0']
+const dark = ['#a9e5c3', '#74c29a', '#4f9f78']
+const out = new URL('../web/public/art-mint/', import.meta.url)
 
 mkdirSync(out, { recursive: true })
 const point = (x, y, z) => [(x - y) * COS, (x + y) / 2 - z]
@@ -39,7 +39,7 @@ function save(name, viewBox, body) {
   const pipe = (from, bend, to) => {
     const d = `M${point(...from)}Q${point(...bend)} ${point(...to)}`
     const [ex, ey] = point(...to)
-    return `<ellipse cx="${ex}" cy="${ey + 12}" rx="30" ry="16" fill="#85837d"/><ellipse cx="${ex}" cy="${ey + 6}" rx="30" ry="16" fill="#dad8d0"/><path d="${d}" fill="none" stroke="#a3a19a" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ecebe6" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#52990f" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>`
+    return `<ellipse cx="${ex}" cy="${ey + 12}" rx="30" ry="16" fill="#85837d"/><ellipse cx="${ex}" cy="${ey + 6}" rx="30" ry="16" fill="#dad8d0"/><path d="${d}" fill="none" stroke="#a3a19a" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ecebe6" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4f9f78" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>`
   }
   art += pipe([-100, 30, 24], [-190, 40, 40], [-185, 60, -45]) + pipe([30, -100, 24], [40, -190, 40], [60, -185, -45])
   art += box(-110, -110, -20, 220, 220, 62, light) + box(-96, -96, 42, 192, 192, 6, dark)

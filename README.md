@@ -106,7 +106,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Trades on the exchange, exit rounds, approval rules | Real, on Stellar testnet |
 | USDC price check | Real: [Reflector](https://reflector.network)'s testnet oracle |
 | USDC | Circle's test token, bought with test XLM. No value |
-| BTBILL, ACME, ZUMA | **Stand-ins.** Made-up assets issued by us |
+| BTBILL, BEQ, tTSLA, tAAPL, tNVDA | **Stand-ins.** Test tokens issued by us that hold nothing |
 | Approval | **Stand-in.** A contract that approves anyone who asks and gives free units |
 | Values | **Stand-ins.** We publish them. The fund starts at $1.05 and grows 4.5% a year; the stocks stay put |
 | Offers | **Stand-in.** A script of ours posts them |

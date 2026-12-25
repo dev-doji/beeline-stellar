@@ -10,15 +10,23 @@ export const deployment = () => JSON.parse(readFileSync(file, 'utf8'))
 
 export const START_NAV = 10_500_000n // $1.05
 
-/** Every one is made up. `growth` is in basis points a year. Only the fund has exit rounds. */
+const usd = (cents) => (BigInt(cents) * UNIT) / 100n
+
+/**
+ * Test tokens with no claim on anything. The stock tokens carry real tickers so the app can
+ * show each company's market history; their test values were set by hand.
+ * Only the treasury fund has exit rounds.
+ */
 export const ASSETS = [
   { code: 'BTBILL', name: 'Beeline Test Treasury Fund', kind: 'fund', value: START_NAV, growth: 450 },
-  { code: 'ACME', name: 'Acme, a made-up stock', kind: 'stock', value: 48n * UNIT + UNIT / 5n, growth: 0 },
-  { code: 'ZUMA', name: 'Zuma, a made-up stock', kind: 'stock', value: 12n * UNIT + (3n * UNIT) / 4n, growth: 0 }
+  { code: 'BEQ', name: 'Beeline Test Stock Fund', kind: 'equity', value: usd(10_000), growth: 0 },
+  { code: 'tTSLA', name: 'Test token for Tesla', kind: 'stock', value: usd(39_350), growth: 0 },
+  { code: 'tAAPL', name: 'Test token for Apple', kind: 'stock', value: usd(34_570), growth: 0 },
+  { code: 'tNVDA', name: 'Test token for Nvidia', kind: 'stock', value: usd(14_180), growth: 0 }
 ]
 
 /** Put a Stellar asset on the contract side, so that contracts can hold it. */
-async function createAssetContract(asset, signer) {
+export async function createAssetContract(asset, signer) {
   const account = await server.getAccount(signer.address)
   const built = new TransactionBuilder(account, { fee: String(Number(BASE_FEE) * 100), networkPassphrase: PASSPHRASE })
     .addOperation(Operation.createStellarAssetContract({ asset }))

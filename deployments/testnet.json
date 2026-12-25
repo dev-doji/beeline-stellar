@@ -20,16 +20,28 @@
       "contract": "CBHEY4L2WEQFW257FMJIMDYIFIJDP42SKY3YKVJ3XLDMIICF3Q3A7OAJ"
     },
     {
-      "code": "ACME",
-      "name": "Acme, a made-up stock",
-      "kind": "stock",
-      "contract": "CC2RQMZEJMVTZ45OFX5JUFAENFI6QZQAU56BWONRUWAMGVCFR547G3EZ"
+      "code": "BEQ",
+      "name": "Beeline Test Stock Fund",
+      "kind": "equity",
+      "contract": "CDXJVJITNOXTPAW46XFSG453FUQXH42B6X2TJQYOOZV7D62Q54MCWVQX"
     },
     {
-      "code": "ZUMA",
-      "name": "Zuma, a made-up stock",
+      "code": "tTSLA",
+      "name": "Test token for Tesla",
       "kind": "stock",
-      "contract": "CAI32Y3SXEDKJMPACRDNIYXOCHQOV6E7OAS572JQY24NUGXU2Z44425G"
+      "contract": "CD5FXFRRVIQGLNVH7AO4FPSOLV64GZRAFUEVVXRV3DV27QN3YMMJEOQM"
+    },
+    {
+      "code": "tAAPL",
+      "name": "Test token for Apple",
+      "kind": "stock",
+      "contract": "CDAFLR3AHYZRZSML75WTFXR5ZYLPSRDR5XEMGK3ROE23SC2QBSYQYOFH"
+    },
+    {
+      "code": "tNVDA",
+      "name": "Test token for Nvidia",
+      "kind": "stock",
+      "contract": "CCRSOODAWTTAXNMEPVKOWQHM25PIEQXURIH54M4PLABFQEHUEMCKFDQP"
     }
   ]
 }
