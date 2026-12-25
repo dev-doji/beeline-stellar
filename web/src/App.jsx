@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { UNIT, call, txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
-import { StatusBar } from './StatusBar.jsx'
-import { TopNav } from './TopNav.jsx'
+import { Rail } from './Rail.jsx'
+import { Sidebar } from './Sidebar.jsx'
 import { TradeView } from './TradeView.jsx'
 import { market, useMarket, useNow } from './useMarket.js'
 import { approve, connectWallet, getTestMoney, reconnectWallet, testBuyer } from './wallet.js'
@@ -82,22 +82,26 @@ export function App() {
     : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
   return (
     <>
-      <TopNav route={route} wallet={wallet} setWallet={setWallet} connect={connect} busy={Boolean(busy)} />
-      <main>
-        <div className="status" role="status" aria-live="polite">
-          {busy && <p className="working">{busy}</p>}
-          {!busy && notice && (
-            <p className={notice.failed ? 'failed' : 'done'}>
-              {notice.text} {notice.hash && <a href={txLink(notice.hash)} target="_blank" rel="noreferrer">See transaction</a>}
-            </p>
-          )}
-          {offline && <p className="failed">Can't reach Stellar testnet. Trying again…</p>}
-        </div>
-        {asset ? <TradeView asset={asset} tab={route.tab} {...shared} />
-          : route.page === 'portfolio' ? <Portfolio {...shared} />
-            : <Markets {...shared} />}
-      </main>
-      <StatusBar state={state} offline={offline} />
+      <p className="banner">Testnet. The assets and their values are made up. Nothing here is worth money.</p>
+      <div className="shell">
+        <Sidebar route={route} />
+        <main>
+          <div className="status" role="status" aria-live="polite">
+            {busy && <p className="working">{busy}</p>}
+            {!busy && notice && (
+              <p className={notice.failed ? 'failed' : 'done'}>
+                {notice.text} {notice.hash && <a href={txLink(notice.hash)} target="_blank" rel="noreferrer">See transaction</a>}
+              </p>
+            )}
+            {offline && <p className="failed">Can't reach Stellar testnet. Trying again…</p>}
+          </div>
+          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} />
+            : route.page === 'portfolio' ? <Portfolio {...shared} />
+              : <Markets {...shared} />}
+        </main>
+        <Rail wallet={wallet} setWallet={setWallet} connect={connect} getMoney={getMoney} state={state} account={account} selected={asset?.code}
+          busy={Boolean(busy)} run={run} />
+      </div>
     </>
   )
 }

@@ -1,5 +1,7 @@
 // Everything the demo script and the web app both need to talk to Stellar testnet.
-import { Asset, BASE_FEE, Horizon, Keypair, Networks, Operation, TransactionBuilder, contract, rpc } from '@stellar/stellar-sdk'
+import {
+  Asset, BASE_FEE, Horizon, Keypair, Networks, Operation, TransactionBuilder, contract, rpc, Contract, scValToNative
+} from '@stellar/stellar-sdk'
 
 export const PASSPHRASE = Networks.TESTNET
 export const RPC_URL = 'https://soroban-testnet.stellar.org'
@@ -104,7 +106,7 @@ async function ask(contractId, method, args) {
 
 // The public server refuses reads when many arrive at once ("preflight queue full"), so
 // send a few at a time and try a refused one again.
-const AT_ONCE = 4
+const AT_ONCE = 6
 let running = 0
 const waiting = []
 
@@ -393,4 +395,32 @@ export function payout(outcome, side, amount, step) {
     tokens: (amount * o.last_units) / o.last_total,
     usdc: amount - divUp(amount * o.last_cash, o.last_total)
   }
+}
+
+/**
+ * Every published price, and the index fund's mix, in one request. Reading them through
+ * the contracts takes one request each, which is slow when the public server is. This
+ * repeats the arithmetic of `lastprice` (contracts/test-nav) and `value` (contracts/index).
+ */
+export async function publishedPrices(market) {
+  const contracts = [market.navFeed, market.index].filter(Boolean)
+  const { entries } = await server.getLedgerEntries(...contracts.map((id) => new Contract(id).getFootprint()))
+  const stored = entries.flatMap((e) => e.val.contractData.val.instance.storage ?? [])
+    .map((e) => [scValToNative(e.key), scValToNative(e.val)])
+  const now = BigInt(Math.floor(Date.now() / 1000))
+  const parts = stored.find(([key]) => key[0] === 'Parts')?.[1] ?? []
+  const prices = {}
+  for (const [key, source] of stored) {
+    if (key[0] !== 'Source' || key[1][0] !== 'Stellar') continue
+    const [kind, { price, timestamp }, bps] = source
+    prices[key[1][1]] = kind === 'Growing' ? price + (price * BigInt(bps) * (now - timestamp)) / (10_000n * 31_536_000n) : price
+  }
+  const values = {}
+  for (const { code, kind, contract } of market.assets) {
+    if (kind !== 'index') values[code] = prices[contract]
+    else if (parts.length && parts.every((part) => prices[part.token] !== undefined)) {
+      values[code] = parts.reduce((sum, part) => sum + (part.per_share * prices[part.token]) / UNIT, 0n)
+    }
+  }
+  return { values, parts }
 }

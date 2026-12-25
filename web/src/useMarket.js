@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
-  REFLECTOR, Side, assetOf, holdings, networkTime, openOffers, orderBook, otherAsset, read, stellarAsset
+  REFLECTOR, Side, assetOf, holdings, networkTime, openOffers, orderBook, otherAsset, publishedPrices, read,
+  stellarAsset
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
@@ -14,32 +15,61 @@ const price = (feed, asset) => read(feed, 'lastprice', { asset }).catch(() => nu
 /** The last value read for each asset, shown while a later read fails. */
 const known = {}
 
-/** Published value and current offers for every asset. */
-async function loadQuotes() {
-  const found = await Promise.all(market.assets.map(async (asset) => {
-    const [published, book] = await Promise.all([
-      asset.kind === 'index'
-        ? read(market.index, 'value').then((value) => ({ price: value }), () => null)
-        : price(market.navFeed, stellarAsset(asset.contract)),
-      orderBook(assetOf(market, asset.code))
-    ])
-    known[asset.code] = published?.price ?? known[asset.code]
-    return [asset.code, { value: known[asset.code], book }]
-  }))
-  return Object.fromEntries(found)
+// The last prices seen are kept in the browser, so a return visit has something to show at once.
+const SAVED = `beeline-prices-${market.navFeed}`
+const big = (key, value) => (typeof value === 'bigint' ? { big: String(value) } : value)
+const unbig = (key, value) => (value?.big !== undefined ? BigInt(value.big) : value)
+
+function recall() {
+  try {
+    const { values, parts } = JSON.parse(localStorage.getItem(SAVED), unbig)
+    // Saved prices only. Offers change too often to show old ones.
+    const quotes = Object.fromEntries(Object.entries(values).map(([code, value]) => [code, { value, book: { asks: [], bids: [] }, loading: true }]))
+    Object.entries(values).forEach(([code, value]) => { known[code] = value })
+    return { quotes, parts }
+  } catch {
+    return null // nothing saved, or storage is switched off
+  }
 }
 
-async function loadMarket() {
-  const n = await read(market.exit, 'current')
-  const [round, preview, nav, usdc, now, quotes, parts] = await Promise.all([
+function remember({ quotes, parts }) {
+  try {
+    const values = Object.fromEntries(Object.entries(quotes).map(([code, q]) => [code, q.value]))
+    localStorage.setItem(SAVED, JSON.stringify({ values, parts }, big))
+  } catch {
+    // storage is full or switched off: the next visit just waits for the network
+  }
+}
+
+const NO_OFFERS = { asks: [], bids: [] }
+
+/** Published value and current offers for every asset, reported as soon as they arrive. */
+async function loadQuotes(arrived) {
+  // All the values come in one request. The offers come from a second, faster server.
+  const published = publishedPrices(market).then((found) => {
+    Object.assign(known, found.values)
+    arrived({
+      parts: found.parts,
+      quotes: Object.fromEntries(market.assets.map(({ code }) => [code, { value: known[code], book: NO_OFFERS, loading: true }]))
+    })
+    return found
+  })
+  const books = Promise.all(market.assets.map((asset) => orderBook(assetOf(market, asset.code))))
+  const [{ parts }, found] = await Promise.all([published, books])
+  const quotes = Object.fromEntries(market.assets.map(({ code }, i) => [code, { value: known[code], book: found[i] }]))
+  return { quotes, parts }
+}
+
+/** Everything about the market. `arrived` gets the values early. */
+async function loadMarket(arrived) {
+  const round_ = read(market.exit, 'current').then(async (n) => [n, ...await Promise.all([
     read(market.exit, 'round', { n }),
     read(market.exit, 'preview'),
     price(market.navFeed, stellarAsset(market.fund)),
     price(REFLECTOR, otherAsset('USDC')),
-    networkTime(),
-    loadQuotes(),
-    market.index ? read(market.index, 'parts') : []
-  ])
+    networkTime()
+  ])])
+  const [{ quotes, parts }, [n, round, preview, nav, usdc, now]] = await Promise.all([loadQuotes(arrived), round_])
   return { n, round, preview, nav, usdc, quotes, parts, clockGap: now - Date.now() / 1000 }
 }
 
@@ -73,7 +103,8 @@ async function loadOrders(address, current, cache) {
 
 /** Live market state, refreshed every few seconds and after every action. */
 export function useMarket(address) {
-  const [state, setState] = useState(null)
+  // Until the first full load, `state` holds only the prices and fund mix: no `round`.
+  const [state, setState] = useState(recall)
   const [account, setAccount] = useState(null)
   const [offline, setOffline] = useState(false)
   const cache = useRef(new Map())
@@ -83,7 +114,11 @@ export function useMarket(address) {
   const refresh = useCallback(async () => {
     const turn = ++started.current
     try {
-      const next = await loadMarket()
+      const next = await loadMarket((piece) => {
+        remember(piece)
+        // Once the offers are on screen, a later refresh waits until it has them again.
+        setState((now) => (turn < shown.current || now?.round ? now : { ...now, ...piece }))
+      })
       let mine = null
       if (address) {
         const [held, offers, orders] = await Promise.all([

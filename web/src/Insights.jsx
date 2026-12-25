@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { HOLDINGS, TICKERS } from './assets.js'
 import ngBills from './ng-bills.json'
 import { IndexFund } from './IndexFund.jsx'
+import { useTheme } from './theme.js'
 import { market } from './useMarket.js'
 import { Coin } from './ui.jsx'
 
@@ -38,7 +39,8 @@ function Stock({ code }) {
   const symbol = TICKERS[code]
   const ticker = symbol.split(':')[1]
   const [tab, setTab] = useState('price')
-  const common = { colorTheme: 'dark', isTransparent: true, locale: 'en', width: '100%' }
+  const [theme] = useTheme()
+  const common = { colorTheme: theme, isTransparent: true, locale: 'en', width: '100%' }
   return (
     <>
       <div className="ranges" role="group" aria-label="Show">

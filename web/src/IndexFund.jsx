@@ -19,7 +19,8 @@ function read(text) {
 export function IndexFund({ state, account, wallet, busy, run }) {
   const [creating, setCreating] = useState(true)
   const [text, setText] = useState('')
-  if (!state) return <p className="note">Loading the fund…</p>
+  const unpriced = state?.parts?.some((p) => state.quotes[assetFor(p.token).code]?.value === undefined)
+  if (!state?.parts || unpriced) return <p className="note">Loading the fund…</p>
 
   const parts = state.parts.map((part) => {
     const asset = assetFor(part.token)

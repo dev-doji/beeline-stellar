@@ -1,5 +1,6 @@
 import { UNIT, format } from '../../shared/testnet.js'
 import { money } from './Markets.jsx'
+import { History } from './History.jsx'
 import { Orders } from './Orders.jsx'
 import { Offers } from './Trade.jsx'
 import { market } from './useMarket.js'
@@ -11,7 +12,8 @@ export function Portfolio(shared) {
     const units = account?.assets[code]?.units
     return value !== undefined && units !== undefined ? (units * value) / UNIT : null
   }
-  const total = account && state && market.assets.reduce((sum, a) => sum + (worth(a.code) ?? 0n), account.usdc)
+  const priced = state && market.assets.every((a) => !account?.assets[a.code].units || state.quotes[a.code]?.value !== undefined)
+  const total = account && priced && market.assets.reduce((sum, a) => sum + (worth(a.code) ?? 0n), account.usdc)
   return (
     <div className="view">
       <header>
@@ -42,7 +44,8 @@ export function Portfolio(shared) {
             <p className="note">Units locked in an offer or a round are not counted until they come back.</p>
           </section>
           <div className="panel"><Offers {...shared} /></div>
-          {state && <Orders {...shared} />}
+          {state?.round && <Orders {...shared} />}
+          <History wallet={wallet} account={account} />
         </>
       )}
     </div>

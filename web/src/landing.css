@@ -136,3 +136,12 @@ h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* Flat and square: cards and buttons have no borders or rounded corners. */
+.button, .button.light, .built li, .assets a, .night, .figures li, .figures .lit, .figures .dim, .tiles li, .hub, .feature, .deep .feature, .deep, .screen,
+.steps-list li, .checks li, .sheet, .closing > div, .status dt, .brand span { border: 0; border-radius: 0; }
+.built li, .assets a, .feature, .tiles li, .figures li { background: #f4f6f5; }
+.screen, .steps-list li, .checks li, .deep .feature, .night .figures li:not(.lit):not(.dim), .night .tiles li { background: #ffffff; }
+.feature .screen { background: #e9eeeb; }
+.button:not(.primary):not(.light) { background: #e9eeeb; }
+.assets a:hover { background: var(--mint-tint); }

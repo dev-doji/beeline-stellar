@@ -6,7 +6,8 @@ const SIDES = {
   [Side.Buy]: { tab: 'Buy', amount: 'USDC to spend', limit: 'Discount you want', unit: 'USDC', step: 4 }
 }
 
-export function OrderForm({ state, account, wallet, now, busy, send }) {
+export function OrderForm({ state: loaded, account, wallet, now, busy, send }) {
+  const state = loaded?.round ? loaded : null
   const [side, setSide] = useState(Side.Sell)
   const [text, setText] = useState('')
   const [step, setStep] = useState(SIDES[Side.Sell].step)
