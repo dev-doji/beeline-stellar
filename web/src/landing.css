@@ -1,5 +1,5 @@
 html { scroll-behavior: smooth; }
-body { background: #ffffff; overflow-x: clip; }
+body { background: var(--paper); overflow-x: clip; }
 .wrap { width: 100%; max-width: 1080px; margin-inline: auto; padding-inline: 24px; }
 [id] { scroll-margin-top: 16px; }
 
@@ -140,8 +140,8 @@ h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); }
 /* Flat and square: cards and buttons have no borders or rounded corners. */
 .button, .button.light, .built li, .assets a, .night, .figures li, .figures .lit, .figures .dim, .tiles li, .hub, .feature, .deep .feature, .deep, .screen,
 .steps-list li, .checks li, .sheet, .closing > div, .status dt, .brand span { border: 0; border-radius: 0; }
-.built li, .assets a, .feature, .tiles li, .figures li { background: #f4f6f5; }
-.screen, .steps-list li, .checks li, .deep .feature, .night .figures li:not(.lit):not(.dim), .night .tiles li { background: #ffffff; }
-.feature .screen { background: #e9eeeb; }
-.button:not(.primary):not(.light) { background: #e9eeeb; }
+.built li, .assets a, .feature, .tiles li, .figures li { background: var(--wash); }
+.screen, .steps-list li, .checks li, .deep .feature, .night .figures li:not(.lit):not(.dim), .night .tiles li { background: var(--card); }
+.feature .screen { background: var(--soft); }
+.button:not(.primary):not(.light) { background: var(--soft); }
 .assets a:hover { background: var(--mint-tint); }

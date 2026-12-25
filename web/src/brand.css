@@ -6,10 +6,10 @@
 :root {
   --ink: #111111;
   --ink-soft: #2e2d2b;
-  --paper: #ffffff;
-  --wash: #f8f9f6;
-  --card: #ffffff;
-  --soft: #eef0e9;
+  --paper: #f3f5f4;
+  --wash: #e9edeb;
+  --card: #f3f5f4;
+  --soft: #dfe5e2;
   --muted: #5b5a56;
   --stone: #b7b5ae;
   --line: #e6e8e0;
@@ -29,7 +29,7 @@
   color-scheme: light;
   font: 16px/1.6 'Inter Variable', system-ui, sans-serif;
   color: var(--ink);
-  background: #ffffff;
+  background: var(--paper);
 }
 
 * { box-sizing: border-box; }

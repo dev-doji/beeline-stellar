@@ -223,7 +223,7 @@ h3.region { margin-top: 20px; font: 500 0.75rem var(--mono); letter-spacing: 0.0
 .coin.bix { background: var(--ink); color: var(--mint); }
 
 /* Light and dark. brand.css holds the light colours; these adjust them for the app. */
-:root { --wash: #f4f6f5; --soft: #e9eeeb; --muted: #56605b; --ink-soft: #2e2d2b; --on-green: #03130a; }
+:root { --wash: #e9edeb; --soft: #dfe5e2; --muted: #56605b; --ink-soft: #2e2d2b; --on-green: #03130a; }
 :root[data-theme='dark'] {
   color-scheme: dark;
   --ink: #f4f6f5; --paper: #0c0f0e; --card: #0c0f0e; --wash: #161a18; --soft: #232927; --muted: #9aa49f;
