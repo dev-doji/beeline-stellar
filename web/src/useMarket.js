@@ -11,6 +11,8 @@ const EVERY = 15000
 const HISTORY = 12
 
 const price = (feed, asset) => read(feed, 'lastprice', { asset }).catch(() => null)
+/** The last value read for each asset, shown while a later read fails. */
+const known = {}
 
 /** Published value and current offers for every asset. */
 async function loadQuotes() {
@@ -21,7 +23,8 @@ async function loadQuotes() {
         : price(market.navFeed, stellarAsset(asset.contract)),
       orderBook(assetOf(market, asset.code))
     ])
-    return [asset.code, { value: published?.price, book }]
+    known[asset.code] = published?.price ?? known[asset.code]
+    return [asset.code, { value: known[asset.code], book }]
   }))
   return Object.fromEntries(found)
 }

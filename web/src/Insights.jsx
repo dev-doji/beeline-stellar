@@ -37,18 +37,25 @@ function Widget({ kind, config, height, symbol, label }) {
 function Stock({ code }) {
   const symbol = TICKERS[code]
   const ticker = symbol.split(':')[1]
-  const common = { colorTheme: 'light', isTransparent: true, locale: 'en', width: '100%' }
+  const [tab, setTab] = useState('price')
+  const common = { colorTheme: 'dark', isTransparent: true, locale: 'en', width: '100%' }
   return (
     <>
+      <div className="ranges" role="group" aria-label="Show">
+        <button type="button" aria-pressed={tab === 'price'} onClick={() => setTab('price')}>Price</button>
+        <button type="button" aria-pressed={tab === 'figures'} onClick={() => setTab('figures')}>Company figures</button>
+      </div>
+      {tab === 'price' ? (
+      <Widget kind="symbol-overview" height={380} symbol={symbol} label={`${ticker} price`} config={{
+        ...common, symbols: [[ticker, `${symbol}|12M`]], chartType: 'area', lineColor: '#00e364', topColor: 'rgba(0, 227, 100, 0.28)',
+        bottomColor: 'rgba(0, 227, 100, 0)', lineWidth: 2, dateRanges: ['1d|5', '1m|30', '3m|60', '12m|1D', '60m|1W', 'all|1M']
+      }} />
+      ) : (
+        <Widget kind="financials" height={420} symbol={symbol} label={`${ticker} financials`} config={{ ...common, symbol, displayMode: 'regular' }} />
+      )}
       <p className="note">
         Real market history of {ticker}. {code} is a test token: it is not a share, and its test price is copied from a recent close and does not update by itself.
       </p>
-      <Widget kind="symbol-overview" height={420} symbol={symbol} label={`${ticker} price`} config={{
-        ...common, symbols: [[ticker, `${symbol}|12M`]], chartType: 'area', lineColor: '#1f6f4a', topColor: 'rgba(143, 217, 176, 0.35)',
-        bottomColor: 'rgba(143, 217, 176, 0)', lineWidth: 2, dateRanges: ['1d|5', '1m|30', '3m|60', '12m|1D', '60m|1W', 'all|1M']
-      }} />
-      <h3>Company figures</h3>
-      <Widget kind="financials" height={460} symbol={symbol} label={`${ticker} financials`} config={{ ...common, symbol, displayMode: 'regular' }} />
     </>
   )
 }

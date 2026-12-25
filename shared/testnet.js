@@ -93,12 +93,36 @@ function toError(cause) {
 }
 
 /** Read from a contract without a transaction. */
-export async function read(contractId, method, args) {
+async function ask(contractId, method, args) {
   const c = await client(contractId)
   try {
     return resultOf(await c[method](args))
   } catch (e) {
     throw toError(e)
+  }
+}
+
+// The public server refuses reads when many arrive at once ("preflight queue full"), so
+// send a few at a time and try a refused one again.
+const AT_ONCE = 4
+let running = 0
+const waiting = []
+
+export async function read(contractId, method, args) {
+  while (running >= AT_ONCE) await new Promise((free) => waiting.push(free))
+  running++
+  try {
+    for (let tries = 1; ; tries++) {
+      try {
+        return await ask(contractId, method, args)
+      } catch (error) {
+        if (tries === 4 || !/queue full|retry later/i.test(error.message)) throw error
+        await new Promise((r) => setTimeout(r, tries * 700))
+      }
+    }
+  } finally {
+    running--
+    waiting.shift()?.()
   }
 }
 
