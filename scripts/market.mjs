@@ -9,12 +9,12 @@ import {
 import { deployment } from './setup.mjs'
 
 /** Distance from the value, in basis points, for each price level. */
-const SPREADS = { fund: [20n, 50n, 100n], equity: [50n, 100n, 200n], index: [50n, 100n, 200n], bills: [20n, 50n, 100n], stock: [50n, 100n, 200n] }
+const SPREADS = { fund: [20n, 50n, 100n], equity: [50n, 100n, 200n] }
 /** USDC worth of each offer. */
 const SIZE = 2_000n * UNIT
 
 const market = deployment()
-const keyFile = new URL('../.keys/testnet-maker.txt', import.meta.url)
+const keyFile = new URL('../.keys/testnet-fund-maker.txt', import.meta.url)
 mkdirSync(new URL('../.keys/', import.meta.url), { recursive: true })
 let secret
 try {
@@ -34,36 +34,22 @@ if (mine.length) await submit(maker, mine.map(cancelOperation))
 
 const trust = market.assets.map(({ code }) => assetOf(market, code))
 await submit(maker, [USDC, ...trust].map((asset) => Operation.changeTrust({ asset })))
-// Enough for every buy offer (ten assets, three levels each), with a little to spare.
-while (has.usdc < SIZE * 33n) {
+// Enough for every buy offer (four funds, three levels each), with a little to spare.
+while (has.usdc < SIZE * 13n) {
   await sendTestUsdc(maker.address)
   has = await holdings(maker.address, market)
 }
-/** An index share is priced by its own contract; everything else by the value feed. */
-const valueOf = async ({ kind, contract }) => kind === 'index'
-  ? read(market.index, 'value')
-  : (await read(market.navFeed, 'lastprice', { asset: stellarAsset(contract) })).price
-
-/** Units needed for three sell offers, with some to spare. A cheap asset needs many. */
-const needed = async (asset, times) => (SIZE * times * UNIT) / (2n * await valueOf(asset))
+const valueOf = async ({ contract }) => (await read(market.navFeed, 'lastprice', { asset: stellarAsset(contract) })).price
 
 // The desk hands out at most GRANT at a time.
-async function stock(asset, units) {
+for (const asset of market.assets) {
+  // Units for three sell offers, with some to spare.
+  const units = (SIZE * 7n * UNIT) / (2n * await valueOf(asset))
   while (!has.assets[asset.code].approved || has.assets[asset.code].units < units) {
     await call(market.gate, 'join', { asset: asset.contract, who: maker.address, amount: GRANT }, maker)
     has = await holdings(maker.address, market)
   }
 }
-
-const components = market.assets.filter((a) => a.kind !== 'index')
-for (const asset of components) await stock(asset, await needed(asset, 10n))
-// Index shares cannot be handed out: they are made by putting the stocks in.
-for (const asset of market.assets.filter((a) => a.kind === 'index')) {
-  const short = await needed(asset, 7n) - has.assets[asset.code].units
-  if (short > 0n) await call(market.index, 'create', { who: maker.address, shares: short }, maker)
-  has = await holdings(maker.address, market)
-}
-for (const asset of components) await stock(asset, await needed(asset, 7n))
 
 const offers = []
 for (const listed of market.assets) {

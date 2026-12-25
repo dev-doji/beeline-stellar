@@ -145,3 +145,20 @@ h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); }
 .feature .screen { background: var(--soft); }
 .button:not(.primary):not(.light) { background: var(--soft); }
 .assets a:hover { background: var(--mint-tint); }
+
+/* White text and marks on the forest green. */
+.figures .lit, .steps-list li::before, .checks li::before, .how li::before, .closing > div, .closing p { color: var(--on-green); }
+.figures .dim { color: #8fd0ac; }
+.closing :focus-visible { outline-color: var(--on-green); }
+.closing .button.light:focus-visible { outline-color: var(--ink); }
+
+/* The real funds, read from mainnet. */
+.real { width: 100%; border-collapse: collapse; background: var(--wash); font-variant-numeric: tabular-nums; }
+.real th, .real td { padding: 14px 16px; text-align: right; }
+.real th { font: 500 0.75rem var(--mono); color: var(--muted); text-transform: uppercase; }
+.real th:first-child, .real td:first-child { text-align: left; }
+.real tbody tr:nth-child(odd) { background: var(--soft); }
+.problem { padding-block: 40px 72px; }
+.problem h2 { margin-bottom: 24px; }
+.problem .mono { margin-top: 12px; }
+@media (max-width: 600px) { .real th, .real td { padding: 10px 8px; font-size: 0.8125rem; } }

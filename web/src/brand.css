@@ -13,16 +13,17 @@
   --muted: #5b5a56;
   --stone: #b7b5ae;
   --line: #e6e8e0;
-  --mint: #00e364;
-  --mint-strong: #00c957;
-  --mint-tint: #e9fcf1;
-  --mint-line: #bdf5d4;
-  --leaf: #057a39;
+  --mint: #1f6b45;
+  --on-green: #ffffff;
+  --mint-strong: #18573a;
+  --mint-tint: #e3efe7;
+  --mint-line: #c4ddce;
+  --leaf: #1f6b45;
   --night: linear-gradient(150deg, #34332f 0%, #161614 55%, #0c0c0b 100%);
   --bad: #8c2f22;
   --bad-tint: #f4e3df;
-  --good: #057a39;
-  --good-tint: #e0fbeb;
+  --good: #1f6b45;
+  --good-tint: #e3efe7;
   --link: #111111;
   --display: 'Inter Tight Variable', 'Inter Variable', system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
@@ -45,6 +46,6 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; l
 .brand img { width: 22px; height: 22px; }
 
 .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 10px 24px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 0.9375rem 'Inter Variable', system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background-color 0.18s; }
-.button.primary, button.primary { background: var(--mint); border-color: var(--mint); color: var(--ink); }
+.button.primary, button.primary { background: var(--mint); border-color: var(--mint); color: var(--on-green); }
 .button:hover { background: var(--mint-tint); }
 .button.primary:hover { background: var(--mint-strong); }

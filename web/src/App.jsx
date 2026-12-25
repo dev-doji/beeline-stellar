@@ -62,7 +62,7 @@ export function App() {
 
   const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
   const getMoney = () => run('Getting test money…', (report) => getTestMoney(wallet, report),
-    'You are ready: test dollars and some of the treasury fund are in your wallet.')
+    `You are ready: test dollars and some ${market.assets[0].code} are in your wallet.`)
 
   const addBuyer = () => run('Adding a test buyer…', async (report) => {
     const buyer = testBuyer()
@@ -82,7 +82,7 @@ export function App() {
     : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
   return (
     <>
-      <p className="banner">Testnet. The assets and their values are made up. Nothing here is worth money.</p>
+      <p className="banner">Testnet. These are test copies of real funds. Nothing here is worth money.</p>
       <div className="shell">
         <Sidebar route={route} />
         <main>

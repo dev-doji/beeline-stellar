@@ -3,8 +3,8 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 
 const COS = Math.cos(Math.PI / 6)
 const light = ['#ffffff', '#e8ece0', '#d3d9c6']
-const mid = ['#ddfbea', '#b4f5d0', '#86ecb2']
-const dark = ['#00e364', '#00b850', '#008f3e']
+const mid = ['#e3efe7', '#bcd9c8', '#8fbfa2']
+const dark = ['#2e7d52', '#1f6b45', '#14502f']
 const out = new URL('../web/public/art-green/', import.meta.url)
 
 mkdirSync(out, { recursive: true })
@@ -39,7 +39,7 @@ function save(name, viewBox, body) {
   const pipe = (from, bend, to) => {
     const d = `M${point(...from)}Q${point(...bend)} ${point(...to)}`
     const [ex, ey] = point(...to)
-    return `<ellipse cx="${ex}" cy="${ey + 12}" rx="30" ry="16" fill="#85837d"/><ellipse cx="${ex}" cy="${ey + 6}" rx="30" ry="16" fill="#dad8d0"/><path d="${d}" fill="none" stroke="#a3a19a" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ecebe6" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#008f3e" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>`
+    return `<ellipse cx="${ex}" cy="${ey + 12}" rx="30" ry="16" fill="#85837d"/><ellipse cx="${ex}" cy="${ey + 6}" rx="30" ry="16" fill="#dad8d0"/><path d="${d}" fill="none" stroke="#a3a19a" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ecebe6" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#14502f" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>`
   }
   art += pipe([-100, 30, 24], [-190, 40, 40], [-185, 60, -45]) + pipe([30, -100, 24], [40, -190, 40], [60, -185, -45])
   art += box(-110, -110, -20, 220, 220, 62, light) + box(-96, -96, 42, 192, 192, 6, dark)

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import {
   UNIT, assetOf, contractLink, decimal, format, offerOperation, quote as quoteFor, submit, toUnits, tradeNow
 } from '../../shared/testnet.js'
-import { HOLDINGS } from './assets.js'
 import { Insights } from './Insights.jsx'
 import { money } from './Markets.jsx'
 import { OrderForm } from './OrderForm.jsx'
@@ -39,7 +38,7 @@ export function TradeView({ asset, tab, ...shared }) {
   const isFund = asset.contract === market.fund
   const exit = isFund && tab === 'exit'
   const about = !exit && !trading
-  const aboutLabel = HOLDINGS[asset.code] || asset.kind === 'index' ? 'What’s inside' : 'Performance'
+  const aboutLabel = 'About the fund'
   const value = held && quote?.value !== undefined ? (held.units * quote.value) / UNIT : undefined
 
   const pick = (next) => {
@@ -66,7 +65,7 @@ export function TradeView({ asset, tab, ...shared }) {
         <Coin code={asset.code} />
         <div>
           <h1>{asset.code}</h1>
-          <p className="note">{asset.name} · {money(quote?.value, 4)} stand-in value</p>
+          <p className="note">{asset.name} · {money(quote?.value, 2)} test price</p>
         </div>
         <div className="end">
           <p className="big">{held ? format(held.units) : '—'}</p>
@@ -80,7 +79,7 @@ export function TradeView({ asset, tab, ...shared }) {
             <h2>{wallet ? 'Get free test money' : 'Start here'}</h2>
             <p>
               {wallet
-                ? 'Free test dollars and some of the treasury fund. Your wallet asks you to approve twice.'
+                ? `Free test dollars and some ${market.assets[0].code}. Your wallet asks you to approve twice.`
                 : 'Connect a Stellar wallet set to Testnet, then get free test money. No real money is used.'}
             </p>
           </div>
@@ -103,7 +102,7 @@ export function TradeView({ asset, tab, ...shared }) {
         <button type="button" aria-pressed={!about} onClick={() => setTrading(true)}>Trade</button>
       </div>
 
-      {about ? <Insights code={asset.code} shared={shared} /> : (
+      {about ? <Insights code={asset.code} /> : (
         <>
       <h2 className="label">Choose how to trade</h2>
       <div className="ways" role="group" aria-label="How to trade">
@@ -112,7 +111,7 @@ export function TradeView({ asset, tab, ...shared }) {
         {way(exit, 'Exit round', isFund ? 'One price for all' : 'Funds only', () => { window.location.hash = `#/asset/${asset.code}/exit` }, !isFund)}
       </div>
 
-      {wallet && account && !broke && !held?.approved && !(about && asset.kind === 'index') && (
+      {wallet && account && !broke && !held?.approved && (
         <section className="box approve">
           <p>Only approved accounts can hold {asset.code}, as with regulated tokens. On testnet approval is free and instant.</p>
           <button className="primary" disabled={busy} onClick={() => getApproved(asset)}>Get approved</button>

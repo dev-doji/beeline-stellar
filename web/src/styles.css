@@ -24,7 +24,7 @@ main { grid-area: main; min-width: 0; padding: 40px clamp(24px, 4vw, 56px) 64px;
 .promo .button { margin-top: 6px; white-space: nowrap; padding-inline: 18px; }
 
 .icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.coin { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); color: var(--ink); font: 600 1.0625rem var(--display); }
+.coin { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--mint); color: var(--on-green); font: 600 1.0625rem var(--display); }
 .coin.usdc { background: var(--card); color: var(--leaf); border: 1px solid var(--mint-line); }
 
 .note, .label, dt { color: var(--muted); font-size: 0.875rem; }
@@ -192,7 +192,7 @@ article button { justify-self: start; }
 .start { border-width: 2px; }
 .steps { list-style: decimal; padding-left: 20px; margin-top: 12px; display: grid; gap: 6px; }
 
-.coin.beq, .coin.treasury-bills { background: var(--ink); color: var(--mint); }
+.coin.beq, .coin.treasury-bills { background: var(--ink); color: #8fd0ac; }
 .coin.treasury-notes, .coin.taapl { background: var(--mint-tint); color: var(--leaf); border: 1px solid var(--mint-line); }
 .insights { display: grid; gap: 20px; min-width: 0; }
 .chart { margin: 0; display: grid; gap: 10px; min-width: 0; }
@@ -215,20 +215,20 @@ article button { justify-self: start; }
 
 h2.region { margin-bottom: 14px; }
 h3.region { margin-top: 20px; font: 500 0.75rem var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
-.coin.ngtb, .coin.\39 1-day { background: var(--ink); color: var(--mint); }
+.coin.ngtb, .coin.\39 1-day { background: var(--ink); color: #8fd0ac; }
 
 .swap-form { display: grid; gap: 10px; }
 .swap-form .tabs { margin-block: 4px; }
 .swap-form button.large { justify-self: start; }
-.coin.bix { background: var(--ink); color: var(--mint); }
+.coin.bix { background: var(--ink); color: #8fd0ac; }
 
 /* Light and dark. brand.css holds the light colours; these adjust them for the app. */
-:root { --wash: #e9edeb; --soft: #dfe5e2; --muted: #56605b; --ink-soft: #2e2d2b; --on-green: #03130a; }
+:root { --wash: #e9edeb; --soft: #dfe5e2; --muted: #56605b; --ink-soft: #2e2d2b; --on-green: #ffffff; }
 :root[data-theme='dark'] {
   color-scheme: dark;
   --ink: #f4f6f5; --paper: #0c0f0e; --card: #0c0f0e; --wash: #161a18; --soft: #232927; --muted: #9aa49f;
-  --mint-tint: #10261a; --mint-line: #1b4a30; --leaf: #00e364; --link: #f4f6f5;
-  --bad: #ff7b72; --bad-tint: #2c1618; --good: #00e364; --good-tint: #10261a;
+  --mint: #2b7a51; --mint-strong: #338c5e; --mint-tint: #12241a; --mint-line: #24503a; --leaf: #6cc495; --link: #f4f6f5;
+  --bad: #ff7b72; --bad-tint: #2c1618; --good: #6cc495; --good-tint: #12241a;
   color: var(--ink); background: var(--paper);
 }
 :root[data-theme='dark'] body { background: var(--paper); }
@@ -265,7 +265,7 @@ input[aria-invalid='true'] { outline: 2px solid var(--bad); }
 .tabs button { background: transparent; }
 .promo, a.token[aria-current] { background: var(--mint-tint); }
 .coin.usdc, .coin.treasury-notes, .coin.taapl { background: var(--mint-tint); color: var(--leaf); }
-.coin.beq, .coin.treasury-bills, .coin.ngtb, .coin.\39 1-day, .coin.bix { background: var(--ink); color: var(--mint); }
+.coin.beq, .coin.treasury-bills, .coin.ngtb, .coin.\39 1-day, .coin.bix { background: var(--ink); color: #8fd0ac; }
 :root[data-theme='dark'] .coin.beq, :root[data-theme='dark'] .coin.treasury-bills, :root[data-theme='dark'] .coin.ngtb, :root[data-theme='dark'] .coin.bix { background: var(--soft); }
 .side nav a[aria-current] .icon { color: var(--on-green); }
 .meter { background: var(--soft); }

@@ -43,7 +43,7 @@ const admin = keySigner(Keypair.random())
 await fundWithFriendbot(admin.address)
 const market = await createMarket(deployment().wasm, admin, { roundSecs: ROUND, voidWaitSecs: 20 })
 const { exit, fund, navFeed } = market
-const [ada, bola, one, two] = await Promise.all([1, 2, 3, 4].map(() => practiceAccount(market, ['BTBILL'])))
+const [ada, bola, one, two] = await Promise.all([1, 2, 3, 4].map(() => practiceAccount(market, ['tSPXU'])))
 const outsider = await practiceAccount()
 say(`  Market contract ${contractLink(exit)}`)
 say(`  Fund asset      ${contractLink(fund)}  (stand-in)`)
@@ -72,30 +72,30 @@ async function settle(n) {
 }
 
 heading('Round 1: a normal day')
-await Promise.all([sell(ada, 600, 20), sell(bola, 400, 10), buy(one, 800, 4), buy(two, 600, 12)])
+await Promise.all([sell(ada, 30, 20), sell(bola, 20, 10), buy(one, 800, 4), buy(two, 600, 12)])
 await refused(1009, call(exit, 'buy', { from: outsider.address, cash: 10n * UNIT, min_step: 0 }, outsider.signer),
   'An unapproved buyer is refused')
 let outcome = await settle(1)
-check(outcome.units === 1000n * UNIT, 'Everything offered was sold')
+check(outcome.units === 50n * UNIT, 'Everything offered was sold')
 const [a, b] = [await collect(1, ada, Side.Sell, 'Ada'), await collect(1, bola, Side.Sell, 'Bola')]
-check((a.usdc * 400n - b.usdc * 600n) / 1000n === 0n, `Same price for both: Ada $${format(a.usdc)}, Bola $${format(b.usdc)}`)
+check((a.usdc * 20n - b.usdc * 30n) / 50n === 0n, `Same price for both: Ada $${format(a.usdc)}, Bola $${format(b.usdc)}`)
 await Promise.all([collect(1, one, Side.Buy, 'First buyer'), collect(1, two, Side.Buy, 'Second buyer')])
 await refused(1012, call(exit, 'collect', { round: 1, owner: ada.address, side: Side.Sell }, ada.signer),
   'Collecting twice is refused')
 
 heading('Round 2: a crowded day, not enough cash')
-await sell(bola, 4000, 10) // Bola is first in the queue. It makes no difference.
-await Promise.all([sell(ada, 6000, 20), buy(one, 2000, 4)])
+await sell(bola, 200, 10) // Bola is first in the queue. It makes no difference.
+await Promise.all([sell(ada, 300, 20), buy(one, 2000, 4)])
 outcome = await settle(2)
 const [a2, b2] = [await collect(2, ada, Side.Sell, 'Ada'), await collect(2, bola, Side.Sell, 'Bola')]
 const share = (offered, receipt) => Number(((offered * UNIT - receipt.tokens) * 10_000n) / (offered * UNIT)) / 100
-check(share(6000n, a2) === share(4000n, b2), `Both sold the same share, ${share(6000n, a2)}%, although Bola was first`)
+check(share(300n, a2) === share(200n, b2), `Both sold the same share, ${share(300n, a2)}%, although Bola was first`)
 check(a2.tokens > 0n && b2.tokens > 0n, 'Unsold tokens came back')
 
 heading('Round 3: the fund value goes stale')
 const before = await balance(fund, ada.address)
 const cashBefore = await balance(USDC_CONTRACT, two.address)
-await Promise.all([sell(ada, 100, 20), buy(two, 100, 4)])
+await Promise.all([sell(ada, 5, 20), buy(two, 100, 4)])
 await step('the feed publishes a value that is two hours old',
   call(navFeed, 'publish', { asset: stellarAsset(fund), price: START_NAV, timestamp: BigInt((await networkTime()) - 7200) }, admin))
 const closing = await closes(3)
@@ -108,14 +108,14 @@ check((await balance(fund, ada.address)) === before, 'Ada has every fund token b
 check((await balance(USDC_CONTRACT, two.address)) === cashBefore, 'The buyer has all their USDC back')
 
 heading('Trading at once on Stellar\'s exchange')
-const bill = assetOf(market, 'BTBILL')
-await step('Ada offers 100 fund units for sale at $1.05 each',
-  submit(ada.signer, [offerOperation(bill, false, 100n * UNIT, START_NAV)]))
+const bill = assetOf(market, 'tSPXU')
+await step('Ada offers 5 fund units for sale at $19.73 each',
+  submit(ada.signer, [offerOperation(bill, false, 5n * UNIT, START_NAV)]))
 await submit(outsider.signer, [Operation.changeTrust({ asset: bill })])
 const blocked = await tradeNow(outsider.signer, bill, true, 10n * UNIT, 0n).then(() => null, (e) => e)
 check(/not approved/.test(blocked?.message), `The exchange itself refuses an unapproved buyer: "${blocked?.message}"`)
-const held = (await holdings(one.address, market)).assets.BTBILL.units
-await step('an approved buyer spends $52.50 and is filled at once', tradeNow(one.signer, bill, true, (525n * UNIT) / 10n, 49n * UNIT))
-check((await holdings(one.address, market)).assets.BTBILL.units - held === 50n * UNIT, 'The buyer received 50 units')
+const held = (await holdings(one.address, market)).assets.tSPXU.units
+await step('an approved buyer spends $59.19 and is filled at once', tradeNow(one.signer, bill, true, (5919n * UNIT) / 100n, (29n * UNIT) / 10n))
+check((await holdings(one.address, market)).assets.tSPXU.units - held === 3n * UNIT, 'The buyer received 3 units')
 
 heading(`Done: ${checks} checks passed in ${Math.round((Date.now() - started) / 1000)}s`)

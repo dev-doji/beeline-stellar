@@ -8,26 +8,21 @@ import {
 const file = new URL('../deployments/testnet.json', import.meta.url)
 export const deployment = () => JSON.parse(readFileSync(file, 'utf8'))
 
-export const START_NAV = 10_500_000n // $1.05
-
 const usd = (cents) => (BigInt(cents) * UNIT) / 100n
 
 /**
- * Test tokens with no claim on anything. The stock tokens carry real tickers so the app can
- * show each company's market history; their test values were set by hand.
- * Only the treasury fund has exit rounds.
+ * Test copies of four WisdomTree stock fund tokens that exist on Stellar mainnet. They have no
+ * claim on anything and no tie to WisdomTree. Each starts at the real fund's close on
+ * 24 December 2026; `npm run prices` updates it. The first one has exit rounds.
  */
 export const ASSETS = [
-  { code: 'BTBILL', name: 'Beeline Test Treasury Fund', kind: 'fund', value: START_NAV, growth: 450, region: 'US' },
-  { code: 'BEQ', name: 'Beeline Test Stock Fund', kind: 'equity', value: usd(10_000), growth: 0, region: 'US' },
-  { code: 'tTSLA', name: 'Test token for Tesla', kind: 'stock', value: usd(39_350), growth: 0, region: 'US' },
-  { code: 'tAAPL', name: 'Test token for Apple', kind: 'stock', value: usd(34_570), growth: 0, region: 'US' },
-  { code: 'tNVDA', name: 'Test token for Nvidia', kind: 'stock', value: usd(14_180), growth: 0, region: 'US' },
-  { code: 'NGTB', name: 'Test Nigerian Treasury Bill Fund', kind: 'bills', value: usd(100), growth: 0, region: 'NG' },
-  { code: 'tDANGCEM', name: 'Test token for Dangote Cement', kind: 'stock', value: usd(50), growth: 0, region: 'NG' },
-  { code: 'tMTNN', name: 'Test token for MTN Nigeria', kind: 'stock', value: usd(30), growth: 0, region: 'NG' },
-  { code: 'tGTCO', name: 'Test token for GTCO', kind: 'stock', value: usd(10), growth: 0, region: 'NG' }
+  { code: 'tSPXU', name: 'Test copy of the WisdomTree 500 fund', kind: 'fund', value: usd(1973), growth: 0 },
+  { code: 'tTECH', name: 'Test copy of the WisdomTree Technology & Innovation 100 fund', kind: 'equity', value: usd(2557), growth: 0 },
+  { code: 'tEQTY', name: 'Test copy of the WisdomTree Siegel Global Equity fund', kind: 'equity', value: usd(1439), growth: 0 },
+  { code: 'tLNGV', name: 'Test copy of the WisdomTree Siegel Longevity fund', kind: 'equity', value: usd(1300), growth: 0 }
 ]
+
+export const START_NAV = ASSETS[0].value
 
 /** Put a Stellar asset on the contract side, so that contracts can hold it. */
 export async function createAssetContract(asset, signer) {

@@ -1,12 +1,13 @@
 // Signing is done by the user's own Stellar wallet, through the Varial (formerly Freighter) extension.
-import { Keypair } from '@stellar/stellar-sdk'
+import { Keypair, Operation } from '@stellar/stellar-sdk'
 import * as varial from '@stellar/freighter-api'
-import { Operation } from '@stellar/stellar-sdk'
 import {
-  GRANT, PASSPHRASE, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, sendTestUsdc, server, submit
+  PASSPHRASE, UNIT, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, sendTestUsdc, server, submit
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
+/** Units of the fund a new wallet starts with, so it has something to sell. */
+const STARTER = 500n * UNIT
 const BUYER = 'beeline-test-buyer-key'
 const CHOSEN = 'beeline-wallet-connected'
 
@@ -57,7 +58,7 @@ export const forgetWallet = () => localStorage.removeItem(CHOSEN)
 
 /**
  * What a new wallet needs to start: an account, test USDC, room for every asset and some of
- * the treasury fund. The wallet is only asked to sign for what is missing.
+ * the first fund. The wallet is only asked to sign for what is missing.
  */
 export async function getTestMoney(signer, report = () => {}) {
   report('Checking your account…')
@@ -88,9 +89,9 @@ async function missingLines(address, assets) {
   return assets.filter((asset) => !balances.some((b) => b.asset_code === asset.code && b.asset_issuer === asset.issuer))
 }
 
-/** Ask the stand-in approval desk to approve the account. Only the treasury fund comes with units. */
+/** Ask the stand-in approval desk to approve the account. Only the fund with exit rounds comes with units. */
 const join = (signer, asset) => call(market.gate, 'join',
-  { asset: asset.contract, who: signer.address, amount: asset.kind === 'fund' ? GRANT : 0n }, signer)
+  { asset: asset.contract, who: signer.address, amount: asset.contract === market.fund ? STARTER : 0n }, signer)
 
 /** Allow the account to hold an asset, then ask for approval. */
 export async function approve(signer, asset, report = () => {}) {
@@ -99,8 +100,6 @@ export async function approve(signer, asset, report = () => {}) {
     report(`Adding ${asset.code} to your wallet…`)
     await submit(signer, lines.map((line) => Operation.changeTrust({ asset: line })))
   }
-  // The index share needs no approval of its own: the stocks inside it do.
-  if (asset.kind === 'index') return undefined
   report('Asking for approval…')
   return join(signer, asset)
 }

@@ -1,28 +1,32 @@
 # Beeline
 
-Buy and sell tokenized assets with USDC on Stellar. Funds also get **exit rounds**: when many holders want out, every accepted seller gets the same price. Built for Stellar Hacks: Full Orbit.
+**A trading desk for tokenized stock funds on Stellar.** Holders buy and sell with USDC at any hour. When many want out at once, an **exit round** gives every accepted seller the same price. Built for Stellar Hacks: Full Orbit.
 
 **Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade)).
 
-**Testnet only. Every asset and value is made up, and nothing here has been audited.**
+**Testnet only. The tokens are test copies, and nothing here has been audited.**
 
 ## The problem
 
-A tokenized fund can change hands at any hour, but what it owns can't always be sold at once. When many holders want out together, the first to ask can take all the cash. Selling into a thin market is no better: in February 2026 someone pushed a thinly traded fund token on Stellar from about $1 to over $100 and [drained about $10 million from a lending pool](https://blocksec.com/blog/yieldblox-dao-incident-on-stellar-oracle-misconfiguration-enabled-a-10m-drain).
+WisdomTree's stock fund tokens (SPXU, TECH, EQTY, LNGV) are on Stellar mainnet, held by wallets the issuer has approved. When we checked on 25 December 2026, none of the four had a single offer against USDC on Stellar's exchange. The app and the landing page read the current numbers from mainnet, so you can check.
 
-## How it works
+A holder who wants to sell there has nobody offering a price. And when many want out together, whoever asks first can take what cash there is.
+
+Beeline has no tie to WisdomTree and cannot trade its tokens: only the issuer can approve who holds them. What we show is the desk such an issuer could switch on, running with test copies. We have not yet confirmed with an issuer or a holder that they want it.
+
+## The solution
 
 | | Trade now | Exit round |
 |---|---|---|
-| Assets | All: one fund and two stocks | The fund |
-| Price | The best offers on Stellar's exchange, or your own | One price for all accepted sellers, near the published value |
+| Funds | All four | tSPXU |
+| Price | The best offers on Stellar's exchange, or your own | One price for all accepted sellers, near the fund's price |
 | Runs on | Stellar's built-in exchange | Our contract |
 
-The assets are ordinary Stellar assets that need the issuer's approval, as regulated tokens do. Stellar itself refuses to let an unapproved account hold them.
+The tokens are ordinary Stellar assets that need the issuer's approval, like the real ones. Stellar itself refuses to let an unapproved account hold them.
 
 ### An exit round
 
-1. **Order.** Holders lock units and set the largest discount they accept. Buyers lock USDC and set the discount they want. Both run from 0% to 2% below the fund's published value.
+1. **Order.** Holders lock units and set the largest discount they accept. Buyers lock USDC and set the discount they want. Both run from 0% to 2% below the fund's published price.
 2. **Settle.** When the round closes, anyone can settle it. The contract checks the prices, then uses the cheapest buyers first.
 3. **Collect.** Every accepted seller gets the same price and sells the same share of their order. Buyers pay exactly the discount they asked for. Whatever didn't trade comes back.
 
@@ -54,8 +58,8 @@ npm run dev
 
 Open http://localhost:5173/trade/ and choose **Connect wallet**. You need the [Varial](https://www.freighter.app) extension (formerly Freighter), set to Testnet. Then choose **Get test money**.
 
-- **Trade now:** open a market, choose **Get approved** if asked, then buy or sell.
-- **Exit round:** open BTBILL, then **Exit round**. Sell, choose **Add a test buyer**, wait for the round to close (up to five minutes), then settle and collect.
+- **Trade now:** open a fund, choose **Get approved** if asked, then buy or sell.
+- **Exit round:** open tSPXU, then **Trade**, then **Exit round**. Sell, choose **Add a test buyer**, wait for the round to close (up to five minutes), then settle and collect.
 
 The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
 
@@ -88,22 +92,15 @@ The new contract IDs go into `deployments/testnet.json`, which the app and the d
 
 | Contract | ID |
 |---|---|
-| Exit rounds | [`CAYSOLVAHZZ52UPYBPBLJJAXJSKRIHMMMEVBNLFTLLSEN4BJBGQOFIBX`](https://stellar.expert/explorer/testnet/contract/CAYSOLVAHZZ52UPYBPBLJJAXJSKRIHMMMEVBNLFTLLSEN4BJBGQOFIBX) |
-| Approval desk (stand-in) | [`CAC5OK4HT3SWBHLGI35RPGMBJE7V4ZLWXPTWFNDM26N474R3ZYJR6VXQ`](https://stellar.expert/explorer/testnet/contract/CAC5OK4HT3SWBHLGI35RPGMBJE7V4ZLWXPTWFNDM26N474R3ZYJR6VXQ) |
-| Value feed (stand-in) | [`CAEK7CAQ2UKCACBVJPNNW2CLEVD7NZKTM7CLMF2PQ6QJ5XUHMHUWS7PJ`](https://stellar.expert/explorer/testnet/contract/CAEK7CAQ2UKCACBVJPNNW2CLEVD7NZKTM7CLMF2PQ6QJ5XUHMHUWS7PJ) |
-| BTBILL (fund, stand-in) | [`CBHEY4L2WEQFW257FMJIMDYIFIJDP42SKY3YKVJ3XLDMIICF3Q3A7OAJ`](https://stellar.expert/explorer/testnet/contract/CBHEY4L2WEQFW257FMJIMDYIFIJDP42SKY3YKVJ3XLDMIICF3Q3A7OAJ) |
-| Index fund (BIX) | [`CB52YJ6N33C2SEIWWERVOWZYSVVPFGHZAPYJI6FS2H5IV53ULSL5364Z`](https://stellar.expert/explorer/testnet/contract/CB52YJ6N33C2SEIWWERVOWZYSVVPFGHZAPYJI6FS2H5IV53ULSL5364Z) |
-| BEQ (stand-in) | [`CDXJVJITNOXTPAW46XFSG453FUQXH42B6X2TJQYOOZV7D62Q54MCWVQX`](https://stellar.expert/explorer/testnet/contract/CDXJVJITNOXTPAW46XFSG453FUQXH42B6X2TJQYOOZV7D62Q54MCWVQX) |
-| tTSLA (stand-in) | [`CD5FXFRRVIQGLNVH7AO4FPSOLV64GZRAFUEVVXRV3DV27QN3YMMJEOQM`](https://stellar.expert/explorer/testnet/contract/CD5FXFRRVIQGLNVH7AO4FPSOLV64GZRAFUEVVXRV3DV27QN3YMMJEOQM) |
-| tAAPL (stand-in) | [`CDAFLR3AHYZRZSML75WTFXR5ZYLPSRDR5XEMGK3ROE23SC2QBSYQYOFH`](https://stellar.expert/explorer/testnet/contract/CDAFLR3AHYZRZSML75WTFXR5ZYLPSRDR5XEMGK3ROE23SC2QBSYQYOFH) |
-| tNVDA (stand-in) | [`CCRSOODAWTTAXNMEPVKOWQHM25PIEQXURIH54M4PLABFQEHUEMCKFDQP`](https://stellar.expert/explorer/testnet/contract/CCRSOODAWTTAXNMEPVKOWQHM25PIEQXURIH54M4PLABFQEHUEMCKFDQP) |
-| NGTB (stand-in) | [`CB2YSY2ASKQBZDR4YSGNXLI75ZAG5HBUFM2ADU3WHBGIPWWSS5G7JO4Q`](https://stellar.expert/explorer/testnet/contract/CB2YSY2ASKQBZDR4YSGNXLI75ZAG5HBUFM2ADU3WHBGIPWWSS5G7JO4Q) |
-| tDANGCEM (stand-in) | [`CBNDA7LEPNZRFKVVG2E7OHI2PFPTRF3XICPEBY2WRWBC5DK4CZK5R5O2`](https://stellar.expert/explorer/testnet/contract/CBNDA7LEPNZRFKVVG2E7OHI2PFPTRF3XICPEBY2WRWBC5DK4CZK5R5O2) |
-| tMTNN (stand-in) | [`CDNBJOUDF7MJN2THJPE7BFH5HRUSL7TEUFYN7VROW4WYHTPAAMP35IKG`](https://stellar.expert/explorer/testnet/contract/CDNBJOUDF7MJN2THJPE7BFH5HRUSL7TEUFYN7VROW4WYHTPAAMP35IKG) |
-| tGTCO (stand-in) | [`CCID2MEI6223SKC4MBCZUPXPHJGPNKN6H4F6PQTO2E5H5I5FDX7JUEME`](https://stellar.expert/explorer/testnet/contract/CCID2MEI6223SKC4MBCZUPXPHJGPNKN6H4F6PQTO2E5H5I5FDX7JUEME) |
-| BIX (stand-in) | [`CD3XWXK73IMN2SQFGAQBIWA4QKU5URFU76CUW33LPQC55NCHGXSETQBG`](https://stellar.expert/explorer/testnet/contract/CD3XWXK73IMN2SQFGAQBIWA4QKU5URFU76CUW33LPQC55NCHGXSETQBG) |
+| Exit rounds (tSPXU) | [`CAK232SUDL2ZTCO3FX5BFZVDQXQTOISY7X3Z7XW47K4MI2M5OTZR7NEU`](https://stellar.expert/explorer/testnet/contract/CAK232SUDL2ZTCO3FX5BFZVDQXQTOISY7X3Z7XW47K4MI2M5OTZR7NEU) |
+| Approval desk (stand-in) | [`CC3JASJHPPTRBM3EVT2U6QYTJQ3IX2EI4YJMWBVJF7MNL55PX5DAQZG4`](https://stellar.expert/explorer/testnet/contract/CC3JASJHPPTRBM3EVT2U6QYTJQ3IX2EI4YJMWBVJF7MNL55PX5DAQZG4) |
+| Price feed (stand-in) | [`CBVLITLWZXJS5JUQ65QD7IOBCBLOG7MMAW7PGY3IPJF42TOJUQI4GYYS`](https://stellar.expert/explorer/testnet/contract/CBVLITLWZXJS5JUQ65QD7IOBCBLOG7MMAW7PGY3IPJF42TOJUQI4GYYS) |
+| tSPXU (stand-in) | [`CC6RDVMUW3GIKKDBKNZDY3BBVIIVD7MP6VQIW6TJTIFYSQBUMMG7BOP2`](https://stellar.expert/explorer/testnet/contract/CC6RDVMUW3GIKKDBKNZDY3BBVIIVD7MP6VQIW6TJTIFYSQBUMMG7BOP2) |
+| tTECH (stand-in) | [`CDN5ZEYRG5LWJWILOKILG2W5NCQBQGKGGBZA5MG2YCMU7MFUOIVOGMB4`](https://stellar.expert/explorer/testnet/contract/CDN5ZEYRG5LWJWILOKILG2W5NCQBQGKGGBZA5MG2YCMU7MFUOIVOGMB4) |
+| tEQTY (stand-in) | [`CAQZP2PQWBHNAD5PACJQX2NMGJV2DAU7IX5BBWEW7JAYZZJ527R623CW`](https://stellar.expert/explorer/testnet/contract/CAQZP2PQWBHNAD5PACJQX2NMGJV2DAU7IX5BBWEW7JAYZZJ527R623CW) |
+| tLNGV (stand-in) | [`CDHBWJ3XGTXJ4XJBJGFOWGCEKQPHY3CJWQSVGDAHTMASM27FIBVLWIPT`](https://stellar.expert/explorer/testnet/contract/CDHBWJ3XGTXJ4XJBJGFOWGCEKQPHY3CJWQSVGDAHTMASM27FIBVLWIPT) |
 
-Issuer of the listed assets, BIX aside: `GBSPS4NGXF7RR3ERXSMJPQVQ2XFEIP7QLSX2CGOXVDFMSNOBMQIULQ3O`.
+Issuer of the test copies: `GBLTYZRYGSGQBLSEOC3VRBHBYESAAGLWGFLIDRJKYYSFTB32YZ7USEO5`.
 
 The demo creates fresh contracts from the same code each time, so its IDs differ.
 
@@ -112,11 +109,13 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Part | Status |
 |---|---|
 | Trades on the exchange, exit rounds, approval rules | Real, on Stellar testnet |
+| Wallet and offer counts for the real funds | Real, read from Stellar mainnet |
+| Fund price history | Real weekly closes from Twelve Data, saved when we run `npm run history` |
 | USDC price check | Real: [Reflector](https://reflector.network)'s testnet oracle |
 | USDC | Circle's test token, bought with test XLM. No value |
-| BTBILL, BEQ, tTSLA, tAAPL, tNVDA, NGTB, tDANGCEM, tMTNN, tGTCO, BIX | **Stand-ins.** Test tokens issued by us that hold nothing |
-| Approval | **Stand-in.** A contract that approves anyone who asks and gives free units |
-| Values | **Stand-ins.** We publish them. The fund starts at $1.05 and grows 4.5% a year; the stocks stay put |
+| tSPXU, tTECH, tEQTY, tLNGV | **Stand-ins.** Test tokens issued by us that hold nothing |
+| Approval | **Stand-in.** A contract that approves anyone who asks |
+| Prices | **Stand-ins.** We publish the real funds' last close, when we run `npm run prices` |
 | Offers | **Stand-in.** A script of ours posts them |
 | Test buyer | A second testnet key kept in your browser, so one person can try a round |
 
@@ -131,17 +130,19 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 
 - As with any regulated asset, the issuer can withdraw an account's approval. That includes the exit contract's own balance.
 - Offers are only as deep as whoever posts them. Today that is our script.
+- Exit rounds run on one fund per contract. Here that is tSPXU.
 - The publisher of the fund value is trusted. The 1% limit on change per round and each user's own discount limit reduce the damage from a bad value, but don't remove it.
 - If the fund's value really moves more than 1% between settled rounds, rounds are refunded until a new contract is deployed. That is the price of having no owner.
 - Orders are public while a round is open.
 - A buyer who loses approval before collecting can't receive tokens until they are approved again.
-- We haven't yet confirmed demand with a fund issuer or market maker.
+- We haven't yet confirmed demand with a fund issuer or holder, or that an issuer's rules allow holders to sell to each other.
 
 ## Where things are
 
 | Folder | Contents |
 |---|---|
-| `contracts/exit` | The market contract |
+| `contracts/exit` | The exit round contract |
+| `contracts/index` | An index fund contract from an earlier version. The app no longer uses it |
 | `contracts/test-gate`, `contracts/test-nav` | The stand-in approval desk and value feed |
 | `model` | The Python model used to check the contract |
 | `shared`, `scripts`, `web` | Testnet code, the demo and the web app |

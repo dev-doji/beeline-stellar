@@ -3,17 +3,17 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Buy and sell tokenized assets with USDC on Stellar testnet, with exit rounds where every seller gets the same price." />
+    <meta name="description" content="A trading desk for tokenized stock funds on Stellar testnet, with exit rounds where every seller gets the same price." />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/green-icon.svg" />
-    <title>Beeline: trade tokenized assets on Stellar</title>
+    <title>Beeline: a trading desk for tokenized stock funds</title>
   </head>
   <body>
     <nav class="top-nav wrap" aria-label="Main">
       <a class="brand" href="/"><span><img src="/mint-mark.svg" alt="" width="24" height="24" /></span>Beeline</a>
       <div class="links">
+        <a href="#problem">The problem</a>
         <a href="#how">How it works</a>
-        <a href="#products">What you can do</a>
         <a href="#real">What's real</a>
       </div>
       <a class="button primary" href="/trade/">Open app <span aria-hidden="true">→</span></a>
@@ -22,125 +22,22 @@
     <main>
       <header class="hero wrap">
         <div>
-          <h1><span>Tokenized assets on Stellar.</span> Trade, or exit together.</h1>
-          <p class="lead">Buy and sell tokenized funds and stocks with USDC. When many holders want out of a fund at once, an exit round gives every accepted seller the same price.</p>
+          <h1><span>Tokenized stock funds on Stellar.</span> Now there is somewhere to trade them.</h1>
+          <p class="lead">Buy and sell with USDC at any hour. When many holders want out at once, an exit round gives every accepted seller the same price.</p>
           <p class="buttons"><a class="button primary" href="/trade/">Get started</a></p>
-          <p class="mono">testnet · every asset and value is made up</p>
+          <p class="mono">testnet · test copies of real funds · nothing here is worth money</p>
         </div>
         <img class="art" src="/art-green/hero.svg" alt="" width="620" height="660" />
       </header>
 
-      <section class="built wrap" aria-labelledby="built-title">
-        <h2 id="built-title" class="small-title">Built on</h2>
-        <ul>
-          <li>Stellar</li>
-          <li>Soroban</li>
-          <li>USDC</li>
-          <li>Reflector</li>
-          <li>Varial</li>
-        </ul>
+      <section id="problem" class="wrap problem" aria-labelledby="problem-title">
+        <h2 id="problem-title">The funds are on Stellar. The offers are not.</h2>
+        <table class="real">
+          <thead><tr><th scope="col">Real token on mainnet</th><th scope="col">Wallets approved</th><th scope="col">Open offers in USDC</th></tr></thead>
+          <tbody id="real-funds"><tr><td colspan="3">Reading Stellar…</td></tr></tbody>
+        </table>
+        <p class="mono">read live from stellar mainnet · wisdomtree's tokens · beeline has no tie to wisdomtree</p>
       </section>
-
-      <section class="assets wrap" aria-labelledby="assets-title">
-        <h2 id="assets-title" class="small-title">Test assets to try</h2>
-        <ul>
-          <li><a href="/trade/#/asset/BTBILL"><b>Treasury fund</b><p>BTBILL, a made-up fund of US Treasuries. It has exit rounds.</p><span>See what's inside →</span></a></li>
-          <li><a href="/trade/#/asset/BEQ"><b>Stock fund</b><p>BEQ, a made-up mix of Apple, Nvidia and Tesla.</p><span>See what's inside →</span></a></li>
-          <li><a href="/trade/#/asset/tTSLA"><b>Stock tokens</b><p>Test tokens for single companies, with their market history.</p><span>Open Tesla →</span></a></li>
-          <li><a href="/trade/#/asset/NGTB"><b>Nigerian bills</b><p>NGTB, a test fund of Treasury bills, with the Central Bank's auction rates.</p><span>See the rates →</span></a></li>
-          <li><a href="/trade/#/asset/tDANGCEM"><b>Nigerian stocks</b><p>Test tokens for Dangote Cement, MTN Nigeria and GTCO.</p><span>Open Dangote →</span></a></li>
-          <li><a href="/trade/#/asset/BIX"><b>Beeline Index</b><p>BIX, one share backed by US and Nigerian test stocks in a contract.</p><span>See what's inside →</span></a></li>
-        </ul>
-      </section>
-
-      <div class="night">
-        <section class="wrap statement" aria-labelledby="why-title">
-          <h2 id="why-title">A holder should not lose out for being second. An exit round <u>collects every order first</u>, then gives every accepted seller <u>the same price</u>.</h2>
-          <ul class="figures">
-            <li class="lit"><p>Price for every accepted seller in a round</p><strong>1</strong></li>
-            <li><p>Discount range that sellers and buyers choose from</p><strong>0–2%</strong></li>
-            <li class="lit dim"><p>Longest wait for a testnet round to close</p><strong>5 min</strong></li>
-          </ul>
-        </section>
-
-        <section class="wrap map" aria-labelledby="map-title">
-          <h2 id="map-title">One place to hold, trade and leave</h2>
-          <p>Trading runs on Stellar's own exchange. Exit rounds run on our contract, which checks prices before anything settles.</p>
-          <ul class="sources">
-            <li>Stellar<br />exchange</li>
-            <li>Test<br />USDC</li>
-            <li>Price<br />oracle</li>
-          </ul>
-          <svg class="wires up" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path d="M300 0v34q0 12 12 12h160q12 0 12 12v32M500 0v90M700 0v34q0 12-12 12h-160q-12 0-12 12v32" /></svg>
-          <div class="hub"><img src="/mint-mark.svg" alt="Beeline" width="52" height="52" /></div>
-          <svg class="wires" viewBox="0 0 1000 90" preserveAspectRatio="none" aria-hidden="true"><path d="M500 0v90M484 0v32q0 12-12 12H112q-12 0-12 12v34M492 0v52q0 12-12 12H312q-12 0-12 12v14M508 0v52q0 12 12 12h168q12 0 12 12v14M516 0v32q0 12 12 12h360q12 0 12 12v34" /></svg>
-          <ul class="tiles">
-            <li><img src="/art-green/markets.svg" alt="" width="120" height="105" /><h3>Markets</h3><p>Prices and offers for every asset.</p></li>
-            <li><img src="/art-green/trade.svg" alt="" width="120" height="105" /><h3>Trade now</h3><p>Best price, or your own.</p></li>
-            <li><img src="/art-green/exit.svg" alt="" width="120" height="105" /><h3>Exit rounds</h3><p>One price for all sellers.</p></li>
-            <li><img src="/art-green/portfolio.svg" alt="" width="120" height="105" /><h3>Portfolio</h3><p>Holdings, offers, receipts.</p></li>
-            <li><img src="/art-green/approval.svg" alt="" width="120" height="105" /><h3>Approval</h3><p>Only approved accounts hold assets.</p></li>
-          </ul>
-        </section>
-      </div>
-
-      <section id="products" class="wrap products" aria-labelledby="products-title">
-        <div class="intro">
-          <h2 id="products-title">What you can do</h2>
-          <p>Trade at any time, or join a round when you need to sell more than the offers can take. The pictures below are examples.</p>
-        </div>
-
-        <article class="feature">
-          <div><h3>Trade now</h3><p>Take the best offer on Stellar's exchange, or leave an offer at your price and cancel it whenever you like.</p><a href="/trade/">Open markets →</a></div>
-          <div class="screen" aria-hidden="true">
-            <p class="mono">tTSLA · offers</p>
-            <dl><dt>Selling to you</dt><dd>395.47</dd><dt></dt><dd>397.44</dd><dt>Buying from you</dt><dd>391.53</dd><dt></dt><dd>389.57</dd></dl>
-          </div>
-        </article>
-
-        <article class="feature">
-          <div><h3>Exit a fund together</h3><p>Ada offers 60,000 tokens and Bola 40,000. Buyers put up $73,500, which does not cover it all, so both get the same price and sell the same share.</p><a href="/trade/#/asset/BTBILL/exit">Join a round →</a></div>
-          <div class="screen" aria-hidden="true">
-            <p class="mono">Round receipt</p>
-            <dl><dt>Price for both</dt><dd class="big">$1.0461</dd><dt>Share sold, each</dt><dd class="big">70.3%</dd><dt>Fund value</dt><dd>$1.0500</dd><dt>The rest</dt><dd>comes back</dd></dl>
-          </div>
-        </article>
-
-        <article class="feature last">
-          <div><h3>Get approved in one click</h3><p>Regulated assets need the issuer's approval, and Stellar enforces it. Our test desk approves anyone who asks and gives free units.</p><a href="/trade/">Try it →</a></div>
-          <div class="screen steps-list" aria-hidden="true"><ol><li>Add the asset to your wallet</li><li>The desk approves you</li><li>Buy, sell or join a round</li></ol></div>
-        </article>
-      </section>
-
-      <div class="night deep">
-        <div class="wrap">
-          <article class="feature">
-            <div><h3>A contract nobody can drain</h3><p>The exit contract has no owner who can move funds and can't be upgraded. A closed round can be settled by anyone.</p><a data-contract="exit">See the contract →</a></div>
-            <pre class="screen" aria-hidden="true">sell(holder, units, max_discount)
-buy(buyer, cash, min_discount)
-settle()        // anyone
-collect(round, owner, side)
-cancel_round()  // refunds all</pre>
-          </article>
-          <article class="feature">
-            <div><h3>Stops on a bad price</h3><p>A missing, old or jumping fund value halts the round, and so does a USDC price far from a dollar. If it stays that way, everyone is refunded.</p><a data-contract="navFeed">See the value feed →</a></div>
-            <ul class="screen checks" aria-hidden="true"><li>Fund value is recent</li><li>It has not jumped</li><li>USDC is close to $1</li></ul>
-          </article>
-        </div>
-      </div>
-
-      <div class="sheet">
-        <section id="real" class="wrap" aria-labelledby="real-title">
-          <h2 id="real-title">What works today</h2>
-          <dl class="status">
-            <div><dt class="yes">On testnet</dt><dd><strong>Buying and selling</strong>Real trades on Stellar's exchange, between accounts approved to hold the asset.</dd></div>
-            <div><dt class="yes">On testnet</dt><dd><strong>The exit round contract</strong>Orders, settlement, receipts and refunds.</dd></div>
-            <div><dt class="yes">On testnet</dt><dd><strong>USDC price check</strong>Read from Reflector's testnet oracle before a round settles.</dd></div>
-            <div><dt>Stand-in</dt><dd><strong>The assets, their values and the offers</strong>Three funds and six stock tokens. They hold nothing; the company price charts are real market data. A script of ours posts the offers, so there is someone to trade with.</dd></div>
-            <div><dt class="no">Not done</dt><dd><strong>Audit and mainnet</strong>Nothing here has been audited, and no real money can be used.</dd></div>
-          </dl>
-        </section>
-      </div>
 
       <section id="how" class="split tint" aria-labelledby="how-title">
         <div class="wrap">
@@ -156,24 +53,37 @@ cancel_round()  // refunds all</pre>
         </div>
       </section>
 
-      <section class="split" aria-labelledby="try-title">
-        <div class="wrap">
-          <div>
-            <h2 id="try-title">Try it with test money</h2>
-            <p>Connect your own Stellar wallet, set to Testnet. The app gets it free test money, and trades happen in seconds.</p>
-            <p class="buttons"><a class="button primary" href="/trade/">Get started</a></p>
+      <section class="wrap products" aria-labelledby="example-title">
+        <h2 id="example-title" class="small-title">Two sellers, one price</h2>
+        <article class="feature">
+          <div><h3>Being first does not matter</h3><p>Ada offers 300 tSPXU and Bola 200. Buyers put up $2,000, which does not cover it all, so both get the same price and sell the same share.</p><a href="/trade/#/asset/tSPXU/exit">Join a round →</a></div>
+          <div class="screen" aria-hidden="true">
+            <p class="mono">Round receipt · example</p>
+            <dl><dt>Price for both</dt><dd class="big">$19.69</dd><dt>Share sold, each</dt><dd class="big">20.3%</dd><dt>Fund value</dt><dd>$19.73</dd><dt>The rest</dt><dd>comes back</dd></dl>
           </div>
-          <img class="art" src="/art-green/blocks.svg" alt="" width="500" height="500" loading="lazy" />
-        </div>
+        </article>
       </section>
+
+      <div class="sheet">
+        <section id="real" class="wrap" aria-labelledby="real-title">
+          <h2 id="real-title">What's real</h2>
+          <dl class="status">
+            <div><dt class="yes">On testnet</dt><dd><strong>Buying and selling</strong>Real trades on Stellar's exchange, between accounts approved to hold the asset.</dd></div>
+            <div><dt class="yes">On testnet</dt><dd><strong>The exit round contract</strong>Orders, settlement, receipts and refunds, on tSPXU. It has no owner who can move funds. <a data-contract="exit">See the contract</a></dd></div>
+            <div><dt class="yes">On testnet</dt><dd><strong>Price checks</strong>A missing, old or jumping fund price, or USDC far from a dollar, stops the round.</dd></div>
+            <div><dt>Stand-in</dt><dd><strong>The tokens, the approval desk and the offers</strong>Four test copies that hold nothing. Our desk approves anyone, and a script of ours posts the offers, so there is someone to trade with.</dd></div>
+            <div><dt class="no">Not done</dt><dd><strong>Real tokens, audit and mainnet</strong>Only a fund's issuer can approve holders of its token. Nothing here has been audited.</dd></div>
+          </dl>
+        </section>
+      </div>
 
       <section class="wrap closing" aria-labelledby="closing-title">
         <img class="cube one" src="/art-green/cube.svg" alt="" width="56" height="63" loading="lazy" />
         <img class="cube two" src="/art-green/cube.svg" alt="" width="80" height="90" loading="lazy" />
         <div>
-          <h2 id="closing-title">Read the code</h2>
-          <p>The contracts, the app and a one-command demo are open.</p>
-          <p class="buttons"><a class="button light" href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">View on GitHub</a></p>
+          <h2 id="closing-title">Try it with test money</h2>
+          <p>Connect a Stellar wallet set to Testnet. The contracts, the app and a one-command demo are open.</p>
+          <p class="buttons"><a class="button light" href="/trade/">Open app</a> <a class="button light" href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">View on GitHub</a></p>
         </div>
       </section>
     </main>
@@ -181,9 +91,9 @@ cancel_round()  // refunds all</pre>
     <footer class="foot wrap">
       <div>
         <a class="brand" href="/"><span><img src="/mint-mark.svg" alt="" width="24" height="24" /></span>Beeline</a>
-        <p>A testnet demo of trading and exiting tokenized assets. Not financial advice. Not audited.</p>
+        <p>A testnet demo of a trading desk for tokenized stock funds. Not financial advice. Not audited.</p>
       </div>
-      <nav aria-label="App"><h2>App</h2><a href="/trade/">Markets</a><a href="/trade/#/asset/BTBILL/exit">Exit round</a><a href="/trade/#/portfolio">Portfolio</a></nav>
+      <nav aria-label="App"><h2>App</h2><a href="/trade/#/markets">Stock funds</a><a href="/trade/#/asset/tSPXU/exit">Exit round</a><a href="/trade/#/portfolio">Portfolio</a></nav>
       <nav aria-label="On testnet"><h2>On testnet</h2><a data-contract="exit">Exit contract</a><a data-contract="gate">Approval desk</a><a data-contract="navFeed">Value feed</a></nav>
       <nav aria-label="About"><h2>About</h2><a href="https://www.stacka.xyz" target="_blank" rel="noreferrer">Stacka</a><a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">Source code</a></nav>
     </footer>

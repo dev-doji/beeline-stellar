@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTheme } from './theme.js'
 import { UNIT, format } from '../../shared/testnet.js'
-import { REGIONS, money } from './Markets.jsx'
+import { money } from './Markets.jsx'
 import { market } from './useMarket.js'
 import { Coin, Icon } from './ui.jsx'
 import { forgetWallet } from './wallet.js'
@@ -71,15 +71,13 @@ export function Rail({ wallet, setWallet, connect, getMoney, state, account, sel
             </div>
           </li>
         </ul>
-        {REGIONS.map(([region, title]) => rows.some((a) => a.region === region) && (
-          <div key={region}>
-            <h3 className="region">{title}</h3>
-            <ul>
-          {rows.filter((a) => a.region === region).map((asset) => (
+        <h3 className="region">Stock funds, test copies</h3>
+        <ul>
+          {rows.map((asset) => (
             <li key={asset.code}>
               <a className="token" href={`#/asset/${asset.code}`} aria-current={selected === asset.code ? 'true' : undefined}>
                 <Coin code={asset.code} />
-                <span><strong>{asset.code}</strong><small>{money(state?.quotes[asset.code]?.value, 4)}</small></span>
+                <span><strong>{asset.code}</strong><small>{money(state?.quotes[asset.code]?.value, 2)}</small></span>
                 <span className="end">
                   <strong>{account ? format(account.assets[asset.code].units) : '—'}</strong>
                   <small>{money(worth(asset.code))}</small>
@@ -87,9 +85,7 @@ export function Rail({ wallet, setWallet, connect, getMoney, state, account, sel
               </a>
             </li>
           ))}
-            </ul>
-          </div>
-        ))}
+        </ul>
       </section>
     </>
   )

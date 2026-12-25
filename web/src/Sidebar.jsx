@@ -13,13 +13,13 @@ export function Sidebar({ route }) {
       <a className="brand" href="/"><span><img src="/mint-mark.svg" alt="" /></span>Beeline</a>
       <nav aria-label="Main">
         {item('dashboard', '#/', 'Dashboard')}
-        {item('markets', '#/markets', 'Markets')}
+        {item('markets', '#/markets', 'Stock funds')}
         {item('exit', `#/asset/${fund}/exit`, 'Exit rounds')}
         {item('portfolio', '#/portfolio', 'Portfolio')}
       </nav>
       <div className="promo">
         <img src="/art-green/blocks.svg" alt="" width="150" height="150" />
-        <strong>Leaving a fund?</strong>
+        <strong>Want out?</strong>
         <p>Every seller in a round gets one price.</p>
         <a className="button primary" href={`#/asset/${fund}/exit`}>Join a round</a>
       </div>
