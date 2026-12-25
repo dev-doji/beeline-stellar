@@ -6,7 +6,7 @@ import { Rail } from './Rail.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { TradeView } from './TradeView.jsx'
 import { market, useMarket, useNow } from './useMarket.js'
-import { approve, getTestMoney, reconnectWallet, testBuyer } from './wallet.js'
+import { approve, connectWallet, getTestMoney, reconnectWallet, testBuyer } from './wallet.js'
 
 const BUYER_CASH = 1000n * UNIT
 const BUYER_STEP = 4
@@ -60,6 +60,10 @@ export function App() {
   const getApproved = (asset) => run(`Getting approval for ${asset.code}…`, (report) => approve(wallet, asset, report),
     `You are approved to hold ${asset.code}, and have some test units.`)
 
+  const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
+  const getMoney = () => run('Getting test money…', (report) => getTestMoney(wallet, report),
+    'You are ready: test dollars and all three assets are in your wallet.')
+
   const addBuyer = () => run('Adding a test buyer…', async (report) => {
     const buyer = testBuyer()
     const order = { from: buyer.address, cash: BUYER_CASH, min_step: BUYER_STEP }
@@ -71,7 +75,7 @@ export function App() {
     }
   }, 'A test buyer offered $1,000, wanting 0.20% off.')
 
-  const shared = { state, account, wallet, now, busy: Boolean(busy), send, run, getApproved, addBuyer }
+  const shared = { state, account, wallet, now, busy: Boolean(busy), send, run, getApproved, addBuyer, connect, getMoney }
   // Anything that is not the markets or portfolio page is the dashboard for one asset.
   const asset = route.page === 'markets' || route.page === 'portfolio'
     ? null
@@ -95,7 +99,7 @@ export function App() {
             : route.page === 'portfolio' ? <Portfolio {...shared} />
               : <Markets {...shared} />}
         </main>
-        <Rail wallet={wallet} setWallet={setWallet} state={state} account={account} selected={asset?.code}
+        <Rail wallet={wallet} setWallet={setWallet} connect={connect} getMoney={getMoney} state={state} account={account} selected={asset?.code}
           busy={Boolean(busy)} run={run} />
       </div>
     </>

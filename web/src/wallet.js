@@ -2,7 +2,9 @@
 import { Keypair } from '@stellar/stellar-sdk'
 import * as varial from '@stellar/freighter-api'
 import { Operation } from '@stellar/stellar-sdk'
-import { GRANT, PASSPHRASE, UNIT, assetOf, call, fundWithFriendbot, getUsdc, keySigner, server, submit } from '../../shared/testnet.js'
+import {
+  GRANT, PASSPHRASE, UNIT, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, sendTestUsdc, server, submit
+} from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
 const BUYER = 'beeline-test-buyer-key'
@@ -53,23 +55,47 @@ export async function reconnectWallet() {
 
 export const forgetWallet = () => localStorage.removeItem(CHOSEN)
 
-/** Test XLM, test USDC, approval to hold the fund, and some of it. */
+/**
+ * Everything a new wallet needs: an account, test USDC, approval to hold every asset and some
+ * units of each. The wallet is only asked to sign for what is missing.
+ */
 export async function getTestMoney(signer, report = () => {}) {
-  report('Creating the account…')
+  report('Checking your account…')
   const exists = await server.getAccount(signer.address).then(() => true, () => false)
   if (!exists) await fundWithFriendbot(signer.address)
-  report('Buying test USDC…')
-  const fund = market.assets[0]
-  await getUsdc(signer, { trust: [assetOf(market, fund.code)] })
-  report(`Getting ${fund.code}…`)
-  await call(market.gate, 'join', { asset: fund.contract, who: signer.address, amount: GRANT }, signer)
+  const held = await holdings(signer.address, market)
+  const missing = market.assets.filter((a) => !held.assets[a.code].approved)
+  // One signature to add the assets, then one approval for each.
+  const lines = [USDC, ...market.assets.map((a) => assetOf(market, a.code))]
+  const steps = missing.length ? missing.length + 1 : await needsLine(signer.address) ? 1 : 0
+  let step = 0
+  const ask = (what) => report(`Approve in your wallet, ${++step} of ${steps}: ${what}…`)
+  if (steps) {
+    ask('add the test assets')
+    await submit(signer, lines.map((asset) => Operation.changeTrust({ asset })))
+  }
+  report('Sending you test dollars…')
+  const sent = await sendTestUsdc(signer.address)
+  for (const asset of missing) {
+    ask(`unlock ${asset.code}`)
+    await join(signer, asset)
+  }
+  return sent
 }
 
-/** Allow the account to hold an asset, then ask the stand-in approval desk to approve it. */
+const needsLine = async (address) => {
+  const { balances } = await horizon.loadAccount(address)
+  return !balances.some((b) => b.asset_code === USDC.code && b.asset_issuer === USDC.issuer)
+}
+
+/** Ask the stand-in approval desk to approve the account, with some free units. */
+const join = (signer, asset) => call(market.gate, 'join',
+  { asset: asset.contract, who: signer.address, amount: asset.kind === 'fund' ? GRANT : 100n * UNIT }, signer)
+
+/** Allow the account to hold an asset, then ask for approval. */
 export async function approve(signer, asset, report = () => {}) {
   report(`Adding ${asset.code} to your wallet…`)
   await submit(signer, [Operation.changeTrust({ asset: assetOf(market, asset.code) })])
   report('Asking for approval…')
-  const amount = asset.kind === 'fund' ? GRANT : 100n * UNIT
-  return call(market.gate, 'join', { asset: asset.contract, who: signer.address, amount }, signer)
+  return join(signer, asset)
 }

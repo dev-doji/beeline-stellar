@@ -1,17 +1,17 @@
 // STAND-IN market maker: posts buy and sell offers around each asset's value on Stellar's
 // exchange, so there is someone to trade with. Run it again to refill: npm run market
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { Keypair } from '@stellar/stellar-sdk'
+import { Keypair, Operation } from '@stellar/stellar-sdk'
 import {
-  GRANT, UNIT, assetOf, call, cancelOperation, decimal, format, fundWithFriendbot, getUsdc, holdings, keySigner,
-  offerOperation, openOffers, read, stellarAsset, submit
+  GRANT, UNIT, USDC, assetOf, call, cancelOperation, decimal, format, fundWithFriendbot, holdings, keySigner,
+  offerOperation, openOffers, read, sendTestUsdc, stellarAsset, submit
 } from '../shared/testnet.js'
 import { deployment } from './setup.mjs'
 
 /** Distance from the value, in basis points, for each price level. */
 const SPREADS = { fund: [20n, 50n, 100n], stock: [50n, 100n, 200n] }
 /** USDC worth of each offer. */
-const SIZE = 600n * UNIT
+const SIZE = 2_000n * UNIT
 
 const market = deployment()
 const keyFile = new URL('../.keys/testnet-maker.txt', import.meta.url)
@@ -33,9 +33,14 @@ const mine = await openOffers(maker.address)
 if (mine.length) await submit(maker, mine.map(cancelOperation))
 
 const trust = market.assets.map(({ code }) => assetOf(market, code))
-if (has.usdc < SIZE * 10n) await getUsdc(maker, { trust })
+await submit(maker, [USDC, ...trust].map((asset) => Operation.changeTrust({ asset })))
+// Enough for every buy offer: three assets, three levels each.
+while (has.usdc < SIZE * 10n) {
+  await sendTestUsdc(maker.address)
+  has = await holdings(maker.address, market)
+}
 for (const { code, contract } of market.assets) {
-  if (!has.assets[code].approved || has.assets[code].units < GRANT / 10n) {
+  if (!has.assets[code].approved || has.assets[code].units < (GRANT * 8n) / 10n) {
     await call(market.gate, 'join', { asset: contract, who: maker.address, amount: GRANT }, maker)
   }
 }

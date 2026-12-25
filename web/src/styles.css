@@ -190,3 +190,6 @@ article button { justify-self: start; }
 @media (min-width: 761px) {
   .side { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; scrollbar-width: none; min-height: min(100vh, 100%); }
 }
+
+.start { border-width: 2px; }
+.steps { list-style: decimal; padding-left: 20px; margin-top: 12px; display: grid; gap: 6px; }

@@ -26,7 +26,8 @@ function read(text) {
 
 /** The dashboard: one asset, the ways to trade it, and the form for the chosen way. */
 export function TradeView({ asset, tab, ...shared }) {
-  const { state, account, wallet, busy, getApproved } = shared
+  const { state, account, wallet, busy, getApproved, connect, getMoney } = shared
+  const broke = Boolean(account && account.usdc === 0n)
   const [buying, setBuying] = useState(true)
   const [atOnce, setAtOnce] = useState(true)
   const [list, setList] = useState('book')
@@ -66,6 +67,22 @@ export function TradeView({ asset, tab, ...shared }) {
         </div>
       </header>
 
+      {(!wallet || broke) && (
+        <section className="box approve start">
+          <div>
+            <h2>{wallet ? 'Get free test money' : 'Start here'}</h2>
+            <p>
+              {wallet
+                ? 'Test dollars and all three assets, free. Your wallet asks you to approve up to 4 times.'
+                : 'Connect a Stellar wallet set to Testnet, then get free test money. No real money is used.'}
+            </p>
+          </div>
+          <button className="primary large" disabled={busy} onClick={wallet ? getMoney : connect}>
+            {wallet ? 'Get test money' : 'Connect wallet'}
+          </button>
+        </section>
+      )}
+
       <div className="bar">
         <button className={!exit && buying ? 'primary' : ''} aria-pressed={!exit && buying} onClick={() => side(true)}>Buy <Icon name="up" /></button>
         <button className={!exit && !buying ? 'primary' : ''} aria-pressed={!exit && !buying} onClick={() => side(false)}>Sell <Icon name="down" /></button>
@@ -81,7 +98,7 @@ export function TradeView({ asset, tab, ...shared }) {
         {way(exit, 'Exit round', isFund ? 'One price for all' : 'Funds only', () => { window.location.hash = `#/asset/${asset.code}/exit` }, !isFund)}
       </div>
 
-      {wallet && account && !held?.approved && (
+      {wallet && account && !broke && !held?.approved && (
         <section className="box approve">
           <p>Only approved accounts can hold {asset.code}, as with regulated tokens. On testnet approval is free and instant.</p>
           <button className="primary" disabled={busy} onClick={() => getApproved(asset)}>Get approved</button>
@@ -90,6 +107,16 @@ export function TradeView({ asset, tab, ...shared }) {
 
       {exit ? (
         <>
+          <section className="box">
+            <h2>How to try an exit</h2>
+            <ol className="steps">
+              <li>If the round says “Closed”, press “Settle round” to start a new one.</li>
+              <li>Place a sell order below.</li>
+              <li>Press “Add a test buyer”, so there is someone on the other side.</li>
+              <li>When the countdown ends (up to 5 minutes), press “Settle round”.</li>
+              <li>Press “Collect” on your order to receive your USDC.</li>
+            </ol>
+          </section>
           {state ? <RoundPanel {...shared} /> : <section className="panel">Loading the round…</section>}
           <OrderForm {...shared} />
           <Orders {...shared} />

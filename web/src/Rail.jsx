@@ -3,12 +3,12 @@ import { UNIT, format } from '../../shared/testnet.js'
 import { money } from './Markets.jsx'
 import { market } from './useMarket.js'
 import { Coin } from './ui.jsx'
-import { connectWallet, forgetWallet, getTestMoney } from './wallet.js'
+import { forgetWallet } from './wallet.js'
 
 const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 
 /** The right-hand column: the wallet, what it is worth, and everything it can hold. */
-export function Rail({ wallet, setWallet, state, account, selected, busy, run }) {
+export function Rail({ wallet, setWallet, connect, getMoney, state, account, selected, busy }) {
   const [hideEmpty, setHideEmpty] = useState(false)
   const worth = (code) => {
     const value = state?.quotes[code]?.value
@@ -16,7 +16,6 @@ export function Rail({ wallet, setWallet, state, account, selected, busy, run })
     return value !== undefined && units !== undefined ? (units * value) / UNIT : undefined
   }
   const total = account && state ? market.assets.reduce((sum, a) => sum + (worth(a.code) ?? 0n), account.usdc) : undefined
-  const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
   const disconnect = () => {
     forgetWallet()
     setWallet(null)
@@ -39,7 +38,7 @@ export function Rail({ wallet, setWallet, state, account, selected, busy, run })
         <p className="label">Total balance</p>
         <p className="total">{money(total)}</p>
         {wallet ? (
-          <button disabled={busy} onClick={() => run('Getting test money…', (report) => getTestMoney(wallet, report), 'You have more test money.')}>
+          <button disabled={busy} onClick={getMoney}>
             Get test money
           </button>
         ) : (

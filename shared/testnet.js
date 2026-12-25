@@ -168,6 +168,24 @@ export async function submit(signer, operations) {
   }
 }
 
+/**
+ * Send test USDC to an account that already trusts it, without spending that account's XLM:
+ * a throwaway account is filled by friendbot, buys the USDC and delivers it. It also tops up
+ * an account that is too low on XLM to pay fees and hold more assets.
+ */
+export async function sendTestUsdc(address) {
+  const helper = keySigner(Keypair.random())
+  await fundWithFriendbot(helper.address)
+  const { balances } = await horizon.loadAccount(address)
+  const xlm = Number(balances.find((b) => b.asset_type === 'native').balance)
+  return submit(helper, [
+    ...(xlm < 100 ? [Operation.payment({ destination: address, asset: Asset.native(), amount: '500' })] : []),
+    Operation.pathPaymentStrictSend({
+      sendAsset: Asset.native(), sendAmount: '4000', destination: address, destAsset: USDC, destMin: '1'
+    })
+  ])
+}
+
 /** Let the account hold test USDC and any `trust` assets, and buy USDC with test XLM. */
 export async function getUsdc(signer, { xlm = '4000', trust = [] } = {}) {
   return submit(signer, [
