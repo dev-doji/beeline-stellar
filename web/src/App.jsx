@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { UNIT, call, txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
@@ -6,10 +6,19 @@ import { Rail } from './Rail.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { TradeView } from './TradeView.jsx'
 import { market, useMarket, useNow } from './useMarket.js'
-import { approve, connectWallet, getTestMoney, reconnectWallet, testBuyer } from './wallet.js'
+import { connectWallet, getTestMoney, isReady, openAccount, reconnectWallet, testBuyer } from './wallet.js'
 
 const BUYER_CASH = 1000n * UNIT
 const BUYER_STEP = 4
+
+/** Say what went wrong without the network's own wording. The app's own messages are already plain. */
+function plain(error) {
+  const text = error?.message ?? ''
+  if (/fetch|network ?error|timeout|status code (5\d\d|429)|ECONN|queue full/i.test(text)) {
+    return 'The connection to Stellar dropped. Check your balance before you try again, in case it went through.'
+  }
+  return text || 'Something went wrong. Try again.'
+}
 
 /** `#/`, `#/asset/CODE`, `#/asset/CODE/exit` or `#/portfolio`. */
 function useRoute() {
@@ -32,37 +41,46 @@ export function App() {
   const [notice, setNotice] = useState(null)
   const { state, account, offline, refresh } = useMarket(wallet?.address)
   const now = useNow(state?.clockGap)
+  const latest = useRef(refresh) // opening an account changes what to refresh while the action still runs
+  useEffect(() => { latest.current = refresh }, [refresh])
   const route = useRoute()
 
   useEffect(() => {
     reconnectWallet().then((found) => found && setWallet(found), () => {}) // the Connect button says what is wrong
   }, [])
 
-  /** Run one action at a time, say what is happening, then show the result or the reason it failed. */
+  /** Run one action at a time, say what is happening, then show the result or the reason it failed.
+   * `done` is the message, or a function that makes it from the result. */
   const run = useCallback(async (doing, action, done) => {
     setBusy(doing)
     setNotice(null)
     try {
       const result = await action(setBusy)
-      setNotice({ text: done, hash: result?.hash })
+      setNotice({ text: typeof done === 'function' ? done(result) : done, hash: result?.hash })
       return true
     } catch (error) {
-      setNotice({ text: error.message || 'Something went wrong. Try again.', failed: true })
+      console.error(error)
+      setNotice({ text: plain(error), failed: true })
       return false
     } finally {
-      await refresh()
+      await latest.current()
       setBusy('')
     }
-  }, [refresh])
+  }, [])
 
   const send = (doing, method, args, done) => run(doing, () => call(market.exit, method, args, wallet), done)
 
-  const getApproved = (asset) => run(`Getting approval for ${asset.code}…`, (report) => approve(wallet, asset, report),
-    `You are approved to hold ${asset.code}.`)
+  /** One tap: a real testnet account with test money in it. Coming back opens the same one. */
+  const start = () => run('Opening your account…', async (report) => {
+    const mine = openAccount()
+    setWallet(mine)
+    if (await isReady(mine)) return { text: 'Welcome back.' }
+    await getTestMoney(mine, report)
+    return { text: 'You are ready. Your account has test money in it, so try buying something.' }
+  }, (result) => result.text)
 
   const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
-  const getMoney = () => run('Getting test money…', (report) => getTestMoney(wallet, report),
-    `You are ready: test dollars and some ${market.assets[0].code} are in your wallet.`)
+  const getMoney = () => run('Adding test money…', (report) => getTestMoney(wallet, report), 'Test money added.')
 
   const addBuyer = () => run('Adding a test buyer…', async (report) => {
     const buyer = testBuyer()
@@ -73,16 +91,16 @@ export function App() {
       await getTestMoney(buyer, (step) => report(`Test buyer: ${step}`)) // first use, or out of money
       return call(market.exit, 'buy', order, buyer)
     }
-  }, 'A test buyer offered $1,000, wanting 0.20% off.')
+  }, 'A test buyer joined with $1,000.')
 
-  const shared = { state, account, wallet, now, busy: Boolean(busy), send, run, getApproved, addBuyer, connect, getMoney }
+  const shared = { state, account, wallet, now, busy: Boolean(busy), send, run, addBuyer, start, connect, getMoney }
   // Anything that is not the markets or portfolio page is the dashboard for one asset.
   const asset = route.page === 'markets' || route.page === 'portfolio'
     ? null
     : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
   return (
     <>
-      <p className="banner">Testnet. These are test copies of real funds. Nothing here is worth money.</p>
+      <p className="banner">Test version. The money and funds here are not real.</p>
       <div className="shell">
         <Sidebar route={route} />
         <main>
@@ -90,17 +108,17 @@ export function App() {
             {busy && <p className="working">{busy}</p>}
             {!busy && notice && (
               <p className={notice.failed ? 'failed' : 'done'}>
-                {notice.text} {notice.hash && <a href={txLink(notice.hash)} target="_blank" rel="noreferrer">See transaction</a>}
+                {notice.text} {notice.hash && <a href={txLink(notice.hash)} target="_blank" rel="noreferrer">View receipt</a>}
               </p>
             )}
-            {offline && <p className="failed">Can't reach Stellar testnet. Trying again…</p>}
+            {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
           </div>
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} />
             : route.page === 'portfolio' ? <Portfolio {...shared} />
               : <Markets {...shared} />}
         </main>
-        <Rail wallet={wallet} setWallet={setWallet} connect={connect} getMoney={getMoney} state={state} account={account} selected={asset?.code}
-          busy={Boolean(busy)} run={run} />
+        <Rail wallet={wallet} setWallet={setWallet} start={start} connect={connect} getMoney={getMoney} state={state} account={account} selected={asset?.code}
+          busy={Boolean(busy)} />
       </div>
     </>
   )

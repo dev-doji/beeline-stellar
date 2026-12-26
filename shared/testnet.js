@@ -197,14 +197,20 @@ export async function submit(signer, operations) {
   }
 }
 
+/** A throwaway account with test XLM. Making it early saves a wait later. */
+export async function moneyHelper() {
+  const helper = keySigner(Keypair.random())
+  await fundWithFriendbot(helper.address)
+  return helper
+}
+
 /**
  * Send test USDC to an account that already trusts it, without spending that account's XLM:
  * a throwaway account is filled by friendbot, buys the USDC and delivers it. It also tops up
  * an account that is too low on XLM to pay fees and hold more assets.
  */
-export async function sendTestUsdc(address) {
-  const helper = keySigner(Keypair.random())
-  await fundWithFriendbot(helper.address)
+export async function sendTestUsdc(address, ready = moneyHelper()) {
+  const helper = await ready
   const { balances } = await horizon.loadAccount(address)
   const xlm = Number(balances.find((b) => b.asset_type === 'native').balance)
   return submit(helper, [
@@ -347,7 +353,7 @@ export const stellarAsset = (address) => ({ tag: 'Stellar', values: [address] })
 
 export function toUnits(text) {
   const match = /^(\d+)(?:\.(\d{0,7}))?$/.exec(String(text).trim().replaceAll(',', ''))
-  if (!match) throw new Error('Enter a number with at most 7 decimals.')
+  if (!match) throw new Error('Enter a number, like 25 or 25.50.')
   return BigInt(match[1]) * UNIT + BigInt((match[2] ?? '').padEnd(7, '0'))
 }
 

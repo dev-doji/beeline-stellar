@@ -5,8 +5,8 @@ export function Orders({ state, account, wallet, now, busy, send }) {
   const orders = account?.orders ?? []
   return (
     <section className="panel orders" aria-labelledby="orders-title">
-      <h2 id="orders-title">Your exit orders</h2>
-      {account && orders.length === 0 && <p className="note">None yet. Your exit orders and receipts will appear here.</p>}
+      <h2 id="orders-title">Your exit rounds</h2>
+      {account && orders.length === 0 && <p className="note">None yet. When you join an exit round, the result is kept here.</p>}
       {!account && <p className="note">Loading…</p>}
       <ul>
         {orders.map((entry) => (
@@ -21,7 +21,7 @@ export function Orders({ state, account, wallet, now, busy, send }) {
   )
 }
 
-const title = ({ n, side }) => `Round ${n}: ${side === Side.Sell ? 'sell' : 'buy'}`
+const title = ({ n, side }) => `Round ${n}: ${side === Side.Sell ? 'selling' : 'buying'}`
 
 function Waiting({ entry, state, now, wallet, busy, send }) {
   const { side, order } = entry
@@ -31,22 +31,22 @@ function Waiting({ entry, state, now, wallet, busy, send }) {
   const selling = side === Side.Sell
   return (
     <article>
-      <h3>{title(entry)} <span className="tag">{open ? 'Open' : 'Waiting to settle'}</span></h3>
+      <h3>{title(entry)} <span className="tag">{open ? 'Open' : 'Ended'}</span></h3>
       <p>
         {selling
-          ? `${format(order.amount)} tokens, accepting up to ${percent(order.step)} off.`
-          : `$${format(order.amount)}, wanting ${percent(order.step)} off.`}
+          ? `${format(order.amount)} units, taking up to ${percent(order.step)} less than today's value.`
+          : `$${format(order.amount)}, at ${percent(order.step)} below value.`}
       </p>
       {!problem && (
         <p className="note">
           {selling
-            ? `If it settled now: $${format(estimate.usdc)}, and ${format(estimate.tokens)} tokens back.`
-            : `If it settled now: ${format(estimate.tokens)} tokens, and $${format(estimate.usdc)} back.`}
+            ? `If it ended now: $${format(estimate.usdc)}, and ${format(estimate.tokens)} units back.`
+            : `If it ended now: ${format(estimate.tokens)} units, and $${format(estimate.usdc)} back.`}
         </p>
       )}
       {selling && open && (
-        <button disabled={busy} onClick={() => send('Cancelling your order…', 'cancel_sell', { from: wallet.address }, 'Your sell order is cancelled.')}>
-          Cancel order
+        <button disabled={busy} onClick={() => send('Taking your units back…', 'cancel_sell', { from: wallet.address }, 'You left the round. Your units are back.')}>
+          Leave the round
         </button>
       )}
     </article>
@@ -61,17 +61,17 @@ function Receipt({ entry, wallet, busy, send }) {
   const spent = selling ? receipt.usdc : order.amount - receipt.usdc
   const all = summary(round.outcome)
   const collect = () =>
-    send('Collecting…', 'collect', { round: n, owner: wallet.address, side }, 'Collected. It is in your wallet.')
-  const state = order.collected ? 'Collected' : 'Ready to collect'
+    send('Sending you the result…', 'collect', { round: n, owner: wallet.address, side }, 'Done. It is in your account.')
+  const state = order.collected ? 'Finished' : 'Ready'
   return (
     <article>
       <h3>{title(entry)} <span className={order.collected ? 'tag' : 'tag ready'}>{state}</span></h3>
       {cancelled && <p>This round was cancelled because a price check failed. Everything comes back.</p>}
-      {!cancelled && traded === 0n && <p>Nothing traded within your limit. Everything comes back.</p>}
+      {!cancelled && traded === 0n && <p>Nobody bought at your price. Everything comes back.</p>}
       <dl className="receipt">
         {traded > 0n && (
           <>
-            <div><dt>{selling ? 'Sold' : 'Bought'}</dt><dd>{format(traded)} tokens</dd></div>
+            <div><dt>{selling ? 'Sold' : 'Bought'}</dt><dd>{format(traded)} units</dd></div>
             <div><dt>{selling ? 'You receive' : 'You paid'}</dt><dd>${format(spent)}</dd></div>
             <div>
               <dt>{selling ? 'Price, same for every seller' : 'Your discount'}</dt>
@@ -80,11 +80,11 @@ function Receipt({ entry, wallet, busy, send }) {
           </>
         )}
         <div>
-          <dt>Returned</dt>
-          <dd>{selling ? `${format(receipt.tokens)} tokens` : `$${format(receipt.usdc)}`}</dd>
+          <dt>Came back</dt>
+          <dd>{selling ? `${format(receipt.tokens)} units` : `$${format(receipt.usdc)}`}</dd>
         </div>
       </dl>
-      {!order.collected && <button className="primary" disabled={busy} onClick={collect}>Collect</button>}
+      {!order.collected && <button className="primary" disabled={busy} onClick={collect}>Get it</button>}
     </article>
   )
 }

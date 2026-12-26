@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import {
-  UNIT, assetOf, contractLink, decimal, format, offerOperation, quote as quoteFor, submit, toUnits, tradeNow
+  UNIT, assetOf, decimal, format, offerOperation, quote as quoteFor, submit, toUnits, tradeNow
 } from '../../shared/testnet.js'
+import { REAL } from './assets.js'
+import { ExitRound } from './ExitRound.jsx'
 import { Insights } from './Insights.jsx'
 import { money } from './Markets.jsx'
-import { OrderForm } from './OrderForm.jsx'
-import { Orders } from './Orders.jsx'
-import { RoundPanel } from './RoundPanel.jsx'
+import { StartBox } from './StartBox.jsx'
 import { Offers, OrderBook } from './Trade.jsx'
 import { market } from './useMarket.js'
-import { Coin, Icon } from './ui.jsx'
+import { Coin } from './ui.jsx'
+import { approve } from './wallet.js'
 
 /** How much worse than the quoted result an instant trade may come out before it is refused. */
 const SLIPPAGE_BPS = 50n
@@ -25,218 +26,171 @@ function read(text) {
   }
 }
 
-/** The dashboard: one asset, the ways to trade it, and the form for the chosen way. */
+/** One fund: what it is, and a way to buy or sell it. */
 export function TradeView({ asset, tab, ...shared }) {
-  const { state, account, wallet, busy, getApproved, connect, getMoney } = shared
-  const broke = Boolean(account && account.usdc === 0n)
-  const [buying, setBuying] = useState(true)
-  const [atOnce, setAtOnce] = useState(true)
-  const [list, setList] = useState('book')
-  const [trading, setTrading] = useState(false)
+  const { state, account } = shared
+  const { title, about } = REAL[asset.code]
+  const [view, setView] = useState('buy')
   const quote = state?.quotes[asset.code]
   const held = account?.assets[asset.code]
   const isFund = asset.contract === market.fund
-  const exit = isFund && tab === 'exit'
-  const about = !exit && !trading
-  const aboutLabel = 'About the fund'
   const value = held && quote?.value !== undefined ? (held.units * quote.value) / UNIT : undefined
 
-  const pick = (next) => {
-    setAtOnce(next)
-    setTrading(true)
-    if (exit) window.location.hash = `#/asset/${asset.code}`
-  }
-  const side = (next) => {
-    setBuying(next)
-    setTrading(true)
-    if (exit) window.location.hash = `#/asset/${asset.code}`
-  }
-  const way = (key, title, note, onClick, disabled) => (
-    <button type="button" className="way" aria-pressed={key} disabled={disabled} onClick={onClick}>
-      <strong>{title}</strong><small>{note}</small>
-      {key && <span className="tick"><Icon name="check" /></span>}
-    </button>
-  )
-  const mine = (account?.offers ?? []).filter((o) => o.asset.code === asset.code).length
+  if (isFund && tab === 'exit') return <ExitRound asset={asset} title={title} {...shared} />
 
+  const option = (key, label) => <button type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>
   return (
     <div className="view">
       <header className="hero">
         <Coin code={asset.code} />
         <div>
-          <h1>{asset.code}</h1>
-          <p className="note">{asset.name} · {money(quote?.value, 2)} test price</p>
+          <h1>{title}</h1>
+          <p className="note">{about}</p>
         </div>
         <div className="end">
-          <p className="big">{held ? format(held.units) : '—'}</p>
-          <p className="note">{money(value)}</p>
+          <p className="big">{money(quote?.value, 2)}</p>
+          <p className="note">{held?.units ? `You have ${money(value)}` : 'for one unit'}</p>
         </div>
       </header>
 
-      {(!wallet || broke) && (
-        <section className="box approve start">
-          <div>
-            <h2>{wallet ? 'Get free test money' : 'Start here'}</h2>
-            <p>
-              {wallet
-                ? `Free test dollars and some ${market.assets[0].code}. Your wallet asks you to approve twice.`
-                : 'Connect a Stellar wallet set to Testnet, then get free test money. No real money is used.'}
-            </p>
-          </div>
-          <button className="primary large" disabled={busy} onClick={wallet ? getMoney : connect}>
-            {wallet ? 'Get test money' : 'Connect wallet'}
-          </button>
-        </section>
-      )}
+      <StartBox {...shared} />
 
-      <div className="bar">
-        <button className={!exit && !about && buying ? 'primary' : ''} aria-pressed={!exit && !about && buying} onClick={() => side(true)}>Buy <Icon name="up" /></button>
-        <button className={!exit && !about && !buying ? 'primary' : ''} aria-pressed={!exit && !about && !buying} onClick={() => side(false)}>Sell <Icon name="down" /></button>
-        <a className="round-button" href={contractLink(asset.contract)} target="_blank" rel="noreferrer" aria-label={`${asset.code} on Stellar Expert`}>
-          <Icon name="info" />
-        </a>
+      <div className="switch wide" role="group" aria-label="What to do">
+        {option('buy', 'Buy')}{option('sell', 'Sell')}{option('about', 'How it has done')}
       </div>
 
-      <div className="switch" role="group" aria-label="View">
-        <button type="button" aria-pressed={about} onClick={() => { setTrading(false); if (exit) window.location.hash = `#/asset/${asset.code}` }}>{aboutLabel}</button>
-        <button type="button" aria-pressed={!about} onClick={() => setTrading(true)}>Trade</button>
-      </div>
-
-      {about ? <Insights code={asset.code} /> : (
-        <>
-      <h2 className="label">Choose how to trade</h2>
-      <div className="ways" role="group" aria-label="How to trade">
-        {way(!exit && atOnce, 'Best price', 'Trade at once', () => pick(true))}
-        {way(!exit && !atOnce, 'My price', 'Leave an offer', () => pick(false))}
-        {way(exit, 'Exit round', isFund ? 'One price for all' : 'Funds only', () => { window.location.hash = `#/asset/${asset.code}/exit` }, !isFund)}
-      </div>
-
-      {wallet && account && !broke && !held?.approved && (
-        <section className="box approve">
-          <p>Only approved accounts can hold {asset.code}, as with regulated tokens. On testnet approval is free and instant.</p>
-          <button className="primary" disabled={busy} onClick={() => getApproved(asset)}>Get approved</button>
-        </section>
-      )}
-
-      {exit ? (
-        <>
-          <section className="box">
-            <h2>How to try an exit</h2>
-            <ol className="steps">
-              <li>If the round says “Closed”, press “Settle round” to start a new one.</li>
-              <li>Place a sell order below.</li>
-              <li>Press “Add a test buyer”, so there is someone on the other side.</li>
-              <li>When the countdown ends (up to 5 minutes), press “Settle round”.</li>
-              <li>Press “Collect” on your order to receive your USDC.</li>
-            </ol>
-          </section>
-          {state?.round ? <RoundPanel {...shared} /> : <section className="panel">Loading the round…</section>}
-          <OrderForm {...shared} />
-          {state?.round && <Orders {...shared} />}
-        </>
-      ) : (
-        <>
-          <TradeForm key={`${buying}-${atOnce}`} asset={asset} quote={quote} buying={buying} atOnce={atOnce}
-            swap={() => setBuying(!buying)} {...shared} />
-          <section className="box">
-            <div className="switch" role="group" aria-label="Offers to show">
-              <button type="button" aria-pressed={list === 'book'} onClick={() => setList('book')}>Order book</button>
-              <button type="button" aria-pressed={list === 'mine'} onClick={() => setList('mine')}>My offers{mine ? ` (${mine})` : ''}</button>
-            </div>
-            {list === 'book' ? <OrderBook quote={quote} /> : wallet ? <Offers code={asset.code} {...shared} /> : <p className="note">Connect your wallet to see your offers.</p>}
-          </section>
-        </>
-      )}
-        </>
-      )}
+      {view === 'about' ? <Insights code={asset.code} />
+        : <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} isFund={isFund} {...shared} />}
     </div>
   )
 }
 
-function TradeForm({ asset, quote, buying, atOnce, swap, account, wallet, busy, run }) {
+function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy, run, start }) {
   const [amountText, setAmount] = useState('')
   const [priceText, setPrice] = useState('')
+  const [ownPrice, setOwnPrice] = useState(false)
+  const [review, setReview] = useState(false)
   const held = account?.assets[asset.code]
+  const change = (setter) => (value) => { setter(value); setReview(false) }
 
   const amount = read(amountText)
   const price = read(priceText)
-  // At once, a buyer says how much USDC to spend. Everything else is counted in units.
-  const inCash = atOnce && buying
-  const unit = inCash ? 'USDC' : asset.code
-  const cost = !atOnce && buying ? (amount.value * price.value) / UNIT : 0n
+  // Buying at today's price starts from dollars. Everything else is counted in units.
+  const inCash = !ownPrice && buying
+  const cost = ownPrice && buying ? (amount.value * price.value) / UNIT : 0n
   const have = buying ? account?.usdc : held?.units
-  const needed = !atOnce && buying ? cost : amount.value
-  const short = account && needed > (have ?? 0n)
+  const needed = ownPrice && buying ? cost : amount.value
   const offersIn = quote && !quote.loading
-  const estimate = atOnce && offersIn && amount.value > 0n ? quoteFor(quote.book, buying, amount.value) : null
+  const estimate = !ownPrice && offersIn && amount.value > 0n ? quoteFor(quote.book, buying, amount.value) : null
 
-  let problem = amount.problem || (atOnce ? '' : price.problem)
-  if (!problem && short) problem = `You have ${format(have ?? 0n)} ${buying ? 'USDC' : asset.code}.`
-  if (!problem && atOnce && !offersIn && amount.value > 0n) problem = 'Still loading the offers…'
-  if (!problem && estimate && !estimate.filled) problem = 'There are not enough offers for that amount.'
-  const ready = wallet && held?.approved && amount.value > 0n && (atOnce ? estimate?.filled : price.value > 0n) && !problem
+  let problem = amount.problem || (ownPrice ? price.problem : '')
+  if (!problem && account && needed > (have ?? 0n)) {
+    problem = buying ? `You have ${money(have ?? 0n)} to spend.` : `You have ${format(have ?? 0n)} units to sell.`
+  }
+  if (!problem && estimate && !estimate.filled) problem = 'Nobody is offering that much right now. Try a smaller amount.'
+  const complete = amount.value > 0n && !problem && (ownPrice ? price.value > 0n : estimate?.filled)
 
-  // The most this account can put in: all of its cash or units, at its own price if it set one.
-  const most = !account ? 0n : !atOnce && buying ? (price.value > 0n ? (account.usdc * UNIT) / price.value : 0n) : (have ?? 0n)
-  const worth = quote?.value !== undefined && !inCash && amount.value > 0n ? (amount.value * quote.value) / UNIT : undefined
+  // What changes hands, in units and dollars, whichever way it was entered.
+  const units = ownPrice || !buying ? amount.value : estimate?.got ?? 0n
+  const dollars = ownPrice ? (amount.value * price.value) / UNIT : buying ? amount.value : estimate?.got ?? 0n
+  const each = ownPrice ? price.value : units > 0n ? (dollars * UNIT) / units : 0n
+  const least = estimate ? (estimate.got * (10_000n - SLIPPAGE_BPS)) / 10_000n : 0n
 
-  let receive = '0.00'
-  if (atOnce && estimate?.filled) receive = format(estimate.got, buying ? 4 : 2)
-  if (!atOnce) receive = buying ? format(amount.value) : format((amount.value * price.value) / UNIT)
-  const receiveUnit = buying ? asset.code : 'USDC'
+  const plain = (value) => decimal(value).replace(/\.?0+$/, '')
+  const quick = buying
+    ? (inCash ? [50n, 100n, 500n].map((d) => [`$${d}`, d * UNIT]) : [])
+    : [['A quarter', (have ?? 0n) / 4n], ['Half', (have ?? 0n) / 2n], ['All', have ?? 0n]]
 
-  const submitTrade = async (event) => {
-    event.preventDefault()
+  const confirm = async () => {
     const token = assetOf(market, asset.code)
-    const sent = atOnce
-      ? await run(`${buying ? 'Buying' : 'Selling'}…`, () => tradeNow(wallet, token, buying, amount.value, (estimate.got * (10_000n - SLIPPAGE_BPS)) / 10_000n),
-        `${buying ? 'Bought' : 'Sold'}. It is in your wallet.`)
-      : await run('Placing your offer…', () => submit(wallet, [offerOperation(token, buying, amount.value, price.value)]),
-        'Your offer is on the exchange. Any part that matched has traded already.')
-    if (sent) setAmount('')
+    const doing = buying ? 'Buying' : 'Selling'
+    const done = await run(ownPrice ? 'Saving your price…' : `${doing} ${title}…`, async (report) => {
+      if (!held?.approved) {
+        await approve(wallet, asset, report)
+        report(`${doing} ${title}…`)
+      }
+      return ownPrice
+        ? submit(wallet, [offerOperation(token, buying, amount.value, price.value)])
+        : tradeNow(wallet, token, buying, amount.value, least)
+    }, ownPrice ? 'Saved. It goes through when someone agrees to your price.'
+      : buying ? `Done. You bought about ${format(units)} units of ${title} for ${money(dollars)}.`
+        : `Done. You sold ${format(units)} units of ${title} for about ${money(dollars)}.`)
+    setReview(false)
+    if (done) setAmount('')
   }
 
   return (
-    <form className="trade" onSubmit={submitTrade}>
-      <div className="box">
-        <div className="head">
-          <label htmlFor="trade-amount">{inCash ? 'USDC to spend' : `${asset.code} to ${buying ? 'buy' : 'sell'}`}</label>
-          <button type="button" className="chip" disabled={most === 0n}
-            onClick={() => setAmount(decimal(most).replace(/\.?0+$/, ''))}>Max</button>
+    <>
+      <form className="trade" onSubmit={(e) => { e.preventDefault(); if (complete) setReview(true) }}>
+        <div className="box">
+          <label className="ask" htmlFor="trade-amount">
+            {inCash ? 'How much do you want to spend?' : `How many units do you want to ${buying ? 'buy' : 'sell'}?`}
+          </label>
+          <div className="amount">
+            {inCash && <span className="sign" aria-hidden="true">$</span>}
+            <input id="trade-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={amountText}
+              aria-invalid={Boolean(problem)} aria-describedby="trade-problem" onChange={(e) => change(setAmount)(e.target.value)} />
+            {!inCash && <span>units</span>}
+          </div>
+          <div className="quick">
+            {quick.map(([label, value]) => (
+              <button key={label} type="button" disabled={value === 0n} onClick={() => change(setAmount)(plain(value))}>{label}</button>
+            ))}
+          </div>
+          {ownPrice && (
+            <>
+              <label className="ask second" htmlFor="trade-price">What price for each unit, in dollars?</label>
+              <input id="trade-price" className="price" inputMode="decimal" autoComplete="off" value={priceText}
+                placeholder={quote?.value !== undefined ? format(quote.value, 2) : '0.00'} onChange={(e) => change(setPrice)(e.target.value)} />
+            </>
+          )}
+          <p id="trade-problem" className={problem ? 'problem' : 'note'} role={problem ? 'alert' : undefined}>
+            {problem || (have !== undefined ? `You have ${buying ? `${money(have)} in cash` : `${format(have)} units`}` : ' ')}
+          </p>
         </div>
-        <div className="amount">
-          <input id="trade-amount" inputMode="decimal" autoComplete="off" placeholder="0.00" value={amountText}
-            aria-invalid={Boolean(problem)} aria-describedby="trade-problem" onChange={(e) => setAmount(e.target.value)} />
-          <span>{unit}</span>
-          <button type="button" className="swap" onClick={swap} aria-label={buying ? 'Switch to selling' : 'Switch to buying'}>
-            <Icon name="swap" />
-          </button>
-        </div>
-        <p className="note">{worth !== undefined ? `About ${money(worth)} at the published value` : have !== undefined ? `You have ${format(have)} ${buying ? 'USDC' : asset.code}` : ' '}</p>
-        {!atOnce && (
-          <>
-            <label htmlFor="trade-price">Price for each, in USDC</label>
-            <input id="trade-price" className="price" inputMode="decimal" autoComplete="off" value={priceText}
-              placeholder={quote?.value !== undefined ? format(quote.value, 4) : '0.00'} onChange={(e) => setPrice(e.target.value)} />
-          </>
+
+        {complete && (
+          <dl className="box review" aria-live="polite">
+            <div><dt>You {buying ? 'pay' : 'give'}</dt><dd>{buying ? money(dollars) : `${format(units)} units`}</dd></div>
+            <div><dt>You get{ownPrice ? '' : ' about'}</dt><dd className="strong">{buying ? `${format(units, 4)} units` : money(dollars)}</dd></div>
+            <div><dt>Price for each</dt><dd>{money(each, 2)}{quote?.value !== undefined && <span className="note"> · value {money(quote.value, 2)}</span>}</dd></div>
+            <div><dt>When</dt><dd>{ownPrice ? 'When someone agrees to your price' : 'Now, in a few seconds'}</dd></div>
+          </dl>
         )}
-        <p className="foot">
-          <span id="trade-problem" className={problem ? 'problem' : 'note'}>
-            {problem || (atOnce ? 'If it comes out more than 0.5% worse, nothing trades.' : 'What does not match waits on the exchange.')}
-          </span>
+
+        {!wallet ? (
+          <button type="button" className="primary large full" disabled={busy} onClick={start}>{busy ? 'One moment…' : `Start free to ${buying ? 'buy' : 'sell'}`}</button>
+        ) : review && complete ? (
+          <div className="confirm" role="group" aria-label="Confirm">
+            <button type="button" className="primary large" disabled={busy} onClick={confirm}>
+              {busy ? 'One moment…' : ownPrice ? 'Yes, save my price' : `Yes, ${buying ? 'buy' : 'sell'} now`}
+            </button>
+            <button type="button" className="large" disabled={busy} onClick={() => setReview(false)}>Go back</button>
+          </div>
+        ) : (
+          <button className="primary large full" disabled={busy || !complete}>{buying ? 'Buy' : 'Sell'} {title}</button>
+        )}
+        {review && complete && !ownPrice && <p className="note">If the price gets more than 0.5% worse before it goes through, nothing happens and you keep your {buying ? 'money' : 'units'}.</p>}
+      </form>
+
+      {!buying && isFund && (
+        <p className="note">
+          Is everyone trying to sell at once? <a href={`#/asset/${asset.code}/exit`}>Join an exit round</a> and all sellers get the same price.
         </p>
-      </div>
-      <div className="receive">
-        <div>
-          <p className="label">{atOnce ? 'You receive about' : buying ? 'You get, when filled' : 'You receive, when filled'}</p>
-          <p className="total">{receive} <span>{receiveUnit}</span></p>
-          {!atOnce && buying && cost > 0n && <p className="note">You set aside up to {money(cost)}.</p>}
+      )}
+
+      <details className="more-info">
+        <summary>More options</summary>
+        <div className="panel">
+          <label className="toggle">
+            <input type="checkbox" checked={ownPrice} onChange={(e) => { change(setOwnPrice)(e.target.checked); setAmount('') }} />
+            Set my own price and wait for someone to agree
+          </label>
+          <h3>Offers from other people</h3>
+          <OrderBook quote={quote} />
+          {wallet && <Offers code={asset.code} account={account} wallet={wallet} busy={busy} run={run} />}
         </div>
-        <div>
-          <button className="primary large" disabled={busy || !ready}>{buying ? 'Buy' : 'Sell'} {asset.code} <Icon name="up" /></button>
-          {!wallet && <p className="note">Connect your wallet first.</p>}
-        </div>
-      </div>
-    </form>
+      </details>
+    </>
   )
 }

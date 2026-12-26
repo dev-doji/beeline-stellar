@@ -38,9 +38,15 @@ function PriceChart({ ticker }) {
         <div><dt>Lowest</dt><dd>${low.toFixed(2)}</dd></div>
         <div><dt>Highest</dt><dd>${high.toFixed(2)}</dd></div>
       </dl>
-      <figcaption className="note">Weekly closes of {ticker} from Twelve Data, saved up to the last date shown.</figcaption>
+      <figcaption className="note">Price at the end of each week, from Twelve Data. Past prices do not tell you future ones.</figcaption>
     </figure>
   )
+}
+
+/** How much a fund's price changed over the saved year, in percent. */
+export function yearChange(code) {
+  const prices = history[REAL[code].ticker].slice(-53)
+  return (prices.at(-1).close / prices[0].close - 1) * 100
 }
 
 /** The real fund behind a test token: its price history, and its token on mainnet. */
@@ -50,7 +56,7 @@ export function Insights({ code }) {
     <section className="insights" aria-label="About the fund">
       <PriceChart key={ticker} ticker={ticker} />
       <p className="note">
-        The price history of the real {name} ({ticker}). {code} is a test copy: it is not a share of the fund.
+        This chart is the real {name} ({ticker}). What you buy here is {code}, a test copy. It is not a share of the fund.
       </p>
       <RealFunds only={code} />
     </section>

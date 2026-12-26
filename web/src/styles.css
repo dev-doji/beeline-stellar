@@ -287,3 +287,66 @@ button.theme { width: 44px; padding: 0; flex: none; }
 
 /* TradingView frames declare no colour scheme: without this a dark page backs them with white. */
 .tradingview-widget-container iframe { color-scheme: light; }
+
+/* Plain steps for people new to this */
+button.link { min-height: 44px; padding: 0 2px; background: transparent; color: var(--leaf); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.account .note button.link { display: inline; min-height: 24px; }
+.choices { display: grid; justify-items: center; gap: 4px; }
+.switch.wide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; background: var(--soft); }
+.switch.wide button { min-height: 52px; font-size: 1rem; }
+.ask { display: block; font: 500 1.125rem var(--display); }
+.ask.second { margin-top: 20px; }
+.trade { gap: 16px; }
+.trade .problem, .trade .box > .note { margin-top: 12px; }
+.amount .sign { font: 400 2.5rem/1.2 var(--display); color: var(--ink); margin-right: -8px; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.review { display: grid; gap: 12px; }
+.review div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.review dd { font-weight: 600; text-align: right; }
+.review .strong { font-size: 1.25rem; }
+.review dd .note { font-weight: 400; }
+button.full { width: 100%; }
+.confirm { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+.confirm button.large { min-width: 0; }
+.more-info > summary { display: flex; align-items: center; min-height: 48px; cursor: pointer; font-weight: 600; font-size: 0.9375rem; }
+.more-info > summary::before { content: '+'; width: 24px; font-size: 1.25rem; font-weight: 400; color: var(--leaf); }
+.more-info[open] > summary::before { content: '−'; }
+.more-info > .panel { display: grid; gap: 20px; }
+.more-info .toggle { color: var(--ink); font-size: 0.9375rem; }
+.more-info .toggle input { flex: none; }
+.address { font: 0.8125rem var(--mono); overflow-wrap: anywhere; }
+.progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.progress li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--wash); color: var(--muted); font-size: 0.9375rem; line-height: 1.3; }
+.progress span { display: grid; place-items: center; flex: none; width: 28px; height: 28px; background: var(--soft); font-weight: 600; }
+.progress [aria-current] { background: var(--mint); color: var(--on-green); font-weight: 600; }
+.progress [aria-current] span { background: var(--mint-strong); }
+.progress .past { background: var(--mint-tint); color: var(--leaf); }
+.now { display: grid; gap: 12px; justify-items: start; }
+.assets .facts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.assets .who { flex: 1; }
+.token small, .way small { font-size: 0.8125rem; }
+@media (max-width: 760px) {
+  .choices { width: 100%; }
+  .progress li { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; font-size: 0.8125rem; }
+  .hero { flex-wrap: wrap; }
+}
+/* On a phone the menu sits at the bottom, within reach of a thumb, and the money stays short. */
+@media (max-width: 760px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .banner { padding-block: 6px; font-size: 0.6875rem; }
+  .side { padding: 10px 16px 0; min-height: 0; }
+  .side nav:not(.more) { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: var(--wash); padding-bottom: env(safe-area-inset-bottom); }
+  .side nav:not(.more) a { flex-direction: column; justify-content: center; gap: 4px; min-height: 64px; padding: 6px 2px; font-size: 0.75rem; line-height: 1.2; text-align: center; }
+  .account { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-block: 8px 16px; }
+  .account .who { grid-area: 1 / 2 / 3 / 3; margin: 0; }
+  .account .who .chip { display: none; }
+  .account > button { justify-self: start; margin-top: 8px; }
+  .account > .note { grid-column: 1 / -1; }
+  main { padding-block: 16px 32px; }
+  .view { gap: 20px; }
+  .hero { flex-wrap: nowrap; align-items: flex-start; }
+  .hero .coin { display: none; }
+  .hero .big { font-size: 1.5rem; }
+  .hero .end { flex: none; }
+  .box, .panel { padding: 20px; }
+}

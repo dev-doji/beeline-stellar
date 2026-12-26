@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { HORIZON_URL } from '../../shared/testnet.js'
+import { titleOf } from './assets.js'
 import { Coin } from './ui.jsx'
 
 const FILTERS = [['all', 'All'], ['in', 'Received'], ['out', 'Sent']]
@@ -54,27 +55,27 @@ export function History({ wallet, account }) {
   return (
     <section className="panel history" aria-labelledby="history-title">
       <div className="head">
-        <h2 id="history-title">Transaction history</h2>
+        <h2 id="history-title">What you have done</h2>
         <div className="ranges" role="group" aria-label="Show">
           {FILTERS.map(([key, label]) => <button key={key} type="button" aria-pressed={filter === key} onClick={() => setFilter(key)}>{label}</button>)}
         </div>
       </div>
-      {!wallet ? <p className="note">Connect your wallet to see its transactions.</p>
-        : failed ? <p className="note">Stellar's history could not be loaded just now.</p>
+      {!wallet ? <p className="note">Start to see what you have done.</p>
+        : failed ? <p className="note">Your history could not be loaded just now.</p>
           : !rows ? <p className="note">Loading…</p>
             : !shown.length ? <p className="note">Nothing here yet.</p>
               : (
                 <div className="scroll">
                   <table>
-                    <thead><tr><th scope="col">Asset</th><th scope="col">ID</th><th scope="col">Type</th><th scope="col">Date</th><th scope="col">Amount</th></tr></thead>
+                    <thead><tr><th scope="col">What</th><th scope="col">Type</th><th scope="col">Date</th><th scope="col">Receipt</th><th scope="col">Amount</th></tr></thead>
                     <tbody>
                       {shown.map((r) => (
                         <tr key={r.key}>
-                          <td><span className="cell"><Coin code={r.code} />{r.code}</span></td>
-                          <td><a href={`https://stellar.expert/explorer/testnet/op/${r.operation}`} target="_blank" rel="noreferrer">…{r.operation.slice(-8)}</a></td>
+                          <td><span className="cell"><Coin code={r.code} />{titleOf(r.code)}</span></td>
                           <td>{r.type}</td>
                           <td>{when(r.time)}</td>
-                          <td className={r.direction === 'in' ? 'up' : 'down'}>{r.direction === 'in' ? '+' : '−'}{amount(r.value)} {r.code}</td>
+                          <td><a href={`https://stellar.expert/explorer/testnet/op/${r.operation}`} target="_blank" rel="noreferrer" aria-label={`Receipt for ${titleOf(r.code)}, ${when(r.time)}`}>View</a></td>
+                          <td className={r.direction === 'in' ? 'up' : 'down'}>{r.direction === 'in' ? '+' : '−'}{r.code === 'USDC' ? '$' : ''}{amount(r.value)}</td>
                         </tr>
                       ))}
                     </tbody>

@@ -56,10 +56,10 @@ The demo takes about six minutes, because it waits for real rounds to close on t
 npm run dev
 ```
 
-Open http://localhost:5173/trade/ and choose **Connect wallet**. You need the [Varial](https://www.freighter.app) extension (formerly Freighter), set to Testnet. Then choose **Get test money**.
+Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet.
 
-- **Trade now:** open a fund, choose **Get approved** if asked, then buy or sell.
-- **Exit round:** open tSPXU, then **Trade**, then **Exit round**. Sell, choose **Add a test buyer**, wait for the round to close (up to five minutes), then settle and collect.
+- **Trade now:** choose a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
+- **Exit round:** choose **Exit rounds** and follow the three steps. Choose **Add a test buyer** if you are alone. A round lasts up to five minutes. **Finish and get my money** settles it and collects your result.
 
 The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
 
@@ -117,6 +117,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Approval | **Stand-in.** A contract that approves anyone who asks |
 | Prices | **Stand-ins.** We publish the real funds' last close, when we run `npm run prices` |
 | Offers | **Stand-in.** A script of ours posts them |
+| Accounts opened with **Start free** | Real testnet accounts. Their keys are kept in the browser, which is only safe for test money. Real money needs a sign-in that can be recovered |
 | Test buyer | A second testnet key kept in your browser, so one person can try a round |
 
 ## Design choices

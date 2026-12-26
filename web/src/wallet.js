@@ -1,8 +1,9 @@
-// Signing is done by the user's own Stellar wallet, through the Varial (formerly Freighter) extension.
+// Two ways to sign: an account made for the user in this browser, so there is nothing to install, or
+// the user's own Stellar wallet through the Varial (formerly Freighter) extension.
 import { Keypair, Operation } from '@stellar/stellar-sdk'
 import * as varial from '@stellar/freighter-api'
 import {
-  PASSPHRASE, UNIT, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, sendTestUsdc, server, submit
+  PASSPHRASE, UNIT, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, moneyHelper, sendTestUsdc, server, submit
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 
@@ -10,6 +11,21 @@ import market from '../../deployments/testnet.json'
 const STARTER = 500n * UNIT
 const BUYER = 'beeline-test-buyer-key'
 const CHOSEN = 'beeline-wallet-connected'
+const ACCOUNT = 'beeline-account-key'
+
+export const hasAccount = () => Boolean(localStorage.getItem(ACCOUNT))
+
+/**
+ * The user's own Stellar testnet account, made on first use. `local` means it signs without asking.
+ * Testnet only: the key sits in this browser's storage, so clearing the browser's data loses the
+ * account. Real money needs a sign-in that can be recovered, such as a passkey or email wallet.
+ */
+export function openAccount() {
+  if (!hasAccount()) localStorage.setItem(ACCOUNT, Keypair.random().secret())
+  const signer = keySigner(Keypair.fromSecret(localStorage.getItem(ACCOUNT)))
+  localStorage.setItem(CHOSEN, 'here')
+  return { ...signer, local: true }
+}
 
 /**
  * A second account for people trying a round alone: it places the other side's order.
@@ -39,7 +55,7 @@ async function signerFor(address) {
 
 export async function connectWallet() {
   const { isConnected } = await varial.isConnected()
-  if (!isConnected) throw new Error('No wallet found. Install Varial (formerly Freighter), set it to Testnet, then reload this page.')
+  if (!isConnected) throw new Error('No wallet found in this browser. Choose Start free instead, or install Varial (formerly Freighter), set it to Testnet and reload.')
   const access = await varial.requestAccess()
   if (access.error) throw new Error(access.error.message ?? 'Your wallet did not give access.')
   const signer = await signerFor(access.address)
@@ -49,19 +65,30 @@ export async function connectWallet() {
 
 /** The wallet connected last time, if it still allows this site. Never opens a prompt. */
 export async function reconnectWallet() {
-  if (!localStorage.getItem(CHOSEN)) return null
+  const chosen = localStorage.getItem(CHOSEN)
+  if (!chosen) return null
+  if (chosen === 'here') return hasAccount() ? openAccount() : null
   const { address } = await varial.getAddress()
   return address ? signerFor(address) : null
 }
 
+/** Sign out. An account made here keeps its key, so signing in again opens the same one. */
 export const forgetWallet = () => localStorage.removeItem(CHOSEN)
 
+/** Whether an account already has what `getTestMoney` gives. */
+export async function isReady(signer) {
+  const { usdc, assets } = await holdings(signer.address, market)
+  return usdc > 0n && assets[market.assets[0].code].approved
+}
+
 /**
- * What a new wallet needs to start: an account, test USDC, room for every asset and some of
- * the first fund. The wallet is only asked to sign for what is missing.
+ * What a new account needs to start: the account itself, test USDC, room for every asset and some of
+ * the first fund. A wallet extension is only asked to sign for what is missing.
  */
 export async function getTestMoney(signer, report = () => {}) {
-  report('Checking your account…')
+  report('Opening your account…')
+  const helper = moneyHelper()
+  helper.catch(() => {}) // reported when it is used
   const exists = await server.getAccount(signer.address).then(() => true, () => false)
   if (!exists) await fundWithFriendbot(signer.address)
   const fund = market.assets[0]
@@ -69,18 +96,19 @@ export async function getTestMoney(signer, report = () => {}) {
   const locked = !(await holdings(signer.address, market)).assets[fund.code].approved
   const steps = (lines.length ? 1 : 0) + (locked ? 1 : 0)
   let step = 0
-  const ask = (what) => report(`Approve in your wallet, ${++step} of ${steps}: ${what}…`)
+  const ask = (what, quiet) => report(signer.local ? quiet : `Approve in your wallet, ${++step} of ${steps}: ${what}…`)
   if (lines.length) {
-    ask('add the test assets')
+    ask('add the test funds', 'Getting your account ready…')
     await submit(signer, lines.map((asset) => Operation.changeTrust({ asset })))
   }
-  report('Sending you test dollars…')
-  const sent = await sendTestUsdc(signer.address)
+  // The two sides use different accounts, so they can run together.
+  const sending = sendTestUsdc(signer.address, helper)
+  sending.catch(() => {}) // reported below
   if (locked) {
-    ask(`unlock ${fund.code}`)
+    ask(`unlock ${fund.code}`, 'Adding your test money…')
     await join(signer, fund)
-  }
-  return sent
+  } else report('Adding your test money…')
+  return sending
 }
 
 /** The assets this account cannot hold yet. */
@@ -90,16 +118,23 @@ async function missingLines(address, assets) {
 }
 
 /** Ask the stand-in approval desk to approve the account. Only the fund with exit rounds comes with units. */
-const join = (signer, asset) => call(market.gate, 'join',
-  { asset: asset.contract, who: signer.address, amount: asset.contract === market.fund ? STARTER : 0n }, signer)
+async function join(signer, asset) {
+  const args = { asset: asset.contract, who: signer.address, amount: asset.contract === market.fund ? STARTER : 0n }
+  try {
+    return await call(market.gate, 'join', args, signer)
+  } catch (error) {
+    // The contract server can be a few seconds behind, and not yet know the account can hold the asset.
+    if (!signer.local) throw error
+    await new Promise((later) => setTimeout(later, 6000))
+    if ((await holdings(signer.address, market)).assets[asset.code].approved) return null
+    return call(market.gate, 'join', args, signer)
+  }
+}
 
-/** Allow the account to hold an asset, then ask for approval. */
+/** Get the account approved to hold an asset, if it is not yet. Regulated tokens need this before a purchase. */
 export async function approve(signer, asset, report = () => {}) {
   const lines = await missingLines(signer.address, [assetOf(market, asset.code)])
-  if (lines.length) {
-    report(`Adding ${asset.code} to your wallet…`)
-    await submit(signer, lines.map((line) => Operation.changeTrust({ asset: line })))
-  }
-  report('Asking for approval…')
+  report(signer.local ? 'Setting this fund up for you…' : 'Approve in your wallet: set up this fund…')
+  if (lines.length) await submit(signer, lines.map((line) => Operation.changeTrust({ asset: line })))
   return join(signer, asset)
 }

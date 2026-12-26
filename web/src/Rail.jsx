@@ -1,90 +1,81 @@
-import { useState } from 'react'
 import { useTheme } from './theme.js'
-import { UNIT, format } from '../../shared/testnet.js'
+import { format } from '../../shared/testnet.js'
+import { titleOf } from './assets.js'
 import { money } from './Markets.jsx'
+import { worthOf } from './money.js'
 import { market } from './useMarket.js'
 import { Coin, Icon } from './ui.jsx'
-import { forgetWallet } from './wallet.js'
+import { forgetWallet, hasAccount } from './wallet.js'
 
 const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 
-/** The right-hand column: the wallet, what it is worth, and everything it can hold. */
-export function Rail({ wallet, setWallet, connect, getMoney, state, account, selected, busy }) {
-  const [hideEmpty, setHideEmpty] = useState(false)
+/** The right-hand column: the user's money and what it is in. */
+export function Rail({ wallet, setWallet, start, connect, getMoney, state, account, selected, busy }) {
   const [theme, toggleTheme] = useTheme()
-  const worth = (code) => {
-    const value = state?.quotes[code]?.value
-    const units = account?.assets[code]?.units
-    return value !== undefined && units !== undefined ? (units * value) / UNIT : undefined
-  }
-  // No total until every asset held has a price, or it would read too low.
-  const priced = state && market.assets.every((a) => !account?.assets[a.code]?.units || state.quotes[a.code]?.value !== undefined)
-  const total = account && priced ? market.assets.reduce((sum, a) => sum + (worth(a.code) ?? 0n), account.usdc) : undefined
-  const disconnect = () => {
+  const { worth, inRounds, total } = worthOf(state, account)
+  const signOut = () => {
     forgetWallet()
     setWallet(null)
   }
-  const rows = market.assets.filter((a) => !(hideEmpty && account && account.assets[a.code].units === 0n))
 
   return (
     <>
-      <section className="account" aria-label="Wallet">
+      <section className="account" aria-label="Your money">
         <div className="who">
           <button type="button" className="theme" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
           </button>
           {wallet ? (
             <>
-              <span className="chip" title={wallet.address}>{short(wallet.address)}</span>
-              <button className="quiet" disabled={busy} onClick={disconnect}>Disconnect</button>
+              <span className="chip" title={wallet.address}>{wallet.local ? 'Your account' : short(wallet.address)}</span>
+              <button className="quiet" disabled={busy} onClick={signOut}>Sign out</button>
             </>
           ) : (
-            <button className="primary" disabled={busy} onClick={connect}>Connect wallet</button>
+            <button className="primary" disabled={busy} onClick={start}>{hasAccount() ? 'Continue' : 'Start free'}</button>
           )}
         </div>
-        <p className="label">Total balance</p>
+        <p className="label">Your money</p>
         <p className="total">{money(total)}</p>
         {wallet ? (
-          <button disabled={busy} onClick={getMoney}>
-            Get test money
-          </button>
+          <button disabled={busy} onClick={getMoney}>Add test money</button>
         ) : (
           <p className="note">
-            Use your own testnet wallet: <a href="https://www.freighter.app" target="_blank" rel="noreferrer">get Varial</a> and set it to Testnet.
+            Already have a Stellar wallet? <button type="button" className="link" disabled={busy} onClick={connect}>Connect it</button>
           </p>
         )}
       </section>
 
       <section className="tokens" aria-labelledby="tokens-title">
-        <div className="head">
-          <h2 id="tokens-title">Assets</h2>
-          <label className="toggle">
-            <input type="checkbox" checked={hideEmpty} onChange={(e) => setHideEmpty(e.target.checked)} /> Hide empty
-          </label>
-        </div>
+        <div className="head"><h2 id="tokens-title">What you have</h2></div>
         <ul>
           <li>
             <div className="token">
               <Coin code="USDC" />
-              <span><strong>USDC</strong><small>Test dollars</small></span>
-              <span className="end"><strong>{account ? format(account.usdc) : '—'}</strong><small>{money(account?.usdc)}</small></span>
+              <span><strong>Cash</strong><small>Digital dollars (USDC)</small></span>
+              <span className="end"><strong>{money(account?.usdc)}</strong></span>
             </div>
           </li>
-        </ul>
-        <h3 className="region">Stock funds, test copies</h3>
-        <ul>
-          {rows.map((asset) => (
+          {market.assets.map((asset) => (
             <li key={asset.code}>
               <a className="token" href={`#/asset/${asset.code}`} aria-current={selected === asset.code ? 'true' : undefined}>
                 <Coin code={asset.code} />
-                <span><strong>{asset.code}</strong><small>{money(state?.quotes[asset.code]?.value, 2)}</small></span>
+                <span><strong>{titleOf(asset.code)}</strong><small>{money(state?.quotes[asset.code]?.value, 2)} each</small></span>
                 <span className="end">
-                  <strong>{account ? format(account.assets[asset.code].units) : '—'}</strong>
-                  <small>{money(worth(asset.code))}</small>
+                  <strong>{money(worth(asset.code))}</strong>
+                  <small>{account ? `${format(account.assets[asset.code].units)} units` : ' '}</small>
                 </span>
               </a>
             </li>
           ))}
+          {inRounds > 0n && (
+            <li>
+              <a className="token" href={`#/asset/${market.assets[0].code}/exit`}>
+                <span className="coin"><Icon name="exit" /></span>
+                <span><strong>In an exit round</strong><small>Held until it ends</small></span>
+                <span className="end"><strong>{money(inRounds)}</strong></span>
+              </a>
+            </li>
+          )}
         </ul>
       </section>
     </>

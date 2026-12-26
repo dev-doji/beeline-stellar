@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Side, UNIT, format, percent, toUnits } from '../../shared/testnet.js'
 
 const SIDES = {
-  [Side.Sell]: { tab: 'Sell', amount: 'Fund tokens to sell', limit: 'Largest discount you accept', unit: 'tokens', step: 20 },
-  [Side.Buy]: { tab: 'Buy', amount: 'USDC to spend', limit: 'Discount you want', unit: 'USDC', step: 4 }
+  [Side.Sell]: { tab: 'Sell', amount: 'How many units do you want to sell?', limit: 'Lowest price you will take', unit: 'units', step: 20 },
+  [Side.Buy]: { tab: 'Buy', amount: 'How much do you want to spend, in dollars?', limit: 'Price you will pay', unit: 'in cash', step: 4 }
 }
 
-export function OrderForm({ state: loaded, account, wallet, now, busy, send }) {
+export function OrderForm({ state: loaded, account, wallet, now, busy, send, start }) {
   const state = loaded?.round ? loaded : null
   const [side, setSide] = useState(Side.Sell)
   const [text, setText] = useState('')
@@ -42,14 +42,14 @@ export function OrderForm({ state: loaded, account, wallet, now, busy, send }) {
   const submit = async (event) => {
     event.preventDefault()
     const placed = side === Side.Sell
-      ? await send('Placing your sell order…', 'sell', { from: wallet.address, units: amount, max_step: limit }, 'Your sell order is in.')
-      : await send('Placing your buy order…', 'buy', { from: wallet.address, cash: amount, min_step: limit }, 'Your buy order is in.')
+      ? await send('Joining the round…', 'sell', { from: wallet.address, units: amount, max_step: limit }, 'You are in the round.')
+      : await send('Joining the round…', 'buy', { from: wallet.address, cash: amount, min_step: limit }, 'You are in the round.')
     if (placed) setText('')
   }
 
   return (
     <section className="panel order" aria-labelledby="order-title">
-      <h2 id="order-title">Place an order</h2>
+      <h2 id="order-title">Join the round</h2>
       <div className="tabs" role="group" aria-label="Order type">
         {[Side.Sell, Side.Buy].map((value) => (
           <button key={value} type="button" aria-pressed={side === value} onClick={() => choose(value)}>{SIDES[value].tab}</button>
@@ -61,27 +61,27 @@ export function OrderForm({ state: loaded, account, wallet, now, busy, send }) {
           aria-invalid={Boolean(problem)} aria-describedby="amount-problem" onChange={(e) => setText(e.target.value)} />
         <p id="amount-problem" className="problem">{problem}</p>
 
-        <label htmlFor="limit">{words.limit}: <strong>{percent(limit)}</strong></label>
+        <label htmlFor="limit">{words.limit}: <strong>{floor > 0n ? `$${format(floor)} each` : '…'}</strong> <span className="note">({percent(limit)} below today's value)</span></label>
         <input id="limit" type="range" min="0" max="40" value={limit} disabled={Boolean(existing)}
           aria-valuetext={percent(limit)} onChange={(e) => setStep(Number(e.target.value))} />
         <p className="note">
           {existing
-            ? `You already have ${format(existing.amount)} ${words.unit} in this round. More goes in at the same discount.`
-            : side === Side.Sell ? 'The final discount can be smaller, never larger.' : 'You pay exactly this discount. A buy order cannot be cancelled.'}
+            ? `You already have ${format(existing.amount)} ${words.unit} in this round. Anything you add uses the same price.`
+            : side === Side.Sell ? 'You may get more than this, never less.' : 'You pay this price or nothing. You cannot take a buy order back.'}
         </p>
 
         {amount > 0n && !problem && floor > 0n && (
           <p className="summary">
             {side === Side.Sell
-              ? `You lock ${text} tokens. Any that sell bring at least $${format(floor, 4)} each, up to $${format((amount * floor) / UNIT)} if all of them sell at that price. Unsold tokens come back.`
-              : `You lock $${text}. It buys up to ${format((amount * UNIT) / floor)} tokens at $${format(floor, 4)} each. Unspent USDC comes back.`}
+              ? `If all ${text} units sell, you get at least $${format((amount * floor) / UNIT)}. Any that do not sell come back to you.`
+              : `You can get up to ${format((amount * UNIT) / floor)} units. Money that is not spent comes back to you.`}
           </p>
         )}
-        <button className="primary" disabled={busy || !wallet || !state || waiting || amount === 0n || Boolean(problem)}>
-          {side === Side.Sell ? 'Sell in this round' : 'Buy in this round'}
-        </button>
-        {!wallet && <p className="note">Connect your wallet first.</p>}
-        {wallet && waiting && <p className="note">This round has closed. Settle it to start the next one.</p>}
+        {!wallet && <button type="button" className="primary large" disabled={busy} onClick={start}>{busy ? 'One moment…' : 'Start free to join'}</button>}
+        {wallet && <button className="primary large" disabled={busy || !state || waiting || amount === 0n || Boolean(problem)}>
+          {busy ? 'One moment…' : side === Side.Sell ? 'Sell in this round' : 'Buy in this round'}
+        </button>}
+        <p className="note">A round lasts up to 5 minutes. Your {side === Side.Sell ? 'units are' : 'money is'} held by the contract until it ends.</p>
       </form>
     </section>
   )

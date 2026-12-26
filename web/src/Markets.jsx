@@ -1,4 +1,6 @@
 import { format } from '../../shared/testnet.js'
+import { REAL } from './assets.js'
+import { yearChange } from './Insights.jsx'
 import { RealFunds } from './RealFunds.jsx'
 import { market } from './useMarket.js'
 import { Coin } from './ui.jsx'
@@ -10,26 +12,23 @@ export function Markets({ state, account }) {
     <div className="view">
       <header>
         <h1>Stock funds</h1>
-        <p className="lead">A trading desk for holders of tokenized stock funds on Stellar. Buy and sell with USDC at any hour. When many want out at once, an exit round gives them one price.</p>
+        <p className="lead">A fund is one thing you buy that holds many companies. Choose one to see how it has done.</p>
       </header>
       <ul className="assets">
-        {market.assets.map((asset) => {
-          const quote = state?.quotes[asset.code]
-          const held = account?.assets[asset.code]
+        {market.assets.map(({ code }) => {
+          const change = yearChange(code)
           return (
-            <li key={asset.code} className="panel">
-              <a href={`#/asset/${asset.code}`}>
-                <Coin code={asset.code} />
+            <li key={code} className="panel">
+              <a href={`#/asset/${code}`}>
+                <Coin code={code} />
                 <span className="who">
-                  <strong>{asset.code}</strong>
-                  <span className="note">{asset.name}</span>
+                  <strong>{REAL[code].title}</strong>
+                  <span className="note">{REAL[code].about}</span>
                 </span>
-                <span className="tag">{asset.contract === market.fund ? 'Stock fund · exit rounds' : 'Stock fund'}</span>
-                <dl className="facts">
-                  <div><dt>Price</dt><dd>{money(quote?.value, 2)}</dd></div>
-                  <div><dt>Buy at</dt><dd>{money(quote?.book.asks[0]?.price, 2)}</dd></div>
-                  <div><dt>Sell at</dt><dd>{money(quote?.book.bids[0]?.price, 2)}</dd></div>
-                  <div><dt>You hold</dt><dd>{held ? format(held.units) : '—'}</dd></div>
+                <dl className="facts three">
+                  <div><dt>Price</dt><dd>{money(state?.quotes[code]?.value, 2)}</dd></div>
+                  <div><dt>Past year</dt><dd>{(change >= 0 ? '+' : '−') + Math.abs(change).toFixed(1)}%</dd></div>
+                  <div><dt>You have</dt><dd>{account ? `${format(account.assets[code].units)} units` : '—'}</dd></div>
                 </dl>
               </a>
             </li>

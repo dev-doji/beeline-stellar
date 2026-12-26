@@ -1,4 +1,3 @@
-import { contractLink } from '../../shared/testnet.js'
 import { market } from './useMarket.js'
 import { Icon } from './ui.jsx'
 
@@ -12,21 +11,20 @@ export function Sidebar({ route }) {
     <aside className="side">
       <a className="brand" href="/"><span><img src="/mint-mark.svg" alt="" /></span>Beeline</a>
       <nav aria-label="Main">
-        {item('dashboard', '#/', 'Dashboard')}
+        {item('dashboard', '#/', 'Buy and sell')}
         {item('markets', '#/markets', 'Stock funds')}
         {item('exit', `#/asset/${fund}/exit`, 'Exit rounds')}
         {item('portfolio', '#/portfolio', 'Portfolio')}
       </nav>
       <div className="promo">
         <img src="/art-green/blocks.svg" alt="" width="150" height="150" />
-        <strong>Want out?</strong>
-        <p>Every seller in a round gets one price.</p>
+        <strong>Everyone selling?</strong>
+        <p>Sell together in a round and all get the same price.</p>
         <a className="button primary" href={`#/asset/${fund}/exit`}>Join a round</a>
       </div>
       <nav className="more" aria-label="More">
         <a href="/#how"><Icon name="book" />How it works</a>
-        <a href={contractLink(market.exit)} target="_blank" rel="noreferrer"><Icon name="info" />Exit contract</a>
-        <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer"><Icon name="code" />Source code</a>
+        <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer"><Icon name="code" />For developers</a>
       </nav>
     </aside>
   )
