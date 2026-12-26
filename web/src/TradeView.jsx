@@ -4,6 +4,7 @@ import {
 } from '../../shared/testnet.js'
 import { REAL } from './assets.js'
 import { useLocal } from './currency.js'
+import { FundTable } from './FundTable.jsx'
 import { Insights } from './Insights.jsx'
 import { money } from './Markets.jsx'
 import { clock } from './SaleCard.jsx'
@@ -28,7 +29,7 @@ function read(text) {
   }
 }
 
-/** One fund: what it is, a way to buy or sell it, and its price history. */
+/** The trading desk for one fund: its history and the others on one side, buy and sell on the other. */
 export function TradeView({ asset, tab, ...shared }) {
   const { state, account } = shared
   const { title, about } = REAL[asset.code]
@@ -40,7 +41,7 @@ export function TradeView({ asset, tab, ...shared }) {
 
   const option = (key, label) => <button type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>
   return (
-    <div className="view">
+    <div className="desk">
       <header className="hero">
         <Coin code={asset.code} />
         <div>
@@ -54,14 +55,21 @@ export function TradeView({ asset, tab, ...shared }) {
         </div>
       </header>
 
-      <StartBox {...shared} />
-
-      <div className="switch wide" role="group" aria-label="What to do">
-        {option('buy', 'Buy')}{option('sell', 'Sell')}{option('history', 'Price history')}
+      <div className="ticket">
+        <StartBox {...shared} />
+        <div className="switch wide" role="group" aria-label="Buy or sell">
+          {option('buy', 'Buy')}{option('sell', 'Sell')}
+        </div>
+        <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} {...shared} />
       </div>
 
-      {view === 'history' ? <Insights code={asset.code} />
-        : <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} {...shared} />}
+      <div className="board">
+        <section className="panel" aria-labelledby="history-of">
+          <h2 id="history-of">Price history</h2>
+          <Insights code={asset.code} />
+        </section>
+        <FundTable state={state} account={account} selected={asset.code} />
+      </div>
     </div>
   )
 }

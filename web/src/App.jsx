@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
-import { Rail } from './Rail.jsx'
-import { Sidebar } from './Sidebar.jsx'
+import { Summary } from './Summary.jsx'
+import { TopBar } from './TopBar.jsx'
 import { SaleCard } from './SaleCard.jsx'
 import { useAutoSale } from './sale.js'
 import { TradeView } from './TradeView.jsx'
@@ -89,9 +89,9 @@ export function App() {
   return (
     <>
       <p className="banner">Test version. The money and funds here are not real.</p>
-      <div className="shell">
-        <Sidebar route={route} />
-        <main>
+      <TopBar route={route} wallet={wallet} setWallet={setWallet} start={start} busy={Boolean(busy)} />
+      <Summary {...shared} />
+      <main>
           <div className="status" role="status" aria-live="polite">
             {busy && <p className="working">{busy}</p>}
             {!busy && notice && (
@@ -105,10 +105,11 @@ export function App() {
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} />
             : route.page === 'portfolio' ? <Portfolio {...shared} />
               : <Markets {...shared} />}
-        </main>
-        <Rail wallet={wallet} setWallet={setWallet} start={start} connect={connect} getMoney={getMoney} state={state} account={account} selected={asset?.code}
-          busy={Boolean(busy)} />
-      </div>
+      </main>
+      <footer className="foot-links">
+        <a href="/#how">How it works</a>
+        <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">For developers</a>
+      </footer>
     </>
   )
 }
