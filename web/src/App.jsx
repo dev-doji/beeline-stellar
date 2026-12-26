@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
+import { Header } from './Header.jsx'
 import { Summary } from './Summary.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { SaleCard } from './SaleCard.jsx'
@@ -88,9 +89,9 @@ export function App() {
     : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
   return (
     <div className="shell">
-      <Sidebar route={route} wallet={wallet} setWallet={setWallet} start={start} busy={Boolean(busy)} />
+      <Sidebar route={route} />
       <div className="content">
-      <p className="banner">Test version. The money and funds here are not real.</p>
+      <Header wallet={wallet} setWallet={setWallet} start={start} getMoney={getMoney} busy={Boolean(busy)} />
       <main>
           <div className="status" role="status" aria-live="polite">
             {busy && <p className="working">{busy}</p>}

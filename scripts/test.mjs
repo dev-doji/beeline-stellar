@@ -5,7 +5,7 @@ const python = process.platform === 'win32' ? 'python' : 'python3'
 const steps = [
   ['Reference model', python, ['-m', 'unittest', 'discover', '-s', 'model']],
   ['Cross-check rounds are current', python, ['model/vectors.py', '--check']],
-  ['Shared JavaScript', process.execPath, ['--test', 'shared/testnet.test.js']],
+  ['Shared JavaScript', process.execPath, ['--test', 'shared/testnet.test.js', 'api/switch.test.js']],
   ['Contracts', 'cargo', ['test', '--workspace']]
 ]
 for (const [name, command, args] of steps) {

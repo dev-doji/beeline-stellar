@@ -1,5 +1,6 @@
 import { format } from '../../shared/testnet.js'
 import { titleOf } from './assets.js'
+import { CashOut } from './CashOut.jsx'
 import { useLocal } from './currency.js'
 import { money } from './Markets.jsx'
 import { worthOf } from './money.js'
@@ -43,6 +44,7 @@ export function Portfolio(shared) {
               </tbody>
             </table>
           </section>
+          <CashOut />
           <div className="panel"><Offers {...shared} /></div>
           <History wallet={wallet} account={account} />
           <details className="more-info">

@@ -5,3 +5,4 @@ target/
 web/dist/
 .claude/
 .env*
+api/*.test.js
