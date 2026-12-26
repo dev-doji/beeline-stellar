@@ -59,7 +59,7 @@ npm run dev
 Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet.
 
 - **Trade now:** choose a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
-- **Exit round:** choose **Exit rounds** and follow the three steps. Choose **Add a test buyer** if you are alone. A round lasts up to five minutes. **Finish and get my money** settles it and collects your result.
+- **Selling more than buyers can take:** just sell. The app puts it into the fund's exit round, shows the time left and finishes it, with nothing else to do. To see this, sell **All** of the US 500 units a new account starts with. A test buyer joins by itself. Only US 500 has rounds; for the other funds the unsold part waits as an offer.
 
 The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
 

@@ -1,3 +1,4 @@
+import { CURRENCIES, setCurrency, useCurrency, useLocal } from './currency.js'
 import { useTheme } from './theme.js'
 import { format } from '../../shared/testnet.js'
 import { titleOf } from './assets.js'
@@ -12,6 +13,8 @@ const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 /** The right-hand column: the user's money and what it is in. */
 export function Rail({ wallet, setWallet, start, connect, getMoney, state, account, selected, busy }) {
   const [theme, toggleTheme] = useTheme()
+  const currency = useCurrency()
+  const local = useLocal()
   const { worth, inRounds, total } = worthOf(state, account)
   const signOut = () => {
     forgetWallet()
@@ -36,6 +39,14 @@ export function Rail({ wallet, setWallet, start, connect, getMoney, state, accou
         </div>
         <p className="label">Your money</p>
         <p className="total">{money(total)}</p>
+        {local(total) && <p className="local">{local(total)}</p>}
+        <label className="currency">
+          Also show in
+          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            {Object.entries(CURRENCIES).map(([code, [name]]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </label>
+        {local(total) && <p className="note credit">An estimate. <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates by Exchange Rate API</a></p>}
         {wallet ? (
           <button disabled={busy} onClick={getMoney}>Add test money</button>
         ) : (
@@ -69,9 +80,9 @@ export function Rail({ wallet, setWallet, start, connect, getMoney, state, accou
           ))}
           {inRounds > 0n && (
             <li>
-              <a className="token" href={`#/asset/${market.assets[0].code}/exit`}>
+              <a className="token" href={`#/asset/${market.assets[0].code}`}>
                 <span className="coin"><Icon name="exit" /></span>
-                <span><strong>In an exit round</strong><small>Held until it ends</small></span>
+                <span><strong>Being sold</strong><small>Until the sale finishes</small></span>
                 <span className="end"><strong>{money(inRounds)}</strong></span>
               </a>
             </li>

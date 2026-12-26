@@ -1,15 +1,16 @@
 import { format } from '../../shared/testnet.js'
 import { titleOf } from './assets.js'
+import { useLocal } from './currency.js'
 import { money } from './Markets.jsx'
 import { worthOf } from './money.js'
 import { History } from './History.jsx'
-import { Orders } from './Orders.jsx'
 import { StartBox } from './StartBox.jsx'
 import { Offers } from './Trade.jsx'
 import { market } from './useMarket.js'
 
 export function Portfolio(shared) {
   const { state, account, wallet } = shared
+  const local = useLocal()
   const { worth, inRounds, total } = worthOf(state, account)
   const held = market.assets.filter((a) => account?.assets[a.code].units)
   return (
@@ -19,7 +20,7 @@ export function Portfolio(shared) {
         <p className="lead">
           {!wallet ? 'Everything you own will be here.'
             : total === undefined ? 'Loading…'
-              : `You have about ${money(total)} in test money.`}
+              : `You have about ${money(total)} in test money${local(total) ? `, ${local(total)}` : ''}.`}
         </p>
       </header>
       <StartBox {...shared} />
@@ -38,12 +39,11 @@ export function Portfolio(shared) {
                     <td>{money(worth(code))}</td>
                   </tr>
                 ))}
-                {inRounds > 0n && <tr><td><a href={`#/asset/${market.assets[0].code}/exit`}>In an exit round</a></td><td>—</td><td>{money(inRounds)}</td></tr>}
+                {inRounds > 0n && <tr><td><a href={`#/asset/${market.assets[0].code}`}>Being sold</a></td><td>—</td><td>{money(inRounds)}</td></tr>}
               </tbody>
             </table>
           </section>
           <div className="panel"><Offers {...shared} /></div>
-          {state?.round && <Orders {...shared} />}
           <History wallet={wallet} account={account} />
           <details className="more-info">
             <summary>Account details</summary>

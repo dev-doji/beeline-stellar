@@ -1,15 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { UNIT, call, txLink } from '../../shared/testnet.js'
+import { txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
 import { Rail } from './Rail.jsx'
 import { Sidebar } from './Sidebar.jsx'
+import { SaleCard } from './SaleCard.jsx'
+import { useAutoSale } from './sale.js'
 import { TradeView } from './TradeView.jsx'
 import { market, useMarket, useNow } from './useMarket.js'
-import { connectWallet, getTestMoney, isReady, openAccount, reconnectWallet, testBuyer } from './wallet.js'
-
-const BUYER_CASH = 1000n * UNIT
-const BUYER_STEP = 4
+import { connectWallet, getTestMoney, isReady, openAccount, reconnectWallet } from './wallet.js'
 
 /** Say what went wrong without the network's own wording. The app's own messages are already plain. */
 function plain(error) {
@@ -20,7 +19,7 @@ function plain(error) {
   return text || 'Something went wrong. Try again.'
 }
 
-/** `#/`, `#/asset/CODE`, `#/asset/CODE/exit` or `#/portfolio`. */
+/** `#/`, `#/asset/CODE`, `#/markets` or `#/portfolio`. */
 function useRoute() {
   const [hash, setHash] = useState(() => window.location.hash)
   useEffect(() => {
@@ -68,8 +67,6 @@ export function App() {
     }
   }, [])
 
-  const send = (doing, method, args, done) => run(doing, () => call(market.exit, method, args, wallet), done)
-
   /** One tap: a real testnet account with test money in it. Coming back opens the same one. */
   const start = () => run('Opening your account…', async (report) => {
     const mine = openAccount()
@@ -82,18 +79,9 @@ export function App() {
   const connect = () => run('Waiting for your wallet…', async () => setWallet(await connectWallet()), 'Wallet connected.')
   const getMoney = () => run('Adding test money…', (report) => getTestMoney(wallet, report), 'Test money added.')
 
-  const addBuyer = () => run('Adding a test buyer…', async (report) => {
-    const buyer = testBuyer()
-    const order = { from: buyer.address, cash: BUYER_CASH, min_step: BUYER_STEP }
-    try {
-      return await call(market.exit, 'buy', order, buyer)
-    } catch {
-      await getTestMoney(buyer, (step) => report(`Test buyer: ${step}`)) // first use, or out of money
-      return call(market.exit, 'buy', order, buyer)
-    }
-  }, 'A test buyer joined with $1,000.')
+  useAutoSale({ wallet, state, account, now, busy: Boolean(busy), run })
 
-  const shared = { state, account, wallet, now, busy: Boolean(busy), send, run, addBuyer, start, connect, getMoney }
+  const shared = { state, account, wallet, now, busy: Boolean(busy), run, start, connect, getMoney }
   // Anything that is not the markets or portfolio page is the dashboard for one asset.
   const asset = route.page === 'markets' || route.page === 'portfolio'
     ? null
@@ -113,6 +101,7 @@ export function App() {
             )}
             {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
           </div>
+          <SaleCard {...shared} />
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} />
             : route.page === 'portfolio' ? <Portfolio {...shared} />
               : <Markets {...shared} />}

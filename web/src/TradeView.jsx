@@ -3,9 +3,11 @@ import {
   UNIT, assetOf, decimal, format, offerOperation, quote as quoteFor, submit, toUnits, tradeNow
 } from '../../shared/testnet.js'
 import { REAL } from './assets.js'
-import { ExitRound } from './ExitRound.jsx'
+import { useLocal } from './currency.js'
 import { Insights } from './Insights.jsx'
 import { money } from './Markets.jsx'
+import { clock } from './SaleCard.jsx'
+import { planSale, queueSale, roundBusy } from './sale.js'
 import { StartBox } from './StartBox.jsx'
 import { Offers, OrderBook } from './Trade.jsx'
 import { market } from './useMarket.js'
@@ -26,17 +28,15 @@ function read(text) {
   }
 }
 
-/** One fund: what it is, and a way to buy or sell it. */
+/** One fund: what it is, a way to buy or sell it, and its price history. */
 export function TradeView({ asset, tab, ...shared }) {
   const { state, account } = shared
   const { title, about } = REAL[asset.code]
-  const [view, setView] = useState('buy')
+  const [view, setView] = useState(tab === 'exit' ? 'sell' : 'buy') // old exit round links come here
+  const local = useLocal()
   const quote = state?.quotes[asset.code]
   const held = account?.assets[asset.code]
-  const isFund = asset.contract === market.fund
   const value = held && quote?.value !== undefined ? (held.units * quote.value) / UNIT : undefined
-
-  if (isFund && tab === 'exit') return <ExitRound asset={asset} title={title} {...shared} />
 
   const option = (key, label) => <button type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>
   return (
@@ -49,6 +49,7 @@ export function TradeView({ asset, tab, ...shared }) {
         </div>
         <div className="end">
           <p className="big">{money(quote?.value, 2)}</p>
+          {local(quote?.value) && <p className="note">{local(quote.value)}</p>}
           <p className="note">{held?.units ? `You have ${money(value)}` : 'for one unit'}</p>
         </div>
       </header>
@@ -56,20 +57,21 @@ export function TradeView({ asset, tab, ...shared }) {
       <StartBox {...shared} />
 
       <div className="switch wide" role="group" aria-label="What to do">
-        {option('buy', 'Buy')}{option('sell', 'Sell')}{option('about', 'How it has done')}
+        {option('buy', 'Buy')}{option('sell', 'Sell')}{option('history', 'Price history')}
       </div>
 
-      {view === 'about' ? <Insights code={asset.code} />
-        : <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} isFund={isFund} {...shared} />}
+      {view === 'history' ? <Insights code={asset.code} />
+        : <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} {...shared} />}
     </div>
   )
 }
 
-function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy, run, start }) {
+function TradeForm({ asset, title, quote, buying, state, account, wallet, now, busy, run, start }) {
   const [amountText, setAmount] = useState('')
   const [priceText, setPrice] = useState('')
   const [ownPrice, setOwnPrice] = useState(false)
   const [review, setReview] = useState(false)
+  const local = useLocal()
   const held = account?.assets[asset.code]
   const change = (setter) => (value) => { setter(value); setReview(false) }
 
@@ -81,20 +83,23 @@ function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy,
   const have = buying ? account?.usdc : held?.units
   const needed = ownPrice && buying ? cost : amount.value
   const offersIn = quote && !quote.loading
-  const estimate = !ownPrice && offersIn && amount.value > 0n ? quoteFor(quote.book, buying, amount.value) : null
+  const estimate = buying && !ownPrice && offersIn && amount.value > 0n ? quoteFor(quote.book, true, amount.value) : null
+  // Selling: the app chooses how.
+  const sale = !buying && !ownPrice ? planSale({ state, asset, units: amount.value }) : null
 
   let problem = amount.problem || (ownPrice ? price.problem : '')
   if (!problem && account && needed > (have ?? 0n)) {
     problem = buying ? `You have ${money(have ?? 0n)} to spend.` : `You have ${format(have ?? 0n)} units to sell.`
   }
   if (!problem && estimate && !estimate.filled) problem = 'Nobody is offering that much right now. Try a smaller amount.'
-  const complete = amount.value > 0n && !problem && (ownPrice ? price.value > 0n : estimate?.filled)
+  const complete = amount.value > 0n && !problem && (ownPrice ? price.value > 0n : buying ? estimate?.filled : Boolean(sale))
 
   // What changes hands, in units and dollars, whichever way it was entered.
   const units = ownPrice || !buying ? amount.value : estimate?.got ?? 0n
-  const dollars = ownPrice ? (amount.value * price.value) / UNIT : buying ? amount.value : estimate?.got ?? 0n
+  const dollars = ownPrice ? (amount.value * price.value) / UNIT : buying ? amount.value : sale?.dollars ?? 0n
   const each = ownPrice ? price.value : units > 0n ? (dollars * UNIT) / units : 0n
-  const least = estimate ? (estimate.got * (10_000n - SLIPPAGE_BPS)) / 10_000n : 0n
+  const way = ownPrice ? 'offer' : buying ? 'now' : sale?.way
+  const waitLeft = state?.round && now < Number(state.round.closes) && roundBusy(state.round) ? clock(Number(state.round.closes) - now) : null
 
   const plain = (value) => decimal(value).replace(/\.?0+$/, '')
   const quick = buying
@@ -104,20 +109,29 @@ function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy,
   const confirm = async () => {
     const token = assetOf(market, asset.code)
     const doing = buying ? 'Buying' : 'Selling'
-    const done = await run(ownPrice ? 'Saving your price…' : `${doing} ${title}…`, async (report) => {
+    const done = await run(`${ownPrice ? 'Saving your price' : `${doing} ${title}`}…`, async (report) => {
       if (!held?.approved) {
         await approve(wallet, asset, report)
         report(`${doing} ${title}…`)
       }
-      return ownPrice
-        ? submit(wallet, [offerOperation(token, buying, amount.value, price.value)])
-        : tradeNow(wallet, token, buying, amount.value, least)
-    }, ownPrice ? 'Saved. It goes through when someone agrees to your price.'
-      : buying ? `Done. You bought about ${format(units)} units of ${title} for ${money(dollars)}.`
-        : `Done. You sold ${format(units)} units of ${title} for about ${money(dollars)}.`)
+      if (ownPrice) return submit(wallet, [offerOperation(token, buying, amount.value, price.value)])
+      if (buying) return tradeNow(wallet, token, true, amount.value, (estimate.got * (10_000n - SLIPPAGE_BPS)) / 10_000n)
+      if (sale.way === 'now') return tradeNow(wallet, token, false, amount.value, sale.least)
+      if (sale.way === 'queue') return queueSale({ wallet, state, account, units: amount.value, now })
+      // Sells what buyers will take at this price or better, and leaves the rest waiting for them.
+      return submit(wallet, [offerOperation(token, false, amount.value, sale.each)])
+    }, way === 'offer' ? 'Saved. It goes through when someone agrees to your price.'
+      : way === 'queue' ? 'Your sale has started. You can watch it at the top of the page.'
+        : way === 'wait' ? 'Your sale is placed. Anything buyers have not taken yet waits for them, and you can cancel it below.'
+          : buying ? `Done. You bought about ${format(units)} units of ${title} for ${money(dollars)}.`
+            : `Done. You sold ${format(units)} units of ${title} for about ${money(dollars)}.`)
     setReview(false)
     if (done) setAmount('')
   }
+
+  const when = way === 'offer' ? 'When someone agrees to your price'
+    : way === 'queue' ? (waitLeft ? `In about ${waitLeft}` : 'In up to 5 minutes')
+      : way === 'wait' ? 'As buyers come' : 'Now, in a few seconds'
 
   return (
     <>
@@ -151,11 +165,21 @@ function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy,
 
         {complete && (
           <dl className="box review" aria-live="polite">
-            <div><dt>You {buying ? 'pay' : 'give'}</dt><dd>{buying ? money(dollars) : `${format(units)} units`}</dd></div>
-            <div><dt>You get{ownPrice ? '' : ' about'}</dt><dd className="strong">{buying ? `${format(units, 4)} units` : money(dollars)}</dd></div>
-            <div><dt>Price for each</dt><dd>{money(each, 2)}{quote?.value !== undefined && <span className="note"> · value {money(quote.value, 2)}</span>}</dd></div>
-            <div><dt>When</dt><dd>{ownPrice ? 'When someone agrees to your price' : 'Now, in a few seconds'}</dd></div>
+            <div><dt>You {buying ? 'pay' : 'give'}</dt><dd>{buying ? money(dollars) : `${format(units)} units`}{buying && local(dollars) && <span className="note"> · {local(dollars)}</span>}</dd></div>
+            <div>
+              <dt>You get{way === 'offer' ? '' : ' about'}</dt>
+              <dd className="strong">{buying ? `${format(units, 4)} units` : money(dollars)}{!buying && local(dollars) && <span className="note"> · {local(dollars)}</span>}</dd>
+            </div>
+            {(way === 'queue' || way === 'wait') && <div><dt>{way === 'queue' ? 'For what sells, at least' : 'At a price of at least'}</dt><dd>{money(way === 'queue' ? sale.least : sale.each, 2)}</dd></div>}
+            {way !== 'queue' && way !== 'wait' && <div><dt>Price for each</dt><dd>{money(each, 2)}</dd></div>}
+            <div><dt>When</dt><dd>{when}</dd></div>
           </dl>
+        )}
+        {complete && way === 'queue' && (
+          <p className="note">Buyers cannot take this much right now, so your sale is grouped with everyone else selling and all get one price. We finish it for you. Anything that does not sell comes back.</p>
+        )}
+        {complete && way === 'wait' && (
+          <p className="note">Buyers cannot take this much right now. What they can take sells at once, and the rest waits for more buyers. There is no set time.</p>
         )}
 
         {!wallet ? (
@@ -163,20 +187,18 @@ function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy,
         ) : review && complete ? (
           <div className="confirm" role="group" aria-label="Confirm">
             <button type="button" className="primary large" disabled={busy} onClick={confirm}>
-              {busy ? 'One moment…' : ownPrice ? 'Yes, save my price' : `Yes, ${buying ? 'buy' : 'sell'} now`}
+              {busy ? 'One moment…' : ownPrice ? 'Yes, save my price' : `Yes, ${buying ? 'buy' : 'sell'}`}
             </button>
             <button type="button" className="large" disabled={busy} onClick={() => setReview(false)}>Go back</button>
           </div>
         ) : (
           <button className="primary large full" disabled={busy || !complete}>{buying ? 'Buy' : 'Sell'} {title}</button>
         )}
-        {review && complete && !ownPrice && <p className="note">If the price gets more than 0.5% worse before it goes through, nothing happens and you keep your {buying ? 'money' : 'units'}.</p>}
+        {review && complete && way === 'now' && <p className="note">If the price gets worse before it goes through, nothing happens and you keep your {buying ? 'money' : 'units'}.</p>}
       </form>
 
-      {!buying && isFund && (
-        <p className="note">
-          Is everyone trying to sell at once? <a href={`#/asset/${asset.code}/exit`}>Join an exit round</a> and all sellers get the same price.
-        </p>
+      {wallet && account?.offers.some((o) => o.asset.code === asset.code) && (
+        <div className="panel"><Offers code={asset.code} account={account} wallet={wallet} busy={busy} run={run} /></div>
       )}
 
       <details className="more-info">
@@ -188,7 +210,6 @@ function TradeForm({ asset, title, quote, buying, isFund, account, wallet, busy,
           </label>
           <h3>Offers from other people</h3>
           <OrderBook quote={quote} />
-          {wallet && <Offers code={asset.code} account={account} wallet={wallet} busy={busy} run={run} />}
         </div>
       </details>
     </>
