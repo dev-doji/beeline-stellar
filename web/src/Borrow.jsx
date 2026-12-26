@@ -3,6 +3,7 @@ import { format, toUnits } from '../../shared/testnet.js'
 import { titleOf } from './assets.js'
 import { useLocal } from './currency.js'
 import { Dropdown } from './Dropdown.jsx'
+import { listed } from './Listings.jsx'
 import { MAX_BPS, borrow, percent, plan, repay } from './lending.js'
 import { money } from './Markets.jsx'
 import { StartBox } from './StartBox.jsx'
@@ -31,7 +32,9 @@ export function Borrow(shared) {
   const asset = market.assets.find((a) => a.code === code)
   const price = state?.quotes[code]?.value
   const loan = account?.loans?.[code]
-  const held = account?.assets[code]?.units ?? 0n
+  // Units put up for sale on the Market page cannot also be locked.
+  const free = (of) => (account?.assets[of]?.units ?? 0n) - listed(account, of)
+  const held = free(code)
   const amount = amountOf(text)
   const pool = state?.pool
   const terms = amount > 0n && price ? plan({ amount, share, price, loan }) : null
@@ -85,7 +88,7 @@ export function Borrow(shared) {
           <form onSubmit={submit}>
             <div className="field">Against
               <Dropdown label="Borrow against" value={code} onChange={setCode}
-                options={market.assets.map((a) => ({ value: a.code, label: `${titleOf(a.code)} · you have ${format(account?.assets[a.code]?.units ?? 0n)}` }))} />
+                options={market.assets.map((a) => ({ value: a.code, label: `${titleOf(a.code)} · you have ${format(free(a.code))}` }))} />
             </div>
             <label>How much do you need, in dollars?
               <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="100" />

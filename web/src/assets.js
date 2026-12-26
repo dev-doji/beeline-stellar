@@ -14,4 +14,4 @@ export const REAL = {
 }
 
 /** A fund's plain name. Anything else keeps its code. */
-export const titleOf = (code) => REAL[code]?.title ?? (code === 'USDC' ? 'Cash' : code)
+export const titleOf = (code) => REAL[code]?.title ?? ({ USDC: 'Cash', tNTB27: 'Nigeria bill (test)' }[code] ?? code)

@@ -12,6 +12,7 @@ const PATHS = {
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5',
   check: 'M6 12.5l4 4 8-9',
   chevron: 'M7 10l5 5 5-5',
+  listings: 'M4 9l1-5h14l1 5M5 9v11h14V9M4 9h16M10 20v-6h4v6',
   bills: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
   borrow: 'M12 4v10M8 10l4 4 4-4M5 20h14',
   earn: 'M12 20V10M8 14l4-4 4 4M5 4h14',

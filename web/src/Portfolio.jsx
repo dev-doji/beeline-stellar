@@ -40,6 +40,13 @@ export function Portfolio(shared) {
                     <td>{money(worth(code))}</td>
                   </tr>
                 ))}
+                {(market.bills ?? []).filter((b) => account?.bills?.[b.code]?.units).map(({ code }) => (
+                  <tr key={code}>
+                    <td><a href="#/bills">{titleOf(code)}</a></td>
+                    <td>{format(account.bills[code].units)}</td>
+                    <td>{money((account.bills[code].units * (state?.bills?.[code] ?? 0n)) / 10_000_000n)}</td>
+                  </tr>
+                ))}
                 {inRounds > 0n && <tr><td><a href={`#/asset/${market.assets[0].code}`}>Being sold</a></td><td>—</td><td>{money(inRounds)}</td></tr>}
               </tbody>
             </table>

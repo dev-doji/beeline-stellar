@@ -4,6 +4,7 @@ import { Markets } from './Markets.jsx'
 import { Bills } from './Bills.jsx'
 import { Borrow } from './Borrow.jsx'
 import { Earn } from './Earn.jsx'
+import { Listings } from './Listings.jsx'
 import { Portfolio } from './Portfolio.jsx'
 import { Header } from './Header.jsx'
 import { Summary } from './Summary.jsx'
@@ -23,7 +24,7 @@ function plain(error) {
   return text || 'Something went wrong. Try again.'
 }
 
-const PAGES = { markets: Markets, bills: Bills, borrow: Borrow, earn: Earn, portfolio: Portfolio }
+const PAGES = { listings: Listings, markets: Markets, bills: Bills, borrow: Borrow, earn: Earn, portfolio: Portfolio }
 
 /** `#/`, `#/asset/CODE`, or one of the pages above. */
 function useRoute() {

@@ -6,8 +6,8 @@ import { Icon } from './ui.jsx'
 /** The user's money at the top of every page: the total, then what it is made of, a card each. */
 export function Summary({ wallet, state, account, getMoney, connect, busy }) {
   const local = useLocal()
-  const { inRounds, lent, locked, owed, total } = worthOf(state, account)
-  const invested = total === undefined ? undefined : total - account.usdc - inRounds - lent - locked + owed
+  const { inRounds, lent, locked, owed, billed, total } = worthOf(state, account)
+  const invested = total === undefined ? undefined : total - account.usdc - inRounds - lent - locked - billed + owed
   if (!wallet) {
     return (
       <section className="welcome" aria-label="Your money">
@@ -21,6 +21,7 @@ export function Summary({ wallet, state, account, getMoney, connect, busy }) {
   }
   const cards = [['total', 'Total balance', total], ['cash', 'Cash', account?.usdc], ['funds', 'In stock funds', invested],
     ...(inRounds > 0n ? [['selling', 'Being sold', inRounds]] : []),
+    ...(billed > 0n ? [['bills', 'In Treasury bills', billed]] : []),
     ...(lent > 0n ? [['earning', 'Earning', lent]] : []),
     ...(owed > 0n ? [['owed', 'You owe', owed]] : [])]
   // a part that is tiny but not nothing must not read as 0%, nor nearly everything as 100%

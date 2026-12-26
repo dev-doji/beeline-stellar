@@ -20,6 +20,7 @@ Beeline has no tie to WisdomTree or Etherfuse and cannot trade WisdomTree's toke
 | **Borrow** | Lock some of a fund, get dollars, repay and get it back. You see the price at which it would be sold before you borrow | Test network |
 | **Earn** | Lend dollars to the pool and receive the interest borrowers pay | Test network |
 | **Bills** | US and Mexican government bill tokens: live price, six-month change, and what you would get if you sold today | Real, main network, read only |
+| **Market** | Put your fund units or bills up at your own price, or buy what others are selling, using Stellar's built-in exchange | Test network |
 | **Portfolio** | What you own, owe and have lent, and your history | Test network |
 
 Selling more than buyers can take puts the rest of a US 500 sale into an **exit round**, where every accepted seller gets the same price.
@@ -33,9 +34,13 @@ Selling more than buyers can take puts the rest of a US 500 sale into an **exit 
 - Lenders receive 85% of the interest. The other 15% is kept as reserves, which take losses before lenders do.
 - Without a fresh price nothing new is lent, but loans can still be repaid.
 
+## Nigerian Treasury bills: coming soon
+
+We found no real Nigerian Treasury bill token on Stellar, so the app does not offer one. `contracts/bill` is a tested contract for the day an issuer holding real bills exists: it sells a bill below face value, pays face value on its date, and refuses a sale it could not pay. It is not in the app. `node scripts/ngbill.mjs --demo` runs a three-minute example on the test network. It is not audited.
+
 ### How Beeline earns
 
-A 0.5% fee on each loan, 15% of the interest and 2% of the debt when a bad loan is closed. A trading fee is planned but not built. Worked examples, including what these do **not** add up to, are in [docs/FEES.md](docs/FEES.md).
+A 0.5% fee on each loan, 15% of the interest and 2% of the debt when a bad loan is closed. A fee on fund trades is planned but not built. Worked examples, including what these do **not** add up to, are in [docs/FEES.md](docs/FEES.md).
 
 ### An exit round
 
@@ -88,6 +93,7 @@ This also needs [Rust](https://rustup.rs) and Python 3. The first run compiles e
 | Test | Checks |
 |---|---|
 | Contract rules | Every function and every refusal, including each price check |
+| Bills | Never sold without the money to pay it, paid only from its date, no one pays more than they signed for |
 | Lending | Interest, fees, repaying, closing bad loans, losses, stale prices and who may act |
 | Random rounds | Nobody trades outside their limit, and the contract never owes more than it holds |
 | Cross-check | Rust, JavaScript and a separate Python model agree exactly on 1,500 rounds |
@@ -165,6 +171,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 
 | Folder | Contents |
 |---|---|
+| `contracts/bill` | A Treasury bill contract, not yet in the app |
 | `contracts/lend` | The lending pool |
 | `contracts/exit` | The exit round contract |
 | `contracts/index` | An index fund contract from an earlier version. The app no longer uses it |

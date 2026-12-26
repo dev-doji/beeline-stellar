@@ -6,6 +6,7 @@ import {
   PASSPHRASE, UNIT, USDC, assetOf, call, fundWithFriendbot, holdings, horizon, keySigner, moneyHelper, sendTestUsdc, server, submit
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
+import { openBill } from './treasury.js'
 
 /** Units of the fund a new wallet starts with, so it has something to sell. */
 const STARTER = 500n * UNIT
@@ -119,6 +120,8 @@ async function missingLines(address, assets) {
 
 /** Ask the stand-in approval desk to approve the account. Only the fund with exit rounds comes with units. */
 async function join(signer, asset) {
+  // A bill is approved by its own contract.
+  if (asset.series) return openBill(signer, asset)
   const args = { asset: asset.contract, who: signer.address, amount: asset.contract === market.fund ? STARTER : 0n }
   try {
     return await call(market.gate, 'join', args, signer)
@@ -126,7 +129,7 @@ async function join(signer, asset) {
     // The contract server can be a few seconds behind, and not yet know the account can hold the asset.
     if (!signer.local) throw error
     await new Promise((later) => setTimeout(later, 6000))
-    if ((await holdings(signer.address, market)).assets[asset.code].approved) return null
+    if ((await holdings(signer.address, { issuer: market.issuer, assets: [asset] })).assets[asset.code].approved) return null
     return call(market.gate, 'join', args, signer)
   }
 }
