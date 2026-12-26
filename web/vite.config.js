@@ -10,7 +10,7 @@ const page = (path) => fileURLToPath(new URL(path, import.meta.url))
 const switchDesk = () => ({
   name: 'switch-desk',
   configureServer(server) {
-    server.middlewares.use('/api/switch', async (request, response) => {
+    server.middlewares.use('/desk/switch', async (request, response) => {
       let text = ''
       for await (const chunk of request) text += chunk
       const file = page('../.keys/switch-sandbox.txt')

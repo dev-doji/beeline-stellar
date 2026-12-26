@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 const call = async (input) => {
-  const response = await fetch('/api/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
+  const response = await fetch('/desk/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
   const body = await response.json()
   if (!response.ok) throw new Error(body.error)
   return body

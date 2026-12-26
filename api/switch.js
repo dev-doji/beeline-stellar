@@ -1,4 +1,5 @@
 // The only place that talks to Switch (onswitch.xyz), so its key never reaches a browser.
+// Served at /desk/switch: on usebeeline.xyz, /api belongs to the older app.
 // Sandbox only: this site has no sign-in, so a live key here would let any visitor create real
 // payments on the account. The live key is deliberately not read.
 const HOST = 'https://api.onswitch.xyz'
