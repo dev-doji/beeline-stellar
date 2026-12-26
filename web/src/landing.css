@@ -28,13 +28,12 @@ h1 { font-size: clamp(2.375rem, 4.2vw, 3.6875rem); font-weight: 300; line-height
 h2 { font-size: clamp(1.5rem, 2.4vw, 1.875rem); line-height: 1.28; }
 h3 { font-size: 1.25rem; line-height: 1.2; }
 .mono { font: 500 0.6875rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-h1 span { display: table; margin-bottom: 20px; padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--leaf); font: 500 0.6875rem/1.6 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; }
 .lead { max-width: 42ch; margin-top: 24px; font-size: 1.25rem; line-height: 1.4; letter-spacing: -0.02em; }
 .hero .mono { margin-top: 20px; }
 
 /* Hero over a faint grid */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; padding-block: 72px 96px; background-image: linear-gradient(rgb(31 101 230 / 0.08) 1px, transparent 1px), linear-gradient(90deg, rgb(31 101 230 / 0.08) 1px, transparent 1px); background-size: 26px 26px; }
-.block { display: grid; place-items: center; padding: 40px; border-radius: 12px; background: radial-gradient(circle at 50% 45%, #5b97ff, #1f65e6 85%); }
+.block { display: grid; place-items: center; padding: 16px; }
 .art { display: block; width: 100%; max-width: 420px; height: auto; }
 
 .problem { padding-block: 64px; }
@@ -95,7 +94,7 @@ h1 span { display: table; margin-bottom: 20px; padding: 4px 10px; border-radius:
   .hero { padding-block: 24px 48px; gap: 32px; }
   .split > .wrap { gap: 32px; }
   .lead { font-size: 1.0625rem; }
-  .block { padding: 24px; }
+  .block { padding: 0; }
   .feature { padding: 16px; gap: 24px; }
   .status div { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .foot { grid-template-columns: 1fr 1fr; }

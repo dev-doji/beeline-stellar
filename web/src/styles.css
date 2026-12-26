@@ -66,35 +66,46 @@ input[aria-invalid='true'] { outline: 2px solid var(--bad); }
 .header .brand { display: none; }
 .test-tag { padding: 4px 10px; border-radius: 999px; background: var(--tint); color: var(--leaf); font-size: 0.75rem; font-weight: 500; }
 .tools { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.tools select { min-height: 40px; font-size: 0.8125rem; }
 .header button.theme { width: 40px; padding: 0; background: var(--well); color: var(--ink); }
-.account-menu { position: relative; }
-.account-menu summary { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 8px; background: var(--well); font-size: 0.8125rem; font-weight: 500; cursor: pointer; list-style: none; white-space: nowrap; }
+/* Dropdowns: a button, and a floating list under it */
+.dropdown, .account-menu { position: relative; }
+.drop-button, .account-menu summary { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: var(--well); color: var(--ink); font-size: 0.8125rem; font-weight: 500; line-height: 1; cursor: pointer; white-space: nowrap; }
+.drop-button > .icon, .account-menu summary > .icon { width: 16px; height: 16px; color: var(--muted); transition: transform 0.15s; }
+.drop-button[aria-expanded='true'] > .icon, .account-menu[open] summary > .icon { transform: rotate(180deg); }
+.drop-text { overflow: hidden; text-overflow: ellipsis; }
+.mark { display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--tint); color: var(--leaf); font-size: 0.6875rem; font-weight: 600; }
+.account-menu summary { list-style: none; }
 .account-menu summary::-webkit-details-marker { display: none; }
 .account-menu summary i { width: 18px; height: 18px; border-radius: 50%; background: linear-gradient(135deg, var(--mint), #8cc0ff); }
-.account-menu summary::after { content: '▾'; color: var(--muted); }
-.account-menu > div { position: absolute; top: calc(100% + 8px); right: 0; z-index: 7; display: grid; gap: 4px; min-width: 200px; padding: 12px; border-radius: 12px; background: var(--card); box-shadow: 0 12px 32px rgb(16 32 72 / 0.18); }
-.account-menu > div p { color: var(--muted); font: 0.8125rem var(--mono); padding: 0 4px 4px; }
-.account-menu > div a { display: flex; align-items: center; min-height: 40px; padding: 0 8px; border-radius: 8px; color: var(--ink); font-size: 0.875rem; text-decoration: none; }
-.account-menu > div a:hover { background: var(--well); }
+.menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 7; display: grid; gap: 2px; min-width: 220px; max-height: 320px; overflow-y: auto; margin: 0; padding: 6px; border-radius: 16px; background: var(--card); box-shadow: 0 16px 40px rgb(16 32 72 / 0.18), 0 2px 8px rgb(16 32 72 / 0.08); list-style: none; animation: menu-in 0.14s ease-out; }
+ul.menu:focus-visible { outline: none; }
+.menu li, .menu a, .menu button { display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px; border-radius: 10px; background: transparent; color: var(--ink); font-size: 0.875rem; font-weight: 450; text-align: left; text-decoration: none; cursor: pointer; }
+.menu li.at, .menu a:hover, .menu button:hover:not(:disabled) { background: var(--well); }
+.menu li[aria-selected='true'] { font-weight: 600; }
+.menu li > .icon { width: 16px; height: 16px; margin-left: auto; color: var(--leaf); }
+.account-menu p { color: var(--muted); font: 0.8125rem var(--mono); padding: 6px 10px; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .menu { animation: none; } }
 
-/* Your money: one card */
-.summary { display: grid; gap: 16px; margin-bottom: 16px; padding: 20px 24px; border-radius: 16px; background: var(--card); }
-.summary dl { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 56px; }
-.summary dt { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.8125rem; }
-.summary dd { font: 400 1.375rem/1.35 var(--display); }
-.summary .total-money dd:not(.local) { font-size: 2.375rem; line-height: 1.18; letter-spacing: -0.02em; color: var(--head); }
-.summary dd.local { color: var(--muted); font: 450 0.8125rem 'Inter Variable', system-ui, sans-serif; }
-.summary dt i { width: 8px; height: 8px; border-radius: 50%; }
-.split-bar { display: flex; gap: 2px; height: 8px; overflow: hidden; border-radius: 999px; background: var(--well); }
-.split-bar span { min-width: 0; }
-.cash { background: var(--mint); }
-.summary .funds { background: #7db1ff; }
-.summary .selling { background: #f0a85c; }
+/* Your money: a card for the total and one for each part of it */
+.summary { display: grid; gap: 10px; margin-bottom: 16px; }
+.summary dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; }
+.stat { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 20px; border-radius: 16px; background: var(--card); }
+.stat dt { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: var(--muted); font-size: 0.8125rem; font-weight: 500; }
+.stat dt span { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--tint); color: var(--leaf); }
+.stat dt .icon { width: 18px; height: 18px; }
+.stat.total dt span { background: var(--mint); color: var(--on-green); }
+.stat.selling dt span { background: rgb(240 168 92 / 0.18); color: #c4762a; }
+.stat dd { font: 400 1.75rem/1.25 var(--display); letter-spacing: -0.01em; color: var(--head); overflow-wrap: anywhere; }
+.stat dd.local { color: var(--muted); font: 450 0.8125rem 'Inter Variable', system-ui, sans-serif; letter-spacing: 0; }
+.stat dd.share { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: var(--muted); font: 450 0.75rem 'Inter Variable', system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; }
+.share > span { flex: 1; height: 6px; overflow: hidden; border-radius: 999px; background: var(--well); }
+.share i { display: block; height: 100%; border-radius: inherit; background: var(--mint); }
+.stat.selling .share i { background: #f0a85c; }
 .summary .add-here { display: none; justify-self: start; }
 .credit { color: var(--muted); font-size: 0.75rem; }
 .credit a { color: inherit; }
-.summary.welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.welcome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; padding: 20px 24px; border-radius: 16px; background: var(--card); }
 .welcome h2 { font-size: 1.5rem; }
 
 /* The page */
@@ -165,8 +176,11 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 
 .cashout { display: grid; gap: 12px; justify-items: start; }
 .cashout form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; width: 100%; }
-.cashout label { display: grid; gap: 4px; flex: 1 1 160px; color: var(--muted); font-size: 0.875rem; }
-.cashout select, .cashout input { width: 100%; min-height: 44px; font-size: 1rem; }
+.cashout label, .cashout .field { display: grid; gap: 4px; flex: 1 1 160px; color: var(--muted); font-size: 0.875rem; }
+.cashout input, .cashout .drop-button { width: 100%; min-height: 44px; font-size: 1rem; }
+.cashout .drop-button { border-radius: 8px; }
+.cashout .drop-text { margin-right: auto; }
+.cashout .menu { left: 0; }
 
 /* Tables */
 .scroll, .holdings.scroll { overflow-x: auto; }
@@ -241,17 +255,18 @@ article { display: grid; gap: 10px; align-content: start; justify-items: start; 
   .header .brand { display: flex; font-size: 1rem; }
   .test-tag { display: none; }
   .tools { gap: 6px; }
-  .tools select { max-width: 96px; }
+  .currency .drop-text { display: none; }
   .header .add-money { display: none; }
-  .account-menu summary { padding: 0 10px; font-size: 0; }
-  button, input, select, .open, .tools select, .account-menu summary { min-height: 44px; }
+  .account-menu summary > span { display: none; }
+  button, input, select, .open, .account-menu summary, .menu li, .menu a { min-height: 44px; }
   .header button.theme { width: 44px; }
-  .summary { padding: 16px; margin-bottom: 12px; }
-  .summary dl { gap: 12px 32px; }
-  .total-money { width: 100%; }
-  .summary dd { font-size: 1.25rem; }
-  .summary .total-money dd:not(.local) { font-size: 2rem; }
-  .summary div:not(.total-money) .local { display: none; }
+  .summary { margin-bottom: 12px; }
+  .summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .stat { padding: 14px; }
+  .stat.total { grid-column: 1 / -1; }
+  .stat dt span { width: 32px; height: 32px; }
+  .stat dd { font-size: 1.25rem; }
+  .stat.total dd:not(.local) { font-size: 2rem; }
   .summary .add-here { display: inline-flex; }
   .foot-links { display: flex; }
   .status { top: 8px; }

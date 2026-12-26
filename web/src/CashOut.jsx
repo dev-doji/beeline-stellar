@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Dropdown } from './Dropdown.jsx'
 
 const call = async (input) => {
   const response = await fetch('/desk/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input) })
@@ -57,12 +58,10 @@ export function CashOut() {
       <p className="note">A trial run through Switch's sandbox. No money moves and your test cash stays where it is.</p>
       <form onSubmit={check}>
         <label>Amount in dollars<input inputMode="decimal" value={form.amount} onChange={change('amount')} /></label>
-        <label>Bank
-          <select value={form.bank} onChange={change('bank')} required>
-            <option value="">Choose a bank</option>
-            {banks.map((b) => <option key={b.code} value={b.code}>{b.name}</option>)}
-          </select>
-        </label>
+        <div className="field">Bank
+          <Dropdown label="Bank" placeholder="Choose a bank" value={form.bank} options={banks.map((b) => ({ value: b.code, label: b.name }))}
+            onChange={(bank) => change('bank')({ target: { value: bank } })} />
+        </div>
         <label>Account number<input inputMode="numeric" maxLength={10} value={form.account} onChange={change('account')} /></label>
         <button type="submit" disabled={busy || !form.bank || form.account.length !== 10}>Check</button>
       </form>
