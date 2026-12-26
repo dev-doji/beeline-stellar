@@ -3,7 +3,7 @@ import { txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
 import { Portfolio } from './Portfolio.jsx'
 import { Summary } from './Summary.jsx'
-import { TopBar } from './TopBar.jsx'
+import { Sidebar } from './Sidebar.jsx'
 import { SaleCard } from './SaleCard.jsx'
 import { useAutoSale } from './sale.js'
 import { TradeView } from './TradeView.jsx'
@@ -87,10 +87,10 @@ export function App() {
     ? null
     : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
   return (
-    <>
+    <div className="shell">
+      <Sidebar route={route} wallet={wallet} setWallet={setWallet} start={start} busy={Boolean(busy)} />
+      <div className="content">
       <p className="banner">Test version. The money and funds here are not real.</p>
-      <TopBar route={route} wallet={wallet} setWallet={setWallet} start={start} busy={Boolean(busy)} />
-      <Summary {...shared} />
       <main>
           <div className="status" role="status" aria-live="polite">
             {busy && <p className="working">{busy}</p>}
@@ -101,6 +101,7 @@ export function App() {
             )}
             {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
           </div>
+          <Summary {...shared} />
           <SaleCard {...shared} />
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} />
             : route.page === 'portfolio' ? <Portfolio {...shared} />
@@ -110,6 +111,7 @@ export function App() {
         <a href="/#how">How it works</a>
         <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">For developers</a>
       </footer>
-    </>
+      </div>
+    </div>
   )
 }

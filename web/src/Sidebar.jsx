@@ -5,8 +5,8 @@ import { forgetWallet, hasAccount } from './wallet.js'
 
 const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 
-/** The bar across the top: where to go, which money to show, and who is signed in. */
-export function TopBar({ route, wallet, setWallet, start, busy }) {
+/** The sidebar: where to go, which money to show, and who is signed in. On a phone it is the top bar. */
+export function Sidebar({ route, wallet, setWallet, start, busy }) {
   const [theme, toggleTheme] = useTheme()
   const currency = useCurrency()
   const view = route.page === 'markets' || route.page === 'portfolio' ? route.page : 'dashboard'
@@ -18,8 +18,7 @@ export function TopBar({ route, wallet, setWallet, start, busy }) {
     setWallet(null)
   }
   return (
-    <header className="topbar">
-      <div className="inner">
+    <header className="side">
         <a className="brand" href="/"><span><img src="/mint-mark.svg" alt="" /></span>Beeline</a>
         <nav aria-label="Main">
           {item('dashboard', '#/', 'Trade')}
@@ -42,7 +41,6 @@ export function TopBar({ route, wallet, setWallet, start, busy }) {
             <button type="button" className="start-now" disabled={busy} onClick={start}>{hasAccount() ? 'Continue' : 'Start free'}</button>
           )}
         </div>
-      </div>
     </header>
   )
 }

@@ -3,7 +3,7 @@ import { money } from './Markets.jsx'
 import { worthOf } from './money.js'
 import { market } from './useMarket.js'
 
-/** The band under the top bar: the user's money at a glance. */
+/** The cards at the top of every page: the user's money at a glance. */
 export function Summary({ wallet, state, account, getMoney, connect, busy }) {
   const local = useLocal()
   const { worth, inRounds, total } = worthOf(state, account)
@@ -16,8 +16,7 @@ export function Summary({ wallet, state, account, getMoney, connect, busy }) {
     </div>
   )
   return (
-    <section className="band" aria-label="Your money">
-      <div className="inner">
+    <section className="summary" aria-label="Your money">
         {!wallet ? (
           <div className="welcome">
             <h2>Buy and sell stock funds</h2>
@@ -37,7 +36,6 @@ export function Summary({ wallet, state, account, getMoney, connect, busy }) {
           )}
           {local(1n) !== null && <p className="credit">Estimates. <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates by Exchange Rate API</a></p>}
         </div>
-      </div>
     </section>
   )
 }
