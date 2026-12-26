@@ -3,7 +3,7 @@ import { hasAccount } from './wallet.js'
 /** The first thing a new person sees: one button that sets everything up. */
 export function StartBox({ wallet, account, busy, start, connect, getMoney }) {
   const empty = Boolean(account && account.usdc === 0n && Object.values(account.assets).every((a) => a.units === 0n))
-  if (wallet && !empty) return null
+  if (wallet && (!empty || busy)) return null // still being set up, so not "empty" yet
   if (wallet) {
     return (
       <section className="box approve start">
