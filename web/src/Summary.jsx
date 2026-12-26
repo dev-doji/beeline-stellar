@@ -6,8 +6,8 @@ import { Icon } from './ui.jsx'
 /** The user's money at the top of every page: the total, then what it is made of, a card each. */
 export function Summary({ wallet, state, account, getMoney, connect, busy }) {
   const local = useLocal()
-  const { inRounds, total } = worthOf(state, account)
-  const invested = total === undefined ? undefined : total - account.usdc - inRounds
+  const { inRounds, lent, locked, owed, total } = worthOf(state, account)
+  const invested = total === undefined ? undefined : total - account.usdc - inRounds - lent - locked + owed
   if (!wallet) {
     return (
       <section className="welcome" aria-label="Your money">
@@ -19,7 +19,10 @@ export function Summary({ wallet, state, account, getMoney, connect, busy }) {
       </section>
     )
   }
-  const cards = [['total', 'Total balance', total], ['cash', 'Cash', account?.usdc], ['funds', 'In stock funds', invested], ...(inRounds > 0n ? [['selling', 'Being sold', inRounds]] : [])]
+  const cards = [['total', 'Total balance', total], ['cash', 'Cash', account?.usdc], ['funds', 'In stock funds', invested],
+    ...(inRounds > 0n ? [['selling', 'Being sold', inRounds]] : []),
+    ...(lent > 0n ? [['earning', 'Earning', lent]] : []),
+    ...(owed > 0n ? [['owed', 'You owe', owed]] : [])]
   // a part that is tiny but not nothing must not read as 0%, nor nearly everything as 100%
   const percent = (part) => (part > 0 && part < 1 ? 'under 1%' : part > 99 && part < 100 ? 'over 99%' : `${Math.round(part)}%`)
   const share = (value) => (total && value !== undefined ? Number((value * 1000n) / total) / 10 : 0)
@@ -31,7 +34,8 @@ export function Summary({ wallet, state, account, getMoney, connect, busy }) {
             <dt><span aria-hidden="true"><Icon name={key} /></span>{label}</dt>
             <dd>{money(value)}</dd>
             {local(value) && <dd className="local">{local(value)}</dd>}
-            {key !== 'total' && total > 0n && (
+            {key === 'owed' && <dd className="local">{money(locked)} of funds locked</dd>}
+            {key !== 'total' && key !== 'owed' && total > 0n && !owed && (
               <dd className="share">
                 <span aria-hidden="true"><i style={{ width: `${share(value)}%` }} /></span>
                 {percent(share(value))} of total

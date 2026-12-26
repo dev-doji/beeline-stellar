@@ -4,6 +4,7 @@ import {
   stellarAsset
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
+import { readMine, readPool } from './lending.js'
 
 export { market }
 // Stellar's public server allows 3,600 requests an hour, and each refresh makes about a dozen.
@@ -69,8 +70,8 @@ async function loadMarket(arrived) {
     price(REFLECTOR, otherAsset('USDC')),
     networkTime()
   ])])
-  const [{ quotes, parts }, [n, round, preview, nav, usdc, now]] = await Promise.all([loadQuotes(arrived), round_])
-  return { n, round, preview, nav, usdc, quotes, parts, clockGap: now - Date.now() / 1000 }
+  const [{ quotes, parts }, [n, round, preview, nav, usdc, now], pool] = await Promise.all([loadQuotes(arrived), round_, readPool()])
+  return { n, round, preview, nav, usdc, pool, quotes, parts, clockGap: now - Date.now() / 1000 }
 }
 
 /** The user's orders in recent rounds, newest first. Collected ones never change, so keep them. */
@@ -121,16 +122,17 @@ export function useMarket(address) {
       })
       let mine = null
       if (address) {
-        const [held, offers, orders] = await Promise.all([
+        const [held, offers, orders, lending] = await Promise.all([
           holdings(address, market),
           openOffers(address).catch((e) => {
             if (e.response?.status === 404) return []
             throw e
           }),
-          loadOrders(address, next.n, cache.current)
+          loadOrders(address, next.n, cache.current),
+          readMine(address)
         ])
         const fund = market.assets[0].code
-        mine = { address, usdc: held.usdc, assets: held.assets, tokens: held.assets[fund].units, offers, orders }
+        mine = { address, usdc: held.usdc, assets: held.assets, tokens: held.assets[fund].units, offers, orders, ...lending }
       }
       if (turn < shown.current) return // something newer is already on screen
       shown.current = turn

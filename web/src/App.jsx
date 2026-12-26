@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { txLink } from '../../shared/testnet.js'
 import { Markets } from './Markets.jsx'
+import { Bills } from './Bills.jsx'
+import { Borrow } from './Borrow.jsx'
+import { Earn } from './Earn.jsx'
 import { Portfolio } from './Portfolio.jsx'
 import { Header } from './Header.jsx'
 import { Summary } from './Summary.jsx'
@@ -20,7 +23,9 @@ function plain(error) {
   return text || 'Something went wrong. Try again.'
 }
 
-/** `#/`, `#/asset/CODE`, `#/markets` or `#/portfolio`. */
+const PAGES = { markets: Markets, bills: Bills, borrow: Borrow, earn: Earn, portfolio: Portfolio }
+
+/** `#/`, `#/asset/CODE`, or one of the pages above. */
 function useRoute() {
   const [hash, setHash] = useState(() => window.location.hash)
   useEffect(() => {
@@ -83,8 +88,9 @@ export function App() {
   useAutoSale({ wallet, state, account, now, busy: Boolean(busy), run })
 
   const shared = { state, account, wallet, now, busy: Boolean(busy), run, start, connect, getMoney }
-  // Anything that is not the markets or portfolio page is the dashboard for one asset.
-  const asset = route.page === 'markets' || route.page === 'portfolio'
+  // Anything that is not one of the pages is the dashboard for one asset.
+  const Page = PAGES[route.page]
+  const asset = Page
     ? null
     : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
   return (
@@ -104,9 +110,7 @@ export function App() {
           </div>
           <Summary {...shared} />
           <SaleCard {...shared} />
-          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} />
-            : route.page === 'portfolio' ? <Portfolio {...shared} />
-              : <Markets {...shared} />}
+          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page {...shared} />}
       </main>
       <footer className="foot-links">
         <a href="/#how">How it works</a>

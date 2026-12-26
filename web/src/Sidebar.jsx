@@ -1,13 +1,14 @@
 import { Icon } from './ui.jsx'
 
 const GROUPS = [
-  ['Trade', [['dashboard', '#/', 'Trade'], ['markets', '#/markets', 'Stock funds']]],
+  ['Trade', [['dashboard', '#/', 'Trade'], ['markets', '#/markets', 'Stocks'], ['bills', '#/bills', 'Bills']]],
+  ['Money', [['borrow', '#/borrow', 'Borrow'], ['earn', '#/earn', 'Earn']]],
   ['Yours', [['portfolio', '#/portfolio', 'Portfolio']]]
 ]
 
 /** Where to go, and nothing else. On a phone it is the menu along the bottom. */
 export function Sidebar({ route }) {
-  const view = route.page === 'markets' || route.page === 'portfolio' ? route.page : 'dashboard'
+  const view = ['markets', 'bills', 'borrow', 'earn', 'portfolio'].includes(route.page) ? route.page : 'dashboard'
   return (
     <aside className="side">
       <a className="brand" href="/"><span><img src="/mint-mark.svg" alt="" /></span>Beeline</a>

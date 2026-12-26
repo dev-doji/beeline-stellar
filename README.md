@@ -158,3 +158,12 @@ The Beeline name, logo, web address and visual style come from the author's earl
 ## Licence
 
 [MIT](LICENSE)
+
+## Borrow and earn (test network)
+
+`contracts/lend` is one USDC pool: borrow against the test funds without selling them, or lend and
+earn the interest. Fees are in [docs/FEES.md](docs/FEES.md). It is not audited. Add it to a deployed
+market with `npm run build:contracts` then `node scripts/lend.mjs`; run that again after `npm run deploy`.
+
+The Treasury bills page reads Etherfuse's real tokens from Stellar's main network. It cannot buy or
+borrow against them yet.

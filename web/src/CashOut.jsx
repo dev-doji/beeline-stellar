@@ -59,7 +59,8 @@ export function CashOut() {
       <form onSubmit={check}>
         <label>Amount in dollars<input inputMode="decimal" value={form.amount} onChange={change('amount')} /></label>
         <div className="field">Bank
-          <Dropdown label="Bank" placeholder="Choose a bank" value={form.bank} options={banks.map((b) => ({ value: b.code, label: b.name }))}
+          <Dropdown label="Bank" placeholder="Choose a bank" value={form.bank} // Switch's sandbox lists some codes twice.
+            options={[...new Map(banks.map((b) => [b.code, { value: b.code, label: b.name }])).values()]}
             onChange={(bank) => change('bank')({ target: { value: bank } })} />
         </div>
         <label>Account number<input inputMode="numeric" maxLength={10} value={form.account} onChange={change('account')} /></label>
