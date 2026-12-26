@@ -1,28 +1,41 @@
 # Beeline
 
-**A trading desk for tokenized stock funds on Stellar.** Holders buy and sell with USDC at any hour. When many want out at once, an **exit round** gives every accepted seller the same price. Built for Stellar Hacks: Full Orbit.
+**Buy tokenized assets on Stellar, borrow against them without selling, and earn by lending.** Built for Stellar Hacks: Full Orbit.
 
-**Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade)).
+**Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade/)). Choose **Start free**: there is nothing to install.
 
-**Testnet only. The tokens are test copies, and nothing here has been audited.**
+**Trading, borrowing and earning run on the test network with test money. The stock funds are test copies, and nothing here has been audited.** The Treasury bills page is the exception: it shows real assets from Stellar's main network, read only.
 
 ## The problem
 
-WisdomTree's stock fund tokens (SPXU, TECH, EQTY, LNGV) are on Stellar mainnet, held by wallets the issuer has approved. When we checked on 25 December 2026, none of the four had a single offer against USDC on Stellar's exchange. The app and the landing page read the current numbers from mainnet, so you can check.
+Tokenized assets are arriving on Stellar, but holding one is often all you can do with it. WisdomTree's stock fund tokens (SPXU, TECH, EQTY, LNGV) are held by wallets the issuer has approved, and when we checked on 25 December 2026 none of the four had a single offer against USDC on Stellar's exchange. Someone who needs money has to find a buyer, or wait.
 
-A holder who wants to sell there has nobody offering a price. And when many want out together, whoever asks first can take what cash there is.
+Beeline has no tie to WisdomTree or Etherfuse and cannot trade WisdomTree's tokens: only the issuer can approve who holds them. We show what an issuer could switch on, using test copies. We have not yet confirmed with an issuer or a holder that they want it.
 
-Beeline has no tie to WisdomTree and cannot trade its tokens: only the issuer can approve who holds them. What we show is the desk such an issuer could switch on, running with test copies. We have not yet confirmed with an issuer or a holder that they want it.
+## What you can do
 
-## The solution
-
-| | Trade now | Exit round |
+| Page | What it does | Status |
 |---|---|---|
-| Funds | All four | tSPXU |
-| Price | The best offers on Stellar's exchange, or your own | One price for all accepted sellers, near the fund's price |
-| Runs on | Stellar's built-in exchange | Our contract |
+| **Trade** and **Stocks** | Buy and sell four stock funds with USDC, at any hour | Test network |
+| **Borrow** | Lock some of a fund, get dollars, repay and get it back. You see the price at which it would be sold before you borrow | Test network |
+| **Earn** | Lend dollars to the pool and receive the interest borrowers pay | Test network |
+| **Bills** | US and Mexican government bill tokens: live price, six-month change, and what you would get if you sold today | Real, main network, read only |
+| **Portfolio** | What you own, owe and have lent, and your history | Test network |
 
-The tokens are ordinary Stellar assets that need the issuer's approval, like the real ones. Stellar itself refuses to let an unapproved account hold them.
+Selling more than buyers can take puts the rest of a US 500 sale into an **exit round**, where every accepted seller gets the same price.
+
+## Borrowing and lending
+
+`contracts/lend` is one pool of USDC.
+
+- Borrow up to **50%** of your collateral's value. The loan can be closed once the debt passes **65%**, by anyone, who receives collateral worth 8% more than the debt. The rest stays with the borrower.
+- The borrowing rate is 3% a year when nothing is lent, 10% when 80% of the pool is lent, and rises steeply to 60% after that, so lenders can get out.
+- Lenders receive 85% of the interest. The other 15% is kept as reserves, which take losses before lenders do.
+- Without a fresh price nothing new is lent, but loans can still be repaid.
+
+### How Beeline earns
+
+A 0.5% fee on each loan, 15% of the interest and 2% of the debt when a bad loan is closed. A trading fee is planned but not built. Worked examples, including what these do **not** add up to, are in [docs/FEES.md](docs/FEES.md).
 
 ### An exit round
 
@@ -41,7 +54,7 @@ npm install
 npm run demo
 ```
 
-The demo takes about six minutes, because it waits for real rounds to close on testnet. It creates its own accounts and contracts, then prints a transaction link for every step:
+The demo covers trading and exit rounds, not lending. It takes about six minutes, because it waits for real rounds to close on testnet. It creates its own accounts and contracts, then prints a transaction link for every step:
 
 | Round | What it shows |
 |---|---|
@@ -58,6 +71,7 @@ npm run dev
 
 Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet.
 
+- **Borrow and Earn:** buy some of a fund first, then borrow against it. Lend from **Earn**.
 - **Trade now:** choose a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
 - **Selling more than buyers can take:** just sell. The app puts it into the fund's exit round, shows the time left and finishes it, with nothing else to do. To see this, sell **All** of the US 500 units a new account starts with. A test buyer joins by itself. Only US 500 has rounds; for the other funds the unsold part waits as an offer.
 
@@ -74,6 +88,7 @@ This also needs [Rust](https://rustup.rs) and Python 3. The first run compiles e
 | Test | Checks |
 |---|---|
 | Contract rules | Every function and every refusal, including each price check |
+| Lending | Interest, fees, repaying, closing bad loans, losses, stale prices and who may act |
 | Random rounds | Nobody trades outside their limit, and the contract never owes more than it holds |
 | Cross-check | Rust, JavaScript and a separate Python model agree exactly on 1,500 rounds |
 
@@ -83,6 +98,7 @@ To rebuild and deploy your own copy, install [Stellar CLI](https://developers.st
 rustup target add wasm32v1-none
 npm run build:contracts
 npm run deploy
+node scripts/lend.mjs
 npm run market
 ```
 
@@ -93,6 +109,7 @@ The new contract IDs go into `deployments/testnet.json`, which the app and the d
 | Contract | ID |
 |---|---|
 | Exit rounds (tSPXU) | [`CAK232SUDL2ZTCO3FX5BFZVDQXQTOISY7X3Z7XW47K4MI2M5OTZR7NEU`](https://stellar.expert/explorer/testnet/contract/CAK232SUDL2ZTCO3FX5BFZVDQXQTOISY7X3Z7XW47K4MI2M5OTZR7NEU) |
+| Lending pool | [`CCY5PICBAEKQI7IDIBTIXEAQQPLGDRDQAWNBXJSZRE3BCIBUO4TQ54OR`](https://stellar.expert/explorer/testnet/contract/CCY5PICBAEKQI7IDIBTIXEAQQPLGDRDQAWNBXJSZRE3BCIBUO4TQ54OR) |
 | Approval desk (stand-in) | [`CC3JASJHPPTRBM3EVT2U6QYTJQ3IX2EI4YJMWBVJF7MNL55PX5DAQZG4`](https://stellar.expert/explorer/testnet/contract/CC3JASJHPPTRBM3EVT2U6QYTJQ3IX2EI4YJMWBVJF7MNL55PX5DAQZG4) |
 | Price feed (stand-in) | [`CBVLITLWZXJS5JUQ65QD7IOBCBLOG7MMAW7PGY3IPJF42TOJUQI4GYYS`](https://stellar.expert/explorer/testnet/contract/CBVLITLWZXJS5JUQ65QD7IOBCBLOG7MMAW7PGY3IPJF42TOJUQI4GYYS) |
 | tSPXU (stand-in) | [`CC6RDVMUW3GIKKDBKNZDY3BBVIIVD7MP6VQIW6TJTIFYSQBUMMG7BOP2`](https://stellar.expert/explorer/testnet/contract/CC6RDVMUW3GIKKDBKNZDY3BBVIIVD7MP6VQIW6TJTIFYSQBUMMG7BOP2) |
@@ -108,7 +125,8 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 
 | Part | Status |
 |---|---|
-| Trades on the exchange, exit rounds, approval rules | Real, on Stellar testnet |
+| Trades, loans, lending, exit rounds, approval rules | Real transactions, on Stellar testnet |
+| Treasury bill prices, offers and holders (USTRY, CETES) | Real, read from Stellar mainnet. Beeline cannot buy or lend against them yet |
 | Wallet and offer counts for the real funds | Real, read from Stellar mainnet |
 | Fund price history | Real weekly closes from Twelve Data, saved when we run `npm run history` |
 | USDC price check | Real: [Reflector](https://reflector.network)'s testnet oracle |
@@ -116,7 +134,8 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | tSPXU, tTECH, tEQTY, tLNGV | **Stand-ins.** Test tokens issued by us that hold nothing |
 | Approval | **Stand-in.** A contract that approves anyone who asks |
 | Prices | **Stand-ins.** We publish the real funds' last close, when we run `npm run prices` |
-| Offers | **Stand-in.** A script of ours posts them |
+| Offers on the test network | **Stand-in.** A script of ours posts them |
+| The USDC first put into the lending pool | **Stand-in.** Ours, so there is something to borrow |
 | Accounts opened with **Start free** | Real testnet accounts. Their keys are kept in the browser, which is only safe for test money. Real money needs a sign-in that can be recovered |
 | Test buyer | A second testnet key kept in your browser, so one person can try a round |
 
@@ -137,33 +156,29 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 - Orders are public while a round is open.
 - A buyer who loses approval before collecting can't receive tokens until they are approved again.
 - We haven't yet confirmed demand with a fund issuer or holder, or that an issuer's rules allow holders to sell to each other.
+- The lending pool trusts the same price publisher. A wrong price could close good loans or allow bad ones.
+- A price that falls faster than loans are closed loses reserves first, then lenders' money.
+- Lenders can only take out what is not lent out.
+- Real lending would need an audit, licences and each issuer's approval.
 
 ## Where things are
 
 | Folder | Contents |
 |---|---|
+| `contracts/lend` | The lending pool |
 | `contracts/exit` | The exit round contract |
 | `contracts/index` | An index fund contract from an earlier version. The app no longer uses it |
 | `contracts/test-gate`, `contracts/test-nav` | The stand-in approval desk and value feed |
 | `model` | The Python model used to check the contract |
 | `shared`, `scripts`, `web` | Testnet code, the demo and the web app |
-| `docs` | [Product requirements](docs/PRD.md) and [technical spec](docs/SPEC.md) |
+| `docs` | [Fees](docs/FEES.md). The [requirements](docs/PRD.md) and [spec](docs/SPEC.md) were written for the earlier exit-round version |
 
 ## Earlier work
 
-The idea comes from earlier Stacka research, which included a Python model and a Solidity prototype of a batch market. Everything in this repository was written for this hackathon in December 2026, including the Rust contract and its Python model. Claude, an AI assistant, helped write it.
+The idea comes from earlier Stacka research, which included a Python model and a Solidity prototype of a batch market. Everything in this repository was written for this hackathon in December 2026, including the Rust contracts and its Python model. Claude, an AI assistant, helped write it.
 
 The Beeline name, logo, web address and visual style come from the author's earlier [Beeline project for Solana](https://github.com/dev-doji/beeline-relay), which previews a sale and alerts on price. This is a separate project for Stellar: its code, including the web pages, was not copied from that one.
 
 ## Licence
 
 [MIT](LICENSE)
-
-## Borrow and earn (test network)
-
-`contracts/lend` is one USDC pool: borrow against the test funds without selling them, or lend and
-earn the interest. Fees are in [docs/FEES.md](docs/FEES.md). It is not audited. Add it to a deployed
-market with `npm run build:contracts` then `node scripts/lend.mjs`; run that again after `npm run deploy`.
-
-The Treasury bills page reads Etherfuse's real tokens from Stellar's main network. It cannot buy or
-borrow against them yet.
