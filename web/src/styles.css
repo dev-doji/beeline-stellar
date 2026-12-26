@@ -1,20 +1,20 @@
 /*
- * The app. A deep green sidebar, a tinted page, white (or slate) cards and tinted wells inside them.
+ * The app. A white (or slate) sidebar, a tinted page, white (or slate) cards and tinted wells inside them.
  * Sizes follow lending apps: 40px controls, 13px control text, 16px body, a 38px page title.
  * No borders. Corners are rounded: large on cards, smaller on what sits inside them. Base type comes from brand.css.
  */
 :root {
-  --deep: #12402f; --deep-2: #1b533e; --on-deep: #ffffff; --on-deep-soft: #b9d6c8;
-  --paper: #eef1f6; --card: #ffffff; --well: #f3f5f9; --tint: #e2f1e9; --ink: #1b2230; --muted: #566074;
-  --mint: #1f7350; --mint-strong: #185c40; --leaf: #1c6a49; --on-green: #ffffff; --link: #1c6a49;
+  --deep: #1f65e6; --deep-2: #1a55c4; --on-deep: #ffffff; --on-deep-soft: #e3edff;
+  --paper: #f3f5fa; --card: #ffffff; --well: #f3f5f9; --tint: #e8f0fe; --ink: #141a2a; --head: #11285c; --muted: #566074;
+  --mint: #1f65e6; --mint-strong: #1a55c4; --leaf: #1a56c8; --on-green: #ffffff; --link: #1a56c8;
   --good: #1c6a49; --bad: #b4332a; --bad-tint: #fbe9e7;
   --wash: var(--well); --soft: var(--well); --mint-tint: var(--tint); --good-tint: var(--tint);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --deep: #10342a; --deep-2: #1a4738; --on-deep: #f2f7f5; --on-deep-soft: #a9cdbd;
-  --paper: #151b27; --card: #1f2737; --well: #29334a; --tint: #1e3d35; --ink: #eef1f7; --muted: #a9b3c8;
-  --mint: #2a825b; --mint-strong: #32946a; --leaf: #7fd6ab; --on-green: #ffffff; --link: #7fd6ab;
+  --deep: #1c4aa8; --deep-2: #2558bd; --on-deep: #ffffff; --on-deep-soft: #d3e1ff;
+  --paper: #121826; --card: #1b2335; --well: #263049; --tint: #1d3057; --ink: #eef1f7; --head: #e4ecff; --muted: #a9b3c8;
+  --mint: #2a6be0; --mint-strong: #3a7af0; --leaf: #93b8ff; --on-green: #ffffff; --link: #93b8ff;
   --good: #7fd6ab; --bad: #ff9a92; --bad-tint: #3f2830;
   color: var(--ink); background: var(--paper);
 }
@@ -47,22 +47,22 @@ input[aria-invalid='true'] { outline: 2px solid var(--bad); }
 
 /* The frame: sidebar on the left, everything else beside it. */
 .shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
-.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 24px; padding: 20px 12px; overflow-y: auto; background: var(--deep); color: var(--on-deep); }
-.side .brand { min-height: 40px; padding-inline: 8px; color: var(--on-deep); font-size: 1.125rem; }
-.side .brand span { width: 32px; height: 32px; border-radius: 8px; background: var(--deep-2); }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 24px; padding: 20px 12px; overflow-y: auto; background: var(--card); }
+.side .brand { min-height: 40px; padding-inline: 8px; font-size: 1.125rem; }
+.side .brand span { width: 32px; height: 32px; border-radius: 8px; }
 .side .brand img { width: 18px; height: 18px; }
 .side nav { display: grid; gap: 4px; }
-.side nav a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--on-deep-soft); font-size: 0.875rem; font-weight: 500; text-decoration: none; }
-.side nav a:hover { color: var(--on-deep); background: var(--deep-2); }
-.side nav a[aria-current] { background: var(--deep-2); color: var(--on-deep); }
+.side nav a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: 8px; color: var(--muted); font-size: 0.875rem; font-weight: 500; text-decoration: none; }
+.side nav a .icon { color: var(--leaf); }
+.side nav a:hover { color: var(--head); background: var(--well); }
+.side nav a[aria-current] { background: var(--tint); color: var(--leaf); }
 .who { display: grid; grid-template-columns: minmax(0, 1fr) 40px; gap: 8px; margin-top: auto; }
-.side button, .side select, .chip { min-height: 40px; background: var(--deep-2); color: var(--on-deep); }
+.side button, .side select, .chip { min-height: 40px; background: var(--well); color: var(--ink); }
 .side select { grid-column: 1; min-width: 0; font-size: 0.8125rem; }
-.side select option { background: var(--card); color: var(--ink); }
-.side button.theme { flex: none; width: 40px; padding: 0; }
+.side button.theme { flex: none; width: 40px; padding: 0; background: var(--tint); color: var(--leaf); }
 .chip, .who .start-now, .who button.quiet { grid-column: 1 / -1; }
-.side button.quiet { background: transparent; color: var(--on-deep-soft); }
-.side button.start-now { background: var(--on-deep); color: var(--deep); }
+.side button.quiet { background: transparent; color: var(--muted); }
+.side button.start-now { background: var(--mint); color: var(--on-green); }
 .side button:disabled { opacity: 0.6; }
 .chip { display: flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: 8px; font-weight: 500; font-size: 0.8125rem; white-space: nowrap; }
 .content { min-width: 0; }
@@ -78,7 +78,7 @@ input[aria-invalid='true'] { outline: 2px solid var(--bad); }
 .stat dd { font: 400 1.5rem/1.35 var(--display); }
 .stat.main dd:not(.local) { font-size: 2.375rem; line-height: 1.18; letter-spacing: -0.02em; }
 .stat dd.local { font: 450 0.8125rem 'Inter Variable', system-ui, sans-serif; color: var(--muted); }
-.welcome h2 { font-size: 1.5rem; }
+.welcome h2 { color: var(--on-deep); font-size: 1.5rem; }
 .side-actions { display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 6px; color: var(--muted); font-size: 0.8125rem; }
 .credit { font-size: 0.75rem; }
 .credit a { color: inherit; }
@@ -173,9 +173,9 @@ td.down { color: var(--bad); }
 /* Each fund has its own colour, as token logos do. */
 .coin { display: grid; place-items: center; flex: none; width: 40px; height: 40px; background: var(--mint); color: #fff; font: 600 1rem var(--display); }
 .coin.usdc { background: #2775ca; }
-.coin.tspxu { background: #1f7350; }
-.coin.ttech { background: #2f62c4; }
-.coin.teqty { background: #0e7480; }
+.coin.tspxu { background: #1f65e6; }
+.coin.ttech { background: #11285c; }
+.coin.teqty { background: #4b5a75; }
 .coin.tlngv { background: #a8562f; }
 
 /* Price history */

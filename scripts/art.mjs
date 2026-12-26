@@ -1,11 +1,11 @@
-// Draws the landing page's isometric artwork into web/public/art-green. Run: node scripts/art.mjs
+// Draws the landing page's isometric artwork into web/public/art-blue. Run: node scripts/art.mjs
 import { mkdirSync, writeFileSync } from 'node:fs'
 
 const COS = Math.cos(Math.PI / 6)
-const light = ['#ffffff', '#e8ece0', '#d3d9c6']
-const mid = ['#e3efe7', '#bcd9c8', '#8fbfa2']
-const dark = ['#2e7d52', '#1f6b45', '#14502f']
-const out = new URL('../web/public/art-green/', import.meta.url)
+const light = ['#ffffff', '#d7e2f5', '#b3c8ec']
+const mid = ['#dce5f6', '#abc2ea', '#7299dc']
+const dark = ['#2261cf', '#1c4fa9', '#143b7d']
+const out = new URL('../web/public/art-blue/', import.meta.url)
 
 mkdirSync(out, { recursive: true })
 const point = (x, y, z) => [(x - y) * COS, (x + y) / 2 - z]
@@ -39,7 +39,7 @@ function save(name, viewBox, body) {
   const pipe = (from, bend, to) => {
     const d = `M${point(...from)}Q${point(...bend)} ${point(...to)}`
     const [ex, ey] = point(...to)
-    return `<ellipse cx="${ex}" cy="${ey + 12}" rx="30" ry="16" fill="#85837d"/><ellipse cx="${ex}" cy="${ey + 6}" rx="30" ry="16" fill="#dad8d0"/><path d="${d}" fill="none" stroke="#a3a19a" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ecebe6" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#14502f" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>`
+    return `<ellipse cx="${ex}" cy="${ey + 12}" rx="30" ry="16" fill="#85837d"/><ellipse cx="${ex}" cy="${ey + 6}" rx="30" ry="16" fill="#dad8d0"/><path d="${d}" fill="none" stroke="#a3a19a" stroke-width="28" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ecebe6" stroke-width="19" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#143b7d" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 15"/>`
   }
   art += pipe([-100, 30, 24], [-190, 40, 40], [-185, 60, -45]) + pipe([30, -100, 24], [40, -190, 40], [60, -185, -45])
   art += box(-110, -110, -20, 220, 220, 62, light) + box(-96, -96, 42, 192, 192, 6, dark)
@@ -47,7 +47,7 @@ function save(name, viewBox, body) {
   art += pipe([110, 40, 12], [200, 45, 30], [200, 40, -60]) + pipe([40, 110, 12], [45, 200, 30], [40, 200, -60])
   for (const [x, y] of [[-96, 96], [96, -96], [96, 96]]) art += `<path d="M${point(x, y, 48)}L${point(x, y, 148)}" stroke="#85837d" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none"/>`
   art += box(-108, -108, 150, 216, 216, 58, dark) + box(-90, -90, 208, 180, 180, 8, dark)
-  art += lying(0, 0, 216, 132, mark(132, '#111111', '#ffffff'))
+  art += lying(0, 0, 216, 132, mark(132, '#ffffff', '#9cc0ff'))
   save('hero', '-310 -345 620 660', art)
 }
 

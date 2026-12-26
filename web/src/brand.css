@@ -4,7 +4,8 @@
 @import '@fontsource-variable/geist-mono';
 
 :root {
-  --ink: #111111;
+  --ink: #141a2a;
+  --head: #11285c;
   --ink-soft: #2e2d2b;
   --paper: #f3f5f4;
   --wash: #e9edeb;
@@ -13,18 +14,18 @@
   --muted: #5b5a56;
   --stone: #b7b5ae;
   --line: #e6e8e0;
-  --mint: #1f6b45;
+  --mint: #1f65e6;
   --on-green: #ffffff;
-  --mint-strong: #18573a;
-  --mint-tint: #e3efe7;
-  --mint-line: #c4ddce;
-  --leaf: #1f6b45;
+  --mint-strong: #1a55c4;
+  --mint-tint: #e8f0fe;
+  --mint-line: #c6d8fb;
+  --leaf: #1a56c8;
   --night: linear-gradient(150deg, #34332f 0%, #161614 55%, #0c0c0b 100%);
   --bad: #8c2f22;
   --bad-tint: #f4e3df;
   --good: #1f6b45;
   --good-tint: #e3efe7;
-  --link: #111111;
+  --link: #1a56c8;
   --display: 'Inter Tight Variable', 'Inter Variable', system-ui, sans-serif;
   --mono: 'Geist Mono Variable', ui-monospace, Consolas, monospace;
   color-scheme: light;
@@ -38,10 +39,10 @@ body, h1, h2, h3, p, dl, dd, ul, ol, pre { margin: 0; padding: 0; }
 body { min-width: 320px; }
 ul, ol { list-style: none; }
 a { color: var(--link); text-underline-offset: 3px; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
+h1, h2, h3 { color: var(--head); font-family: var(--display); font-weight: 400; line-height: 1.15; letter-spacing: -0.02em; }
 :focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
 
-.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); text-decoration: none; font: 600 1.25rem var(--display); letter-spacing: -0.02em; }
+.brand { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--head); text-decoration: none; font: 600 1.25rem var(--display); letter-spacing: -0.02em; }
 .brand span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--mint); }
 .brand img { width: 18px; height: 18px; }
 
