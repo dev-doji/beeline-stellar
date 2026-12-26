@@ -223,12 +223,16 @@ h3.region { margin-top: 20px; font: 500 0.75rem var(--mono); letter-spacing: 0.0
 .coin.bix { background: var(--ink); color: #8fd0ac; }
 
 /* Light and dark. brand.css holds the light colours; these adjust them for the app. */
-:root { --wash: #e9edeb; --soft: #dfe5e2; --muted: #56605b; --ink-soft: #2e2d2b; --on-green: #ffffff; }
+:root {
+  --paper: #f5f5f3; --card: #f5f5f3; --wash: #fdfdfc; --soft: #ececea; --ink: #222624; --ink-soft: #2e2d2b; --muted: #535a56;
+  --mint: #2f6e4f; --mint-strong: #275c42; --mint-tint: #ebf2ee; --leaf: #2a6347; --on-green: #ffffff; --link: #222624;
+  --good: #2a6347; --good-tint: #ebf2ee;
+}
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #f4f6f5; --paper: #0c0f0e; --card: #0c0f0e; --wash: #161a18; --soft: #232927; --muted: #9aa49f;
-  --mint: #2b7a51; --mint-strong: #338c5e; --mint-tint: #12241a; --mint-line: #24503a; --leaf: #6cc495; --link: #f4f6f5;
-  --bad: #ff7b72; --bad-tint: #2c1618; --good: #6cc495; --good-tint: #12241a;
+  --ink: #e3e6e4; --paper: #17191a; --card: #17191a; --wash: #1f2223; --soft: #2b2f31; --muted: #adb4b0;
+  --mint: #3f7d5e; --mint-strong: #478b69; --mint-tint: #202b26; --mint-line: #24503a; --leaf: #93cbae; --link: #e3e6e4;
+  --bad: #f4978f; --bad-tint: #2f2021; --good: #93cbae; --good-tint: #202b26;
   color: var(--ink); background: var(--paper);
 }
 :root[data-theme='dark'] body { background: var(--paper); }
@@ -361,3 +365,30 @@ button.full { width: 100%; }
 @media (max-width: 760px) {
   .account > .local, .account > .currency, .account > .credit { grid-column: 1 / -1; }
 }
+
+/* Calm: neutral surfaces, and green kept for the one main button and small marks. */
+.way[aria-pressed='true'], .tabs button[aria-pressed='true'], .ranges button[aria-pressed='true'], .side nav a[aria-current], .switch button[aria-pressed='true'], .switch.wide button[aria-pressed='true'] { background: var(--wash); color: var(--ink); font-weight: 600; }
+.side nav a[aria-current] .icon { color: var(--leaf); }
+.side nav a:hover { background: var(--soft); }
+.side nav a[aria-current]:hover { background: var(--wash); }
+.switch.wide { padding: 4px; gap: 4px; background: var(--soft); }
+.switch.wide button { min-height: 48px; }
+.switch button[aria-pressed='false'] { color: var(--muted); }
+.coin, .coin.usdc { background: var(--soft); color: var(--leaf); }
+.brand span { background: var(--mint); }
+a.token[aria-current] { background: var(--wash); }
+a.token:hover { background: var(--soft); }
+.banner { background: var(--soft); color: var(--muted); font: 0.8125rem 'Inter Variable', system-ui, sans-serif; }
+.chip { background: var(--soft); color: var(--ink); font: 600 0.8125rem 'Inter Variable', system-ui, sans-serif; }
+.currency select { background: var(--wash); }
+/* A button that cannot be used yet is quiet, but its words stay readable. */
+button:disabled, button.primary:disabled { opacity: 1; background: var(--soft); color: var(--muted); }
+.tokens .token:not(a) .coin { background: var(--soft); }
+.note, .label, dt { font-size: 0.9375rem; }
+.token small, .way small, .currency, .credit { font-size: 0.8125rem; }
+:root[data-theme='dark'] button:hover:not(:disabled) { filter: brightness(1.1); }
+
+.switch button, .switch button[aria-pressed='true'], .switch.wide button[aria-pressed='true'] { border: 0; }
+.ranges button[aria-pressed='false'] { background: transparent; color: var(--muted); }
+.ranges button[aria-pressed='true'] { background: var(--soft); }
+.chart .area { fill: var(--mint-tint); opacity: 0.6; }
