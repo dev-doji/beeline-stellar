@@ -42,7 +42,7 @@ button:disabled, button.primary:disabled { background: var(--tint); color: var(-
 input, select { font: inherit; min-height: 40px; padding: 8px 12px; border-radius: 8px; background: var(--well); color: var(--ink); }
 input { width: 100%; }
 input[type='checkbox'] { width: 18px; min-height: 18px; accent-color: var(--mint); }
-input[aria-invalid='true'] { outline: 2px solid var(--bad); }
+input[aria-invalid='true'] { background: var(--bad-tint); }
 :focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
 
 /* The frame: the menu down the left, a header and the page beside it. */
@@ -148,8 +148,7 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 .ask.second { margin-top: 20px; }
 .amount { display: flex; align-items: center; gap: 8px; margin-block: 8px; }
 .amount input { flex: 1; min-width: 0; min-height: 48px; padding: 0; background: transparent; font: 400 2.375rem/1.2 var(--display); letter-spacing: -0.02em; }
-.amount input[aria-invalid='true'] { color: var(--bad); outline: 0; }
-.amount:focus-within { outline: 2px solid var(--leaf); outline-offset: 4px; }
+.amount input[aria-invalid='true'] { color: var(--bad); background: transparent; }
 .amount .sign { font: 400 2.375rem/1.2 var(--display); }
 .amount > span:not(.sign) { color: var(--muted); }
 .quick { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -202,16 +201,43 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 .choices button { display: grid; gap: 2px; min-height: 44px; padding: 6px; background: transparent; color: var(--muted); }
 .choices button small { font-size: 0.6875rem; font-weight: 450; }
 .choices button[aria-checked='true'] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(16 32 72 / 0.12); }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-.bill h2 small { color: var(--muted); font-size: 0.8125rem; font-weight: 450; }
-.bill .answer { margin: 4px 0 12px; padding: 12px; border-radius: 12px; background: var(--well); }
 .tag.test { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--well); color: var(--muted); font-size: 0.75rem; font-weight: 600; }
-.section-title { font-size: 1.25rem; }
-.bill .button { justify-self: start; margin-bottom: 8px; }
 .tag.money { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--bad-tint); color: var(--bad); font-size: 0.75rem; font-weight: 600; }
+.bill-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bill-pick button { display: flex; align-items: center; justify-content: flex-start; gap: 12px; min-height: 76px; padding: 14px 16px; border-radius: 16px; background: var(--card); color: var(--ink); text-align: left; }
+.bill-pick button > span:not(.coin) { display: grid; min-width: 0; }
+.bill-pick strong { font-weight: 600; }
+.bill-pick small { color: var(--muted); font-size: 0.8125rem; font-weight: 450; }
+.bill-pick .end { margin-left: auto; text-align: right; white-space: nowrap; }
+.bill-pick small.up { color: var(--good); }
+.bill-pick small.down { color: var(--bad); }
+.bill-pick button[aria-checked='true'] { background: var(--tint); }
+.coin.ustry { background: #1f65e6; font-size: 0.8125rem; }
+.coin.cetes { background: #11285c; font-size: 0.8125rem; }
+.bill-desk { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: 'about swap'; gap: 16px; align-items: start; }
+.about { grid-area: about; display: grid; gap: 12px; }
+.about svg, .chart-space { height: 200px; }
+.swap-card { grid-area: swap; display: grid; gap: 10px; }
+.swap-card .well { display: grid; gap: 2px; padding: 16px; border-radius: 12px; background: var(--well); }
+.swap-card .amount { margin-block: 4px; }
+.swap-card .amount input { width: 100%; }
+.swap-card .out { font: 400 2.375rem/1.3 var(--display); color: var(--head); overflow-wrap: anywhere; }
+.swap-card .out span { font: 450 1rem 'Inter Variable', system-ui, sans-serif; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-width: 56px; min-height: 36px; background: var(--card); }
+.rows { display: grid; }
+.rows > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-block: 7px; font-size: 0.9375rem; }
+.rows dt { color: var(--muted); }
+.rows dd { font-weight: 600; text-align: right; }
+.success { padding: 12px; border-radius: 12px; background: var(--tint); }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; padding: 0; list-style: none; counter-reset: step; }
+.steps li { display: grid; gap: 4px; align-content: start; padding: 16px; border-radius: 12px; background: var(--well); }
+.steps li::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 28px; height: 28px; margin-bottom: 6px; border-radius: 50%; background: var(--mint); color: var(--on-green); font-size: 0.8125rem; font-weight: 600; }
+.steps span { color: var(--muted); font-size: 0.875rem; }
+@media (max-width: 1100px) { .bill-desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'swap' 'about'; } }
+@media (max-width: 700px) { .bill-pick, .steps { grid-template-columns: minmax(0, 1fr); } }
 form label.agree { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; font-size: 0.875rem; }
 form label.agree input { width: 18px; height: 18px; min-height: 0; flex: none; margin: 2px 0 0; padding: 0; accent-color: var(--leaf); }
-.tag.live { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--leaf); font-size: 0.75rem; font-weight: 600; }
 
 /* Market */
 .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -219,8 +245,6 @@ form label.agree input { width: 18px; height: 18px; min-height: 0; flex: none; m
 .listings li { display: grid; grid-template-columns: minmax(180px, 2fr) 1fr 1fr 1fr minmax(160px, auto); align-items: center; gap: 12px; padding: 12px; border-radius: 12px; background: var(--well); }
 .listings li > span:not(.cell) { display: grid; font-size: 0.9375rem; }
 .listings li small { display: block; color: var(--muted); font-size: 0.75rem; }
-.quick { display: none; gap: 16px; margin-top: 8px; }
-.quick a { color: var(--leaf); font-weight: 500; }
 @media (max-width: 1100px) { .listings li { grid-template-columns: repeat(3, minmax(0, 1fr)); } .listings li .cell, .listings li button { grid-column: 1 / -1; } }
 
 /* Tables */
@@ -274,6 +298,8 @@ article { display: grid; gap: 10px; align-content: start; justify-items: start; 
 
 .foot-links { display: none; justify-content: center; gap: 24px; padding: 16px 16px 40px; }
 .foot-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
+.more-links { display: none; gap: 16px; margin-top: 8px; }
+.more-links a { color: var(--leaf); font-weight: 500; }
 
 /* TradingView frames declare no colour scheme: without this a dark page backs them with white. */
 .tradingview-widget-container iframe { color-scheme: light; }
@@ -299,7 +325,7 @@ article { display: grid; gap: 10px; align-content: start; justify-items: start; 
   .currency .drop-text { display: none; }
   .header .add-money { display: none; }
   .side nav a[href='#/markets'], .side nav a[href='#/bills'] { display: none; }
-  .quick { display: flex; }
+  .more-links { display: flex; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .account-menu summary > span { display: none; }
   button, input, select, .open, .account-menu summary, .menu li, .menu a { min-height: 44px; }
@@ -334,10 +360,14 @@ article { display: grid; gap: 10px; align-content: start; justify-items: start; 
 .ticket .box, .panel .panel, .ticket .panel, article, .status p, .more-info > summary { border-radius: 12px; }
 .open, .switch.wide, .switch button, .ranges button, .quick button { border-radius: 8px; }
 .coin { border-radius: 50%; }
-.amount:focus-within { border-radius: 8px; }
 .amount input { border-radius: 0; }
 .funds tr td:first-child { border-radius: 8px 0 0 8px; }
 .funds tr td:last-child { border-radius: 0 8px 8px 0; }
 .funds th:first-child, .funds td:first-child { padding-left: 12px; }
 .funds th:last-child, .funds td:last-child { padding-right: 12px; }
 .funds tr[aria-current] td:first-child { box-shadow: none; }
+
+/* No outlines on fields: the one being typed in is tinted instead. */
+input:not([type='checkbox']):focus-visible, textarea:focus-visible { outline: none; background: var(--tint); }
+.amount input:focus-visible { background: transparent; }
+.ticket .box:has(.amount input:focus), .swap-card .well:has(input:focus) { background: var(--tint); }

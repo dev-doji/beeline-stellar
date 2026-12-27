@@ -107,7 +107,7 @@ export function Listings(shared) {
       <header>
         <h1>Market</h1>
         <p className="lead">Put your fund units up at your own price, or buy what someone else is selling. Ownership moves the moment it is paid.</p>
-        <p className="quick"><a href="#/markets">All stock funds</a><a href="#/bills">Treasury bills</a></p>
+        <p className="more-links"><a href="#/markets">All stock funds</a><a href="#/bills">Treasury bills</a></p>
       </header>
       <StartBox {...shared} />
       {wallet && (

@@ -36,21 +36,7 @@ export async function readBill(code) {
     bids,
     buyers: bids.reduce((sum, b) => sum + b.usdc, 0),
     change: price && first ? (price / Number(first.close) - 1) * 100 : null,
+    history: weeks._embedded.records.map((r) => ({ time: Number(r.timestamp), price: Number(r.avg) })),
     holders: asset._embedded.records[0]?.accounts.authorized ?? null
   }
-}
-
-/** Sell `dollars` worth into the offers that are there: what comes back, and what could not be sold. */
-export function sellNow(bill_, dollars) {
-  let units = dollars / bill_.price
-  let got = 0
-  for (const { price, usdc: room } of bill_.bids) {
-    const take = Math.min(units, room / price)
-    got += take * price
-    units -= take
-    if (units <= 1e-9) break
-  }
-  const unsold = units * bill_.price
-  const sold = dollars - unsold
-  return { got, unsold, cost: sold > 0 ? (1 - got / sold) * 100 : 0 }
 }
