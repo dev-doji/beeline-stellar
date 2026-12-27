@@ -154,7 +154,7 @@ export function Borrow(shared) {
           {wallet && (
             <section className="panel deal-ticket" aria-labelledby="borrow-title">
               <h2 id="borrow-title">2. Borrow against {titleOf(code)}</h2>
-              <BorrowBox key={code} code={code} share={share} setShare={setShare} {...shared} />
+              <BorrowBox {...shared} key={code} code={code} share={share} setShare={setShare} />
             </section>
           )}
         </div>

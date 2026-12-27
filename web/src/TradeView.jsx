@@ -108,7 +108,7 @@ export function TradeView({ asset, tab, ...shared }) {
             {view === 'transfer' && <TransferForm asset={asset} title={title} {...shared} />}
             {view === 'borrow' && (
               <>
-                <BorrowBox code={asset.code} share={share} setShare={setShare} {...shared} />
+                <BorrowBox {...shared} code={asset.code} share={share} setShare={setShare} />
                 <p className="note">Repay and see your loans on the <a href="#/borrow">Borrow page</a>.</p>
               </>
             )}

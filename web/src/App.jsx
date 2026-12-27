@@ -109,7 +109,7 @@ export function App() {
           </div>
           {route.page === 'portfolio' && <Summary {...shared} />}
           <SaleCard {...shared} />
-          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page code={route.code} {...shared} />}
+          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page {...shared} {...(route.page === 'bills' && { code: route.code })} />}
       </main>
       <footer className="foot-links">
         <a href="/#how">How it works</a>
