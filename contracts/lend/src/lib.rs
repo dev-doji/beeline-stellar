@@ -6,9 +6,12 @@
 //!
 //! Who pays whom:
 //!  - a borrower pays a one-off fee when borrowing, then interest for as long as they owe;
+//!  - a borrower also chooses how long to borrow for. The longer the term, the higher the extra
+//!    rate, which is charged for the whole term at once and is not given back for repaying early;
 //!  - lenders get the interest, less the share kept as reserves;
 //!  - reserves cover losses first, and what is left is Beeline's to collect;
-//!  - if a loan gets too big for its collateral, anyone may repay it and take collateral worth a
+//!  - if a loan gets too big for its collateral, or is still owed after its term and a few days'
+//!    grace, anyone may repay it and take collateral worth a
 //!    little more than they paid. Beeline takes a part of that margin in USDC.
 #![no_std]
 
@@ -29,6 +32,8 @@ const UNIT: i128 = 10_000_000;
 /// The most any single amount may be, which keeps every product well inside i128.
 const MAX: i128 = 1_000_000_000_000 * UNIT;
 const DAY: u32 = 17_280;
+/// How long after its due date a loan is left alone, in seconds.
+const GRACE: u64 = 3 * 24 * 60 * 60;
 
 /// SEP-40 types.
 #[contracttype]
@@ -49,6 +54,15 @@ pub struct PriceData {
 pub trait Feed {
     fn lastprice(env: Env, asset: Asset) -> Option<PriceData>;
     fn decimals(env: Env) -> u32;
+}
+
+/// A length of loan on offer.
+#[contracttype]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Term {
+    pub days: u32,
+    /// Yearly interest on top of the pool's rate, charged for the whole term when borrowing.
+    pub extra: u32,
 }
 
 /// Every rate and share is in basis points (1/100 of a percent).
@@ -77,6 +91,7 @@ pub struct Config {
     pub price_max_age: u64,
     pub min_supply: i128,
     pub min_borrow: i128,
+    pub terms: Vec<Term>,
 }
 
 #[contracttype]
@@ -106,6 +121,8 @@ struct Totals {
 struct Loan {
     collateral: i128,
     scaled_debt: i128,
+    /// When it must be repaid by. Zero if nothing is owed.
+    due: u64,
 }
 
 #[contracttype]
@@ -129,10 +146,12 @@ pub struct Position {
     pub debt: i128,
     /// Zero if there is no usable price.
     pub price: i128,
-    /// How much more can be borrowed now, before the fee.
+    /// How much more can be borrowed now, before the fee and the term's interest.
     pub can_borrow: i128,
     /// The loan can be closed if the price falls below this.
     pub close_price: i128,
+    /// When the loan must be repaid by. Zero if nothing is owed.
+    pub due: u64,
 }
 
 #[contracttype]
@@ -156,6 +175,8 @@ pub enum Error {
     NotEnoughCash = 6,
     NothingThere = 7,
     Healthy = 8,
+    BadTerm = 9,
+    Overdue = 10,
 }
 
 #[contractevent]
@@ -185,6 +206,10 @@ impl Lend {
             && c.liquidation_fee <= c.bonus;
         let small_ok = c.min_supply > 0 && c.min_borrow > 0 && c.price_max_age > 0;
         if !(rates_ok && fees_ok && small_ok) {
+            panic_with_error!(&env, Error::BadConfig);
+        }
+        let terms_ok = !c.terms.is_empty() && c.terms.iter().all(|t| t.days > 0 && t.days <= 365 && t.extra <= 5_000);
+        if !terms_ok {
             panic_with_error!(&env, Error::BadConfig);
         }
         for item in collaterals.iter() {
@@ -245,9 +270,10 @@ impl Lend {
         amount
     }
 
-    /// Put up `collateral` and borrow `amount` of USDC. Either may be zero: add collateral to a
-    /// loan, or borrow more against what is already there.
-    pub fn borrow(env: Env, who: Address, asset: Address, collateral: i128, amount: i128) {
+    /// Put up `collateral` and borrow `amount` of USDC for `days`. Either may be zero: add
+    /// collateral to a loan, or borrow more against what is already there. Borrowing more starts
+    /// the chosen term again for the whole loan, and the term's interest is charged on all of it.
+    pub fn borrow(env: Env, who: Address, asset: Address, collateral: i128, amount: i128, days: u32) {
         who.require_auth();
         let cfg = config(&env);
         let terms = terms(&env, &asset);
@@ -267,12 +293,19 @@ impl Lend {
                 panic_with_error!(&env, Error::NotEnoughCash);
             }
             let price = price(&env, &cfg, &asset).unwrap_or_else(|| panic_with_error!(&env, Error::NoPrice));
+            let term = cfg.terms.iter().find(|term| term.days == days).unwrap_or_else(|| panic_with_error!(&env, Error::BadTerm));
+            if overdue(&env, &loan) {
+                panic_with_error!(&env, Error::Overdue);
+            }
             let fee = up(amount * cfg.borrow_fee as i128, BPS);
-            let added = up((amount + fee) * SCALE, t.index);
+            // The term's interest is shared like other interest: part to reserves, the rest to lenders.
+            let interest = up((owed(&loan, &t) + amount) * term.extra as i128 * days as i128, BPS * 365);
+            let added = up((amount + fee + interest) * SCALE, t.index);
+            loan.due = env.ledger().timestamp() + days as u64 * 24 * 60 * 60;
             loan.scaled_debt += added;
             t.scaled_debt += added;
             t.cash -= amount;
-            t.reserves += fee;
+            t.reserves += fee + interest * cfg.reserve_share as i128 / BPS;
             if owed(&loan, &t) > value(loan.collateral, price) * terms.max_loan as i128 / BPS {
                 panic_with_error!(&env, Error::TooMuch);
             }
@@ -307,6 +340,7 @@ impl Lend {
         let back = if paid == debt {
             t.scaled_debt -= loan.scaled_debt;
             loan.scaled_debt = 0;
+            loan.due = 0;
             core::mem::take(&mut loan.collateral)
         } else {
             let less = paid * SCALE / t.index;
@@ -349,7 +383,7 @@ impl Lend {
         moved(&env, &who, "takeback", amount);
     }
 
-    /// Close a loan that has passed its limit. The caller repays it and receives collateral worth
+    /// Close a loan that has passed its limit, or is still owed after its due date and grace. The caller repays it and receives collateral worth
     /// the debt plus the bonus; what is left stays with the borrower. If the collateral is worth
     /// less than that, the caller pays less and the shortfall comes out of reserves.
     ///
@@ -363,7 +397,7 @@ impl Lend {
         let debt = owed(&loan, &t);
         let price = price(&env, &cfg, &asset).unwrap_or_else(|| panic_with_error!(&env, Error::NoPrice));
         let worth = value(loan.collateral, price);
-        if debt == 0 || debt <= worth * terms.limit as i128 / BPS {
+        if debt == 0 || (debt <= worth * terms.limit as i128 / BPS && !overdue(&env, &loan)) {
             panic_with_error!(&env, Error::Healthy);
         }
         let wanted = up(debt * (BPS + cfg.bonus as i128), BPS);
@@ -381,6 +415,7 @@ impl Lend {
         // The whole loan is gone, whether or not all of it was paid.
         t.scaled_debt -= loan.scaled_debt;
         loan.scaled_debt = 0;
+        loan.due = 0;
         t.cash += repaid + fee;
         t.reserves += fee;
         // A shortfall is met from reserves; lenders only lose what reserves cannot cover.
@@ -445,7 +480,7 @@ impl Lend {
         } else {
             up(debt * BPS / terms.limit as i128 * UNIT, loan.collateral)
         };
-        Position { collateral: loan.collateral, debt, price, can_borrow, close_price }
+        Position { collateral: loan.collateral, debt, price, can_borrow, close_price, due: loan.due }
     }
 
     pub fn settings(env: Env) -> (Config, Vec<Collateral>) {
@@ -462,6 +497,10 @@ fn terms(env: &Env, asset: &Address) -> Collateral {
     all.iter()
         .find(|c| &c.asset == asset)
         .unwrap_or_else(|| panic_with_error!(env, Error::UnknownAsset))
+}
+
+fn overdue(env: &Env, loan: &Loan) -> bool {
+    loan.due > 0 && env.ledger().timestamp() > loan.due + GRACE
 }
 
 fn check_amount(env: &Env, amount: i128) {
@@ -553,7 +592,8 @@ fn save_shares(env: &Env, who: &Address, shares: i128) {
 fn save_loan(env: &Env, who: &Address, asset: &Address, loan: &Loan) {
     let key = Key::Loan(who.clone(), asset.clone());
     env.storage().persistent().set(&key, loan);
-    env.storage().persistent().extend_ttl(&key, DAY * 30, DAY * 60);
+    // Long enough for the longest term and its grace.
+    env.storage().persistent().extend_ttl(&key, DAY * 100, DAY * 120);
 }
 
 fn save_totals(env: &Env, t: &Totals) {

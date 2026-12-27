@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toUnits } from '../../shared/testnet.js'
 import { useLocal } from './currency.js'
 import { WORST, balances, issuerValue, mainWallet, quote, send, swap } from './mainnet.js'
+import { realReceipt } from './notify.jsx'
 import { Field, Pill, Tabs, dollars, trim } from './parts.jsx'
 import { Coin } from './ui.jsx'
 
@@ -36,7 +37,6 @@ function Swap({ code, side, held, refresh }) {
   const [agreed, setAgreed] = useState(false)
   const [order, setOrder] = useState(null)
   const [problem, setProblem] = useState('')
-  const [done, setDone] = useState(null)
   const [busy, setBusy] = useState(false)
   const signing = useRef(false)
   const local = useLocal()
@@ -72,7 +72,6 @@ function Swap({ code, side, held, refresh }) {
 
   const type = (value) => {
     setAmount(value)
-    setDone(null)
   }
   const confirm = async (event) => {
     event.preventDefault()
@@ -83,7 +82,7 @@ function Swap({ code, side, held, refresh }) {
     try {
       const hash = await swap({ wallet: await mainWallet(), order: current })
       type('')
-      setDone(hash)
+      realReceipt('Done. It is in your wallet.', receipt(hash))
       refresh()
     } catch (error) {
       setProblem(error.message)
@@ -121,7 +120,6 @@ function Swap({ code, side, held, refresh }) {
       )}
       {current && !current.fair && <p className="problem" role="alert">This price is {show(current.worse * 100, 1)}% worse than the issuer's value. Beeline stops at {WORST * 100}%. Try a smaller amount.</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
-      {done && <p className="success" role="status">Done. It is in your wallet. <a href={receipt(done)} target="_blank" rel="noreferrer">View receipt</a></p>}
       <label className="agree">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
         <span>This is my own money. Beeline is not audited. I may hold this under <a href="https://support.etherfuse.com/articles/3574756725-where-stablebonds-are-available" target="_blank" rel="noreferrer">Etherfuse's country rules</a>, and Etherfuse can take it back.</span>
@@ -137,7 +135,6 @@ function Send({ code, held, refresh }) {
   const [sure, setSure] = useState(false)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
-  const [done, setDone] = useState(null)
   const typed = amount.trim()
   const address = to.trim()
   const ready = typed && address.length === 56
@@ -152,7 +149,7 @@ function Send({ code, held, refresh }) {
       setAmount('')
       setTo('')
       setSure(false)
-      setDone(hash)
+      realReceipt('Sent.', receipt(hash))
       refresh()
     } catch (error) {
       setProblem(error.message)
@@ -163,7 +160,7 @@ function Send({ code, held, refresh }) {
 
   return (
     <form className="trade-box" onSubmit={confirm}>
-      <Field id="bill-send" label="You send" value={amount} onChange={(v) => { setAmount(v); setDone(null) }} token={token(code)}
+      <Field id="bill-send" label="You send" value={amount} onChange={setAmount} token={token(code)}
         hint={held ? `Available: ${held[code]} ${code}` : ''} onMax={held && Number(held[code]) > 0 ? () => setAmount(trim(held[code])) : undefined} />
       <div className="well">
         <label className="ask" htmlFor="bill-to">To this Stellar address</label>
@@ -171,7 +168,6 @@ function Send({ code, held, refresh }) {
           onChange={(e) => { setTo(e.target.value); setSure(false) }} />
       </div>
       {problem && <p className="problem" role="alert">{problem}</p>}
-      {done && <p className="success" role="status">Sent. <a href={receipt(done)} target="_blank" rel="noreferrer">View receipt</a></p>}
       <label className="agree">
         <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
         <span>I checked the address. This sends real bills and cannot be undone.</span>

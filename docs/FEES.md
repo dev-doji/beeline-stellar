@@ -9,6 +9,7 @@ earned real money. The yearly figures are worked examples, not forecasts.
 |---|---|---|---|---|
 | Borrowing fee | 0.5% of each loan, once | Borrower | Beeline | Yes |
 | Interest | 3% a year when the pool is idle, 10% at 80% lent, 60% at 100% | Borrower | 85% lenders, 15% Beeline | Yes |
+| Term interest | 1% a year for 15 days, 3% for 30, 6% for 90, on top, charged when borrowing | Borrower | 85% lenders, 15% Beeline | Yes |
 | Closing a bad loan | 2% of the debt, out of the closer's 8% margin | Closer (from the borrower's collateral) | Beeline | Yes |
 | Trading | 0.25% suggested | Buyer or seller | Beeline | **No** |
 

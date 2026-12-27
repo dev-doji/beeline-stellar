@@ -48,6 +48,8 @@ fn world() -> World {
         price_max_age: 3_600,
         min_supply: UNIT,
         min_borrow: UNIT,
+        // No extra interest on the 30 days most tests use, so their sums stay simple.
+        terms: vec![&env, Term { days: 30, extra: 0 }, Term { days: 15, extra: 100 }, Term { days: 90, extra: 600 }],
     };
     let collaterals = vec![&env, Collateral { asset: fund.clone(), max_loan: 5_000, limit: 6_500 }];
     let pool = LendClient::new(&env, &env.register(Lend, (config, collaterals)));
@@ -81,7 +83,10 @@ impl World {
         self.pool.position(&self.borrower, &self.fund.address)
     }
     fn borrow(&self, collateral: i128, amount: i128) -> bool {
-        self.pool.try_borrow(&self.borrower, &self.fund.address, &collateral, &amount).is_ok()
+        self.borrow_for(collateral, amount, 30)
+    }
+    fn borrow_for(&self, collateral: i128, amount: i128, days: u32) -> bool {
+        self.pool.try_borrow(&self.borrower, &self.fund.address, &collateral, &amount, &days).is_ok()
     }
     /// The pool's books match the money it really holds.
     fn check(&self) {
@@ -244,5 +249,71 @@ fn whoever_closes_a_loan_never_pays_more_than_they_offered() {
     w.set_price(usd(12));
     assert!(w.pool.try_liquidate(&w.closer, &w.borrower, &w.fund.address, &usd(100)).is_err());
     w.pool.liquidate(&w.closer, &w.borrower, &w.fund.address, &usd(900));
+    w.check();
+}
+
+#[test]
+fn a_longer_term_costs_more_and_lenders_get_their_share() {
+    let cost = |days| {
+        let w = world();
+        w.pool.supply(&w.lender, &usd(1_000));
+        assert!(w.borrow_for(usd(100), usd(500), days));
+        assert_eq!(w.position().due, START + days as u64 * 86_400);
+        w.check();
+        (w.position().debt - usd(500), w.pool.pool().lenders - usd(1_000))
+    };
+    let fee = usd(5) / 2; // 0.5% of $500
+    let (short, _) = cost(15);
+    let (long, to_lenders) = cost(90);
+    assert_eq!(short, fee + up(usd(500) * 100 * 15, BPS * 365));
+    assert_eq!(long, fee + up(usd(500) * 600 * 90, BPS * 365));
+    assert!(long > short);
+    assert!((to_lenders - (long - fee) * 85 / 100).abs() <= 2);
+}
+
+#[test]
+fn only_the_terms_on_offer_can_be_chosen() {
+    let w = world();
+    w.pool.supply(&w.lender, &usd(1_000));
+    assert!(!w.borrow_for(usd(100), usd(100), 45));
+    assert!(!w.borrow_for(usd(100), usd(100), 0));
+    assert!(w.borrow_for(usd(100), 0, 0), "adding collateral needs no term");
+    assert_eq!(w.position().due, 0);
+}
+
+#[test]
+fn a_loan_left_past_its_date_can_be_closed_even_though_it_is_well_covered() {
+    let w = world();
+    w.pool.supply(&w.lender, &usd(1_000));
+    assert!(w.borrow_for(usd(100), usd(200), 15));
+    let due = w.position().due;
+    w.later(due + GRACE - START);
+    assert!(w.pool.try_liquidate(&w.closer, &w.borrower, &w.fund.address, &usd(5_000)).is_err(), "grace");
+    w.later(1);
+    assert!(!w.borrow(0, usd(10)), "an overdue loan cannot grow");
+    let debt = w.position().debt;
+    w.pool.liquidate(&w.closer, &w.borrower, &w.fund.address, &usd(5_000));
+    let left = w.position();
+    assert_eq!((left.debt, left.due), (0, 0));
+    let taken = w.fund.balance(&w.closer) * usd(20) / UNIT;
+    assert!((taken - debt * 108 / 100).abs() < 1_000, "8% more than the debt, no more");
+    assert!(left.collateral > usd(80), "the rest stays with the borrower");
+    w.check();
+}
+
+#[test]
+fn borrowing_more_restarts_the_term_and_repaying_ends_it() {
+    let w = world();
+    w.pool.supply(&w.lender, &usd(1_000));
+    assert!(w.borrow_for(usd(100), usd(200), 15));
+    w.later(10 * 86_400);
+    assert!(w.borrow_for(0, usd(1), 90));
+    assert_eq!(w.position().due, w.env.ledger().timestamp() + 90 * 86_400);
+    let debt = w.position().debt;
+    assert!(debt > usd(204), "the 90 days are charged on all that is owed");
+    w.pool.repay(&w.borrower, &w.fund.address, &usd(100));
+    assert!(w.position().due > 0);
+    w.pool.repay(&w.borrower, &w.fund.address, &usd(200));
+    assert_eq!(w.position().due, 0);
     w.check();
 }

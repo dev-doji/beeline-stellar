@@ -44,7 +44,9 @@ const config = {
   liquidation_fee: 200,
   price_max_age: 30n * 24n * 3600n,
   min_supply: UNIT,
-  min_borrow: UNIT
+  min_borrow: UNIT,
+  // How long a loan can run, and the extra yearly rate each length costs. web/src/lending.js has the same.
+  terms: [{ days: 15, extra: 100 }, { days: 30, extra: 300 }, { days: 90, extra: 600 }]
 }
 const collaterals = market.assets.map(({ contract }) => ({ asset: contract, max_loan: 5000, limit: 6500 }))
 const lend = await deploy(wasm, { config, collaterals }, signer)
@@ -52,11 +54,7 @@ const lend = await deploy(wasm, { config, collaterals }, signer)
 for (const { contract } of market.assets) await call(market.gate, 'admit', { asset: contract, who: lend }, signer)
 
 await submit(signer, [Operation.changeTrust({ asset: USDC })])
-// Move our own money out of an earlier pool, if there is one.
-if (market.lend) {
-  const [shares] = await read(market.lend, 'lent', { who: signer.address })
-  if (shares > 0n) await call(market.lend, 'withdraw', { who: signer.address, shares }, signer)
-}
+// An earlier pool keeps its money, so an app that still points at it keeps working.
 while ((await holdings(signer.address, market)).usdc < SEED) await sendTestUsdc(signer.address)
 await call(lend, 'supply', { who: signer.address, amount: SEED }, signer)
 

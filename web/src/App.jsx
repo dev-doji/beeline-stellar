@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { txLink } from '../../shared/testnet.js'
+import { ToastContainer, toast } from 'react-toastify'
 import { Markets } from './Markets.jsx'
 import { Bills } from './Bills.jsx'
 import { Borrow } from './Borrow.jsx'
@@ -11,6 +11,7 @@ import { Summary } from './Summary.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { SaleCard } from './SaleCard.jsx'
 import { useAutoSale } from './sale.js'
+import { working } from './notify.jsx'
 import { TradeView } from './TradeView.jsx'
 import { market, useMarket, useNow } from './useMarket.js'
 import { connectWallet, getTestMoney, isReady, openAccount, reconnectWallet } from './wallet.js'
@@ -44,7 +45,6 @@ function useRoute() {
 export function App() {
   const [wallet, setWallet] = useState(null)
   const [busy, setBusy] = useState('')
-  const [notice, setNotice] = useState(null)
   const { state, account, offline, refresh } = useMarket(wallet?.address)
   const now = useNow(state?.clockGap)
   const latest = useRef(refresh) // opening an account changes what to refresh while the action still runs
@@ -59,20 +59,31 @@ export function App() {
    * `done` is the message, or a function that makes it from the result. */
   const run = useCallback(async (doing, action, done) => {
     setBusy(doing)
-    setNotice(null)
+    const notice = working(doing)
+    let finish
     try {
-      const result = await action(setBusy)
-      setNotice({ text: typeof done === 'function' ? done(result) : done, hash: result?.hash })
+      const result = await action((next) => {
+        setBusy(next)
+        notice.progress(next)
+      })
+      const text = typeof done === 'function' ? done(result) : done
+      finish = () => notice.done(text, result?.hash)
       return true
     } catch (error) {
       console.error(error)
-      setNotice({ text: plain(error), failed: true })
+      finish = () => notice.failed(plain(error))
       return false
     } finally {
-      await latest.current()
+      await latest.current().catch(console.error)
+      finish()
       setBusy('')
     }
   }, [])
+
+  useEffect(() => {
+    if (offline) toast.error("Can't reach the market right now. Trying again…", { toastId: 'offline', autoClose: false })
+    else toast.dismiss('offline')
+  }, [offline])
 
   /** One tap: a real testnet account with test money in it. Coming back opens the same one. */
   const start = () => run('Opening your account…', async (report) => {
@@ -98,15 +109,6 @@ export function App() {
       <div className="content">
       <Header real={route.page === 'bills'} wallet={wallet} setWallet={setWallet} start={start} connect={connect} getMoney={getMoney} busy={Boolean(busy)} />
       <main>
-          <div className="status" role="status" aria-live="polite">
-            {busy && <p className="working">{busy}</p>}
-            {!busy && notice && (
-              <p className={notice.failed ? 'failed' : 'done'}>
-                {notice.text} {notice.hash && <a href={txLink(notice.hash)} target="_blank" rel="noreferrer">View receipt</a>}
-              </p>
-            )}
-            {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
-          </div>
           {route.page === 'portfolio' && <Summary {...shared} />}
           <SaleCard {...shared} />
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page {...shared} {...(route.page === 'bills' && { code: route.code })} />}
@@ -116,6 +118,7 @@ export function App() {
         <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">For developers</a>
       </footer>
       </div>
+      <ToastContainer position="top-right" limit={3} newestOnTop aria-label="Notifications" />
     </div>
   )
 }

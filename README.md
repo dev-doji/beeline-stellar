@@ -25,7 +25,7 @@ On [usebeeline.xyz/trade](https://usebeeline.xyz/trade/), with nothing installed
 
 1. **Start free.** Wait for the test money.
 2. **Stocks:** tap a fund and buy $100 of it.
-3. **Borrow:** lock some US 500, borrow dollars, then repay.
+3. **Borrow:** lock some US 500, choose 15, 30 or 90 days, borrow dollars, then repay.
 4. **Earn:** lend some dollars, then take them out.
 5. **Market:** list a few units just under the cheapest listing, or buy someone's listing.
 6. **Transfer:** on a fund's page, send some units to another Stellar address that already holds that fund.
@@ -51,6 +51,7 @@ If buyers can't take a whole US 500 sale at a fair price, the sale goes into an 
 `contracts/lend` is one pool of USDC.
 
 - Borrow up to **50%** of your collateral's value. The loan can be closed once the debt passes **65%**, by anyone, who receives collateral worth 8% more than the debt. The rest stays with the borrower.
+- A loan runs for **15, 30 or 90 days**. The longer term costs more: 1%, 3% or 6% a year on top of the pool's rate, charged for the whole term when you borrow and not returned for repaying early. Borrowing more restarts the chosen term for the whole loan. A loan still unpaid 3 days after its date can be closed like one past its limit, even if it is well covered.
 - The borrowing rate is 3% a year when nothing is lent, 10% when 80% of the pool is lent, and rises steeply to 60% after that, so lenders can get out.
 - Lenders receive 85% of the interest. The other 15% is kept as reserves, which take losses before lenders do.
 - Without a fresh price nothing new is lent, but loans can still be repaid.
@@ -124,7 +125,7 @@ This also needs [Rust](https://rustup.rs) and Python 3. The first run compiles e
 | Contract rules | Every function and every refusal, including each price check |
 | Bills | Never sold without the money to pay it, paid only from its date, no one pays more than they signed for |
 | Real-money guard | A price far from fair value is never sent to the wallet |
-| Lending | Interest, fees, repaying, closing bad loans, losses, stale prices and who may act |
+| Lending | Loan terms and overdue loans, interest, fees, repaying, closing bad loans, losses, stale prices and who may act |
 | Random rounds | Nobody trades outside their limit, and the contract never owes more than it holds |
 | Cross-check | Rust, JavaScript and a separate Python model agree exactly on 1,500 rounds |
 
@@ -145,7 +146,7 @@ The new contract IDs go into `deployments/testnet.json`, which the app and the d
 | Contract | ID |
 |---|---|
 | Exit rounds (tSPXU) | [`CAK232SUDL2ZTCO3FX5BFZVDQXQTOISY7X3Z7XW47K4MI2M5OTZR7NEU`](https://stellar.expert/explorer/testnet/contract/CAK232SUDL2ZTCO3FX5BFZVDQXQTOISY7X3Z7XW47K4MI2M5OTZR7NEU) |
-| Lending pool | [`CCY5PICBAEKQI7IDIBTIXEAQQPLGDRDQAWNBXJSZRE3BCIBUO4TQ54OR`](https://stellar.expert/explorer/testnet/contract/CCY5PICBAEKQI7IDIBTIXEAQQPLGDRDQAWNBXJSZRE3BCIBUO4TQ54OR) |
+| Lending pool | [`CDVXTWTXPI7D3RVJWCAILUL43GTEQPK2UZA6BGBNO6IMUIR7PMPAPTID`](https://stellar.expert/explorer/testnet/contract/CDVXTWTXPI7D3RVJWCAILUL43GTEQPK2UZA6BGBNO6IMUIR7PMPAPTID) |
 | Approval desk (stand-in) | [`CC3JASJHPPTRBM3EVT2U6QYTJQ3IX2EI4YJMWBVJF7MNL55PX5DAQZG4`](https://stellar.expert/explorer/testnet/contract/CC3JASJHPPTRBM3EVT2U6QYTJQ3IX2EI4YJMWBVJF7MNL55PX5DAQZG4) |
 | Price feed (stand-in) | [`CBVLITLWZXJS5JUQ65QD7IOBCBLOG7MMAW7PGY3IPJF42TOJUQI4GYYS`](https://stellar.expert/explorer/testnet/contract/CBVLITLWZXJS5JUQ65QD7IOBCBLOG7MMAW7PGY3IPJF42TOJUQI4GYYS) |
 | tSPXU (stand-in) | [`CC6RDVMUW3GIKKDBKNZDY3BBVIIVD7MP6VQIW6TJTIFYSQBUMMG7BOP2`](https://stellar.expert/explorer/testnet/contract/CC6RDVMUW3GIKKDBKNZDY3BBVIIVD7MP6VQIW6TJTIFYSQBUMMG7BOP2) |
