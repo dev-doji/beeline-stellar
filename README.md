@@ -101,7 +101,7 @@ The demo covers trading and exit rounds, not lending. It takes about six minutes
 npm run dev
 ```
 
-Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet.
+Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet. Your wallet then asks you to approve each step: adding test money, buying, selling, borrowing and transferring. **Connect wallet** is at the top of the app.
 
 - **Borrow and Earn:** buy some of a fund first, then borrow against it. Lend from **Earn**.
 - **Trade now:** tap a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.

@@ -96,7 +96,7 @@ export function App() {
     <div className="shell">
       <Sidebar route={route} />
       <div className="content">
-      <Header real={route.page === 'bills'} wallet={wallet} setWallet={setWallet} start={start} getMoney={getMoney} busy={Boolean(busy)} />
+      <Header real={route.page === 'bills'} wallet={wallet} setWallet={setWallet} start={start} connect={connect} getMoney={getMoney} busy={Boolean(busy)} />
       <main>
           <div className="status" role="status" aria-live="polite">
             {busy && <p className="working">{busy}</p>}

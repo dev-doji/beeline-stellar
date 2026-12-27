@@ -9,7 +9,7 @@ const OPTIONS = Object.entries(CURRENCIES).map(([value, [label]]) => ({ value, l
 const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 
 /** The bar across the top: how amounts are shown, adding money, and who is signed in. */
-export function Header({ real, wallet, setWallet, start, getMoney, busy }) {
+export function Header({ real, wallet, setWallet, start, connect, getMoney, busy }) {
   const [theme, toggleTheme] = useTheme()
   const currency = useCurrency()
   const signOut = () => {
@@ -35,12 +35,16 @@ export function Header({ real, wallet, setWallet, start, getMoney, busy }) {
               <div className="menu" tabIndex={-1} onClick={(e) => e.currentTarget.parentElement.removeAttribute('open')}>
                 <p>{short(wallet.address)}</p>
                 <a href="#/portfolio">Account details</a>
+                {wallet.local && !real && <button type="button" disabled={busy} onClick={connect}>Connect my Stellar wallet</button>}
                 <button type="button" disabled={busy} onClick={signOut}>Sign out</button>
               </div>
             </details>
           </>
         ) : (
-          <button type="button" className="primary" disabled={busy} onClick={start}>{hasAccount() ? 'Continue' : 'Start free'}</button>
+          <>
+            {!real && <button type="button" className="link header-connect" disabled={busy} onClick={connect}>Connect wallet</button>}
+            <button type="button" className="primary" disabled={busy} onClick={start}>{hasAccount() ? 'Continue' : 'Start free'}</button>
+          </>
         )}
       </div>
     </header>
