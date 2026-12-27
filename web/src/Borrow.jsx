@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { format, toUnits } from '../../shared/testnet.js'
+import { decimal, format, toUnits } from '../../shared/testnet.js'
 import { titleOf } from './assets.js'
 import { useLocal } from './currency.js'
 import { listed } from './Listings.jsx'
 import { MAX_BPS, borrow, percent, plan, repay } from './lending.js'
 import { money } from './Markets.jsx'
+import { Field, Pill } from './parts.jsx'
 import { StartBox } from './StartBox.jsx'
 import { Coin } from './ui.jsx'
 import { market } from './useMarket.js'
@@ -19,46 +20,77 @@ const amountOf = (text) => {
   }
 }
 
-/** Get cash against a fund you own, without selling it. */
-export function Borrow(shared) {
-  const { state, account, wallet, busy, run } = shared
-  const local = useLocal()
-  const [picked, setCode] = useState('')
+/** The most this choice allows against everything held of one fund, in dollar units. */
+function limitOf({ state, account }, code, share) {
+  const each = state?.quotes[code]?.value
+  const loan = account?.loans?.[code]
+  // Units put up for sale on the Market page cannot also be locked.
+  const free = (account?.assets[code]?.units ?? 0n) - listed(account, code)
+  const most = each ? ((free + (loan?.collateral ?? 0n)) * each / 10_000_000n) * share / 10_000n - (loan?.debt ?? 0n) : 0n
+  return most > 0n ? (most * 10_000n) / 10_050n : 0n
+}
+
+/** Borrow dollars against one fund. Used on the Borrow page and on each fund's own page. */
+export function BorrowBox({ code, share, setShare, state, account, wallet, busy, run }) {
   const [text, setText] = useState('')
-  const [share, setShare] = useState(3500n)
-  // Until the user picks, start on the fund they hold the most of.
-  const worthHeld = (a) => (account?.assets[a.code].units ?? 0n) * (state?.quotes[a.code]?.value ?? 0n)
-  const code = picked || market.assets.reduce((best, a) => (worthHeld(a) > worthHeld(best) ? a : best)).code
   const asset = market.assets.find((a) => a.code === code)
   const price = state?.quotes[code]?.value
   const loan = account?.loans?.[code]
-  // Units put up for sale on the Market page cannot also be locked.
-  const free = (of) => (account?.assets[of]?.units ?? 0n) - listed(account, of)
-  const held = free(code)
+  const held = (account?.assets[code]?.units ?? 0n) - listed(account, code)
   const amount = amountOf(text)
   const pool = state?.pool
   const terms = amount > 0n && price ? plan({ amount, share, price, loan }) : null
-  // The most this choice allows with everything held of one fund.
-  const limitOf = (of) => {
-    const each = state?.quotes[of]?.value
-    const open = account?.loans?.[of]
-    const most = each ? ((free(of) + (open?.collateral ?? 0n)) * each / 10_000_000n) * share / 10_000n - (open?.debt ?? 0n) : 0n
-    return most > 0n ? (most * 10_000n) / 10_050n : 0n
-  }
-  const limit = limitOf(code)
+  const limit = limitOf({ state, account }, code, share)
   const problem = amount === null ? 'Enter a number, like 100.'
     : !terms ? ''
       : amount < 10_000_000n ? 'The smallest loan is $1.'
-        : terms.lock > held ? (limit >= 10_000_000n ? `With your ${titleOf(code)} this choice allows up to ${money(limit)}.` : `You need some ${titleOf(code)} first. Buy it on the Trade page.`)
+        : terms.lock > held ? (limit >= 10_000_000n ? `With your ${titleOf(code)} this choice allows up to ${money(limit)}.` : `You need some ${titleOf(code)} first.`)
           : pool && amount > pool.cash ? `The pool has ${money(pool.cash)} to lend right now.`
             : ''
-  const loans = market.assets.filter((a) => account?.loans?.[a.code]?.debt > 0n)
-
   const submit = (event) => {
     event.preventDefault()
     run('Borrowing…', () => borrow(wallet, asset, terms.lock, amount), `Done. ${money(amount)} is in your cash.`)
       .then((ok) => ok && setText(''))
   }
+
+  return (
+    <form className="trade-box" onSubmit={submit}>
+      <Field id="borrow-amount" label="You borrow" sign value={text} onChange={setText} token={<Pill coin={<Coin code="USDC" />} label="USDC" />}
+        hint={limit >= 10_000_000n ? `Up to ${money(limit)} against ${format(held)} ${titleOf(code)}` : `No ${titleOf(code)} to borrow against yet`}
+        onMax={limit >= 10_000_000n ? () => setText(decimal(limit - (limit % 100_000n))) : undefined} />
+      <span className="ask">How careful?</span>
+      <div className="choices" role="radiogroup" aria-label="How careful">
+        {CHOICES.map(([name, bps]) => (
+          <button type="button" key={name} role="radio" aria-checked={share === bps} onClick={() => setShare(bps)}>
+            {name}<small>{Number(bps) / 100}% of value</small>
+          </button>
+        ))}
+      </div>
+      <dl className="rows">
+        <div><dt>Interest a year, now</dt><dd>{pool ? percent(pool.borrow_rate) : '—'}</dd></div>
+        <div><dt>One-off fee (0.5%)</dt><dd>{terms && !problem ? money(terms.fee) : '—'}</dd></div>
+        <div><dt>Units locked</dt><dd>{terms && !problem ? format(terms.lock) : '—'}</dd></div>
+        <div><dt>Sold if price falls below</dt><dd>{terms && !problem ? <>{money(terms.sellBelow)} <small>({Math.max(0, Math.round(100 - Number(terms.sellBelow * 1000n / price) / 10))}% down)</small></> : '—'}</dd></div>
+      </dl>
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      <button type="submit" className="primary large full" disabled={busy || !wallet || !terms || Boolean(problem)}>
+        {!wallet ? 'Start free first' : !amount ? 'Enter amount' : 'Borrow'}
+      </button>
+    </form>
+  )
+}
+
+/** Get cash against a fund you own, without selling it. */
+export function Borrow(shared) {
+  const { state, account, wallet, busy, run } = shared
+  const local = useLocal()
+  const [picked, setCode] = useState('')
+  const [share, setShare] = useState(3500n)
+  // Until the user picks, start on the fund they hold the most of.
+  const worthHeld = (a) => (account?.assets[a.code].units ?? 0n) * (state?.quotes[a.code]?.value ?? 0n)
+  const code = picked || market.assets.reduce((best, a) => (worthHeld(a) > worthHeld(best) ? a : best)).code
+  const free = (of) => (account?.assets[of]?.units ?? 0n) - listed(account, of)
+  const loans = market.assets.filter((a) => account?.loans?.[a.code]?.debt > 0n)
 
   return (
     <div className="view">
@@ -96,7 +128,7 @@ export function Borrow(shared) {
                 <li key={a.code}>
                   <button type="button" role="radio" aria-checked={a.code === code} onClick={() => setCode(a.code)}>
                     <span className="cell"><Coin code={a.code} /><span><strong>{titleOf(a.code)}</strong><small>You have {format(free(a.code))} units</small></span></span>
-                    <span className="end"><strong>{limitOf(a.code) >= 10_000_000n ? money(limitOf(a.code)) : '—'}</strong><small>you can borrow</small></span>
+                    <span className="end"><strong>{limitOf(shared, a.code, share) >= 10_000_000n ? money(limitOf(shared, a.code, share)) : '—'}</strong><small>you can borrow</small></span>
                   </button>
                 </li>
               ))}
@@ -120,35 +152,10 @@ export function Borrow(shared) {
         <div className="deal-side">
           <StartBox {...shared} />
           {wallet && (
-            <form className="panel deal-ticket" onSubmit={submit} aria-labelledby="borrow-title">
-              <h2 id="borrow-title">2. Borrow dollars</h2>
-              <div className="well">
-                <label className="ask" htmlFor="borrow-amount">You borrow, against {titleOf(code)}</label>
-                <div className="amount">
-                  <span className="sign">$</span>
-                  <input id="borrow-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={text} onChange={(e) => setText(e.target.value)} />
-                </div>
-                <p className="note">{limit >= 10_000_000n ? `Up to ${money(limit)}` : 'Nothing to borrow against yet'}</p>
-              </div>
-              <span className="ask">How careful?</span>
-              <div className="choices" role="radiogroup" aria-label="How careful">
-                {CHOICES.map(([name, bps]) => (
-                  <button type="button" key={name} role="radio" aria-checked={share === bps} onClick={() => setShare(bps)}>
-                    {name}<small>{Number(bps) / 100}% of value</small>
-                  </button>
-                ))}
-              </div>
-              <dl className="rows">
-                <div><dt>Interest a year, now</dt><dd>{pool ? percent(pool.borrow_rate) : '—'}</dd></div>
-                <div><dt>One-off fee (0.5%)</dt><dd>{terms && !problem ? money(terms.fee) : '—'}</dd></div>
-                <div><dt>Units locked</dt><dd>{terms && !problem ? format(terms.lock) : '—'}</dd></div>
-                <div><dt>Sold if price falls below</dt><dd>{terms && !problem ? <>{money(terms.sellBelow)} <small>({Math.max(0, Math.round(100 - Number(terms.sellBelow * 1000n / price) / 10))}% down)</small></> : '—'}</dd></div>
-              </dl>
-              {problem && <p className="problem" role="alert">{problem}</p>}
-              <button type="submit" className="primary large full" disabled={busy || !terms || Boolean(problem)}>
-                {!amount ? 'Enter an amount' : 'Borrow'}
-              </button>
-            </form>
+            <section className="panel deal-ticket" aria-labelledby="borrow-title">
+              <h2 id="borrow-title">2. Borrow against {titleOf(code)}</h2>
+              <BorrowBox key={code} code={code} share={share} setShare={setShare} {...shared} />
+            </section>
           )}
         </div>
       </div>

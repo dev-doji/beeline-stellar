@@ -4,7 +4,7 @@
 //
 // Offers on the exchange are often thin, and a large order would otherwise fill at absurd prices.
 // So nothing is offered for signing unless the price is close to what the issuer says the bill is worth.
-import { Asset, BASE_FEE, Horizon, Networks, Operation, TransactionBuilder } from '@stellar/stellar-sdk'
+import { Asset, BASE_FEE, Horizon, Networks, Operation, StrKey, TransactionBuilder } from '@stellar/stellar-sdk'
 
 export const MAINNET = {
   horizon: 'https://horizon.stellar.org',
@@ -85,6 +85,43 @@ export async function swap({ net = MAINNET, wallet, order }) {
     if (why === 'op_under_dest_min' || why === 'op_too_few_offers') throw new Error('The price moved. Nothing was traded. Try again.')
     if (why === 'op_low_reserve') throw new Error('Your wallet needs a little more XLM to hold a new token.')
     throw new Error(why ? `Stellar refused the transaction (${why}). Nothing was traded.` : 'Stellar did not answer. Check your wallet before trying again.')
+  }
+}
+
+/** What a wallet holds of USDC and each bill, as the network writes it. */
+export async function balances({ net = MAINNET, address }) {
+  const account = await new Horizon.Server(net.horizon).loadAccount(address).catch(() => {
+    throw new Error('This wallet has no Stellar account yet. Send it a few XLM first.')
+  })
+  const of = (asset) => account.balances.find((b) => b.asset_code === asset.getCode() && b.asset_issuer === asset.getIssuer())?.balance ?? '0'
+  return Object.fromEntries([['USDC', net.usdc], ...Object.entries(net.bills)].map(([code, asset]) => [code, of(asset)]))
+}
+
+/** Send bills to another wallet. It cannot be undone, so everything is checked before anything is signed. */
+export async function send({ net = MAINNET, wallet, code, amount, to }) {
+  if (!/^\d+(\.\d{1,7})?$/.test(amount) || !(Number(amount) > 0)) throw new Error('Enter a number, like 25 or 25.50.')
+  if (!StrKey.isValidEd25519PublicKey(to)) throw new Error('That is not a Stellar address. It starts with G and has 56 characters.')
+  if (to === wallet.address) throw new Error('That is your own address.')
+  const asset = net.bills[code]
+  const server = new Horizon.Server(net.horizon)
+  const load = (address, missing) => server.loadAccount(address).catch((error) => {
+    throw new Error(error.response?.status === 404 ? missing : 'Stellar did not answer. Try again.')
+  })
+  const line = (account) => account.balances.find((b) => b.asset_code === asset.getCode() && b.asset_issuer === asset.getIssuer())
+  const from = await load(wallet.address, 'Your wallet has no Stellar account yet.')
+  if (Number(line(from)?.balance ?? 0) < Number(amount)) throw new Error(`Your wallet does not hold ${amount} ${code}.`)
+  if (!line(await load(to, 'No account exists at that address.'))) {
+    throw new Error(`That wallet cannot receive ${code} yet. Its owner must add ${code} in their wallet first.`)
+  }
+  const built = new TransactionBuilder(from, { fee: String(Number(BASE_FEE) * 100), networkPassphrase: net.passphrase })
+    .addOperation(Operation.payment({ destination: to, asset, amount })).setTimeout(120).build()
+  const signed = await wallet.signTransaction(built.toXDR())
+  try {
+    return (await server.submitTransaction(TransactionBuilder.fromXDR(signed, net.passphrase))).hash
+  } catch (error) {
+    const codes = error.response?.data?.extras?.result_codes
+    const why = codes?.operations?.[0] ?? codes?.transaction
+    throw new Error(why ? `Stellar refused the transfer (${why}). Nothing was sent.` : 'Stellar did not answer. Check your wallet before trying again.')
   }
 }
 

@@ -1,13 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { BILLS, billLink, readBill } from './bills.js'
+import { balances, mainWallet } from './mainnet.js'
 import { NigeriaBill } from './NigeriaBill.jsx'
+import { PriceChart, dollars, signed } from './parts.jsx'
 import { RealBills } from './RealBills.jsx'
 import { StartBox } from './StartBox.jsx'
+import { Coin } from './ui.jsx'
 import { market } from './useMarket.js'
-
-const dollars = (n, places = 2) => `$${n.toLocaleString('en', { minimumFractionDigits: places, maximumFractionDigits: places })}`
-const percent = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`
-const day = (time) => new Date(time).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
 /** Both bills, read from Stellar's main network once a minute. */
 function useBills() {
@@ -32,87 +31,122 @@ function useBills() {
   return { found, failed }
 }
 
-/** Each week's average price on Stellar's exchange. A single closing trade can be far off when trading is thin. */
-function Chart({ code, history }) {
-  if (!history || history.length < 2) return <div className="chart-space" />
-  const closes = history.map((p) => p.price)
-  const low = Math.min(...closes)
-  const high = Math.max(...closes)
-  const x = (i) => (i / (history.length - 1)) * 600
-  const y = (price) => 170 - ((price - low) / (high - low || 1)) * 150
-  const line = history.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(p.price).toFixed(1)}`).join('')
-  const [first, last] = [history[0], history.at(-1)]
+const tradable = (bill) => (bill ? (bill.buyers > 0 ? 'Available' : 'Not available') : 'Loading')
+
+/** The list of bills, or with `code` one bill's own page. */
+export function Bills({ code, ...shared }) {
+  const { found, failed } = useBills()
+  const chosen = BILLS.find((b) => b.code === code)
+  if (chosen) return <Bill key={code} bill={chosen} live={found[code]} failed={failed} />
+
   return (
-    <figure className="chart">
-      <svg viewBox="0 0 600 180" preserveAspectRatio="none" role="img"
-        aria-label={`${code}: ${dollars(first.price, 4)} on ${day(first.time)}, ${dollars(last.price, 4)} on ${day(last.time)}.`}>
-        <path className="area" d={`${line}L600 180L0 180Z`} />
-        <path className="line" d={line} />
-      </svg>
-      <div className="head note"><span>{day(first.time)}</span><span>Weekly average price</span><span>{day(last.time)}</span></div>
-    </figure>
+    <div className="view narrow">
+      <header>
+        <h1>Treasury bills</h1>
+        <p className="lead">Lend to a government by buying its bill. Tap one to buy, sell or transfer it.</p>
+      </header>
+      {failed && <p className="problem" role="alert">Can't reach Stellar's main network right now. Trying again in a minute.</p>}
+      <section className="panel" aria-labelledby="list-title">
+        <div className="head"><h2 id="list-title">Government bills</h2><span className="tag money">Real money</span></div>
+        <ul className="rows-list">
+          {BILLS.map(({ code: c, title }) => {
+            const bill = found[c]
+            return (
+              <li key={c}>
+                <a href={`#/bills/${c}`}>
+                  <Coin code={c} />
+                  <span><strong>{title}</strong><small>{c}</small></span>
+                  <span className="end">
+                    <strong>{bill?.price ? dollars(bill.price, 4) : '—'}</strong>
+                    <small>{bill?.change != null && <><span className={bill.change >= 0 ? 'up' : 'down'}>{signed(bill.change)} in 6 months</span> · </>}{tradable(bill)}</small>
+                  </span>
+                  <span className="go" aria-hidden="true">›</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+        <p className="note">
+          {!market.bills?.length && 'Nigerian Treasury bills are coming soon: we found no real one on Stellar yet. '}
+          Beeline has no tie to Etherfuse, which issues these, can take them back and sets who may buy.
+        </p>
+      </section>
+      {market.bills?.length > 0 && <StartBox {...shared} />}
+      {(market.bills ?? []).map((b) => <NigeriaBill key={b.code} bill={b} {...shared} />)}
+    </div>
   )
 }
 
-export function Bills(shared) {
-  const { found, failed } = useBills()
-  const [code, setCode] = useState('USTRY')
-  const chosen = BILLS.find((b) => b.code === code)
-  const bill = found[code]
+function Bill({ bill: { code, title, about }, live, failed }) {
+  const [held, setHeld] = useState(null)
+  const [address, setAddress] = useState('')
+  const [problem, setProblem] = useState('')
+  const load = useCallback((who) => balances({ address: who }).then(setHeld, (error) => setProblem(error.message)), [])
+  // Asks the wallet only when the person wants to see what they hold.
+  const showBalance = async () => {
+    setProblem('')
+    try {
+      const wallet = await mainWallet()
+      setAddress(wallet.address)
+      await load(wallet.address)
+    } catch (error) {
+      setProblem(error.message)
+    }
+  }
+  const worth = held && live?.price ? Number(held[code]) * live.price : null
 
   return (
-    <div className="view">
-      <header>
-        <h1>Treasury bills</h1>
-        <p className="lead">Lend to a government by buying its bill. The price rises as interest builds up, and you sell when you want your money back.</p>
-      </header>
+    <div className="asset">
+      <a className="back" href="#/bills">‹ All bills</a>
       {failed && <p className="problem" role="alert">Can't reach Stellar's main network right now. Trying again in a minute.</p>}
-
-      <div className="pick" role="radiogroup" aria-label="Which bill">
-        {BILLS.map(({ code: c, title }) => (
-          <button key={c} type="button" role="radio" aria-checked={c === code} onClick={() => setCode(c)}>
-            <span className={`coin ${c.toLowerCase()}`} aria-hidden="true">{c === 'USTRY' ? 'US' : 'MX'}</span>
-            <span><strong>{title}</strong><small>{c}</small></span>
-            <span className="end">
-              <strong>{found[c]?.price ? dollars(found[c].price, 4) : '—'}</strong>
-              <small className={found[c]?.change >= 0 ? 'up' : 'down'}>{found[c]?.change == null ? ' ' : `${percent(found[c].change)} in 6 months`}</small>
-            </span>
-          </button>
-        ))}
+      <div className="asset-grid">
+        <div className="asset-main">
+          <section className="balance" aria-label="What you have">
+            <div>
+              <p className="ask">{title} balance</p>
+              <p className="huge">{worth === null ? '—' : dollars(worth)}</p>
+              <p className="note">{held ? `${held[code]} ${code}` : <button type="button" className="link" onClick={showBalance}>Connect your wallet to see it</button>}</p>
+              {problem && <p className="problem" role="alert">{problem}</p>}
+            </div>
+            <Coin code={code} />
+          </section>
+          <section className="price-part" aria-label="Price">
+            <p className="ask">{code} price</p>
+            <p className="price-now">
+              <strong>{live?.price ? dollars(live.price, 4) : '—'}</strong>{' '}
+              {live?.change != null && <span className={live.change >= 0 ? 'up' : 'down'}>{signed(live.change)} in 6 months, in dollars</span>}
+            </p>
+            <p className="note">Read from Stellar's main network · {tradable(live)} at any hour</p>
+            <PriceChart points={live?.history} name={code} caption="Each week's average price on Stellar's exchange. Past prices do not tell you future ones." />
+          </section>
+          <section className="panel" aria-labelledby="about-title">
+            <h2 id="about-title">About {title}</h2>
+            <p>{about}</p>
+            <p>The price rises as interest builds up. You get your money back by selling.</p>
+            <p className="note">An investment can lose value, also because exchange rates move.</p>
+          </section>
+          <section className="panel" aria-labelledby="info-title">
+            <h2 id="info-title">Asset info</h2>
+            <dl className="rows">
+              <div><dt>Issued by</dt><dd>Etherfuse</dd></div>
+              <div><dt>Offered by buyers right now</dt><dd>{live ? dollars(live.buyers, 0) : '—'}</dd></div>
+              <div><dt>Accounts holding it</dt><dd>{live?.holders?.toLocaleString('en') ?? '—'}</dd></div>
+              <div><dt>Public record</dt><dd><a href={billLink(code)} target="_blank" rel="noreferrer">View token</a></dd></div>
+            </dl>
+            <details className="fold">
+              <summary>What you need to buy</summary>
+              <p>The <a href="https://www.freighter.app" target="_blank" rel="noreferrer">Varial</a> wallet (formerly Freighter) set to Main Net, a few XLM for Stellar's fees and reserve, and USDC.</p>
+            </details>
+            <details className="fold">
+              <summary>Risks</summary>
+              <p>The issuer can take the token back and sets who may hold it. Buyers can be few at times. Beeline has not been audited.</p>
+            </details>
+          </section>
+        </div>
+        <div className="asset-side">
+          <RealBills code={code} held={held} refresh={() => address && load(address)} showBalance={showBalance} />
+        </div>
       </div>
-
-      <div className="deal">
-        <RealBills code={code} />
-        <section className="panel deal-main" aria-label={`About ${chosen.title}`}>
-          <h2>{chosen.title}</h2>
-          <p className="note">{chosen.about}</p>
-          <Chart code={code} history={bill?.history} />
-          <dl className="rows">
-            <div><dt>Price for one</dt><dd>{bill?.price ? dollars(bill.price, 4) : '—'}</dd></div>
-            <div><dt>Change in six months, in dollars</dt><dd>{bill?.change == null ? '—' : percent(bill.change)}</dd></div>
-            <div><dt>Offered by buyers right now</dt><dd>{bill ? dollars(bill.buyers, 0) : '—'}</dd></div>
-            <div><dt>Accounts holding it</dt><dd>{bill?.holders?.toLocaleString('en') ?? '—'}</dd></div>
-            <div><dt>Issued by</dt><dd><a href={billLink(code)} target="_blank" rel="noreferrer">Etherfuse · public record</a></dd></div>
-          </dl>
-          <p className="note">Past prices do not tell you future ones. A price can fall.</p>
-        </section>
-      </div>
-
-      <section className="panel" aria-labelledby="steps-title">
-        <h2 id="steps-title">First time? Three things you need</h2>
-        <ol className="steps">
-          <li><strong>A wallet</strong><span>Install <a href="https://www.freighter.app" target="_blank" rel="noreferrer">Varial</a> (formerly Freighter) and choose Main Net.</span></li>
-          <li><strong>XLM and USDC</strong><span>A few XLM for Stellar's fees and reserve, and the USDC you want to spend.</span></li>
-          <li><strong>Your approval</strong><span>Enter an amount above, see the price, and approve it in your wallet.</span></li>
-        </ol>
-      </section>
-
-      {market.bills?.length > 0 && <StartBox {...shared} />}
-      {(market.bills ?? []).map((b) => <NigeriaBill key={b.code} bill={b} {...shared} />)}
-      <p className="note">
-        {!market.bills?.length && 'Nigerian Treasury bills are coming soon: we found no real one on Stellar yet. '}
-        Borrowing against bills is not built yet. Beeline has no tie to Etherfuse, which can take its tokens back and sets who may buy.
-      </p>
     </div>
   )
 }

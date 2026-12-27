@@ -24,11 +24,12 @@ Beeline has no tie to WisdomTree or Etherfuse and cannot trade WisdomTree's toke
 On [usebeeline.xyz/trade](https://usebeeline.xyz/trade/), with nothing installed:
 
 1. **Start free.** Wait for the test money.
-2. **Trade:** buy $100 of any fund.
+2. **Stocks:** tap a fund and buy $100 of it.
 3. **Borrow:** lock some US 500, borrow dollars, then repay.
 4. **Earn:** lend some dollars, then take them out.
 5. **Market:** list a few units just under the cheapest listing, or buy someone's listing.
-6. **Sell:** on US 500 choose **Sell**, then **All**. It is more than buyers can take, so it joins an exit round and pays out by itself within about eight minutes.
+6. **Transfer:** on a fund's page, send some units to another Stellar address that already holds that fund.
+7. **Sell:** on US 500 choose **Sell**, then **MAX**. It is more than buyers can take, so it joins an exit round and pays out by itself within about eight minutes.
 
 Each action shows a **View receipt** link to the transaction on testnet. **Bills** is separate and spends real money: you can check a price there without a wallet or paying anything.
 
@@ -36,10 +37,10 @@ Each action shows a **View receipt** link to the transaction on testnet. **Bills
 
 | Page | What it does | Status |
 |---|---|---|
-| **Trade** and **Stocks** | Buy and sell four stock funds with USDC, at any hour | Test network |
+| **Stocks** | Four stock funds in one list. Each has its own page to buy, sell, transfer to another address or borrow against it, at any hour | Test network |
 | **Borrow** | Lock some of a fund, get dollars, repay and get it back. You see the price at which it would be sold before you borrow | Test network |
 | **Earn** | Lend dollars to the pool and receive the interest borrowers pay | Test network |
-| **Bills** | US and Mexican government bill tokens: live price, six-month change, and buying or selling with USDC from your own wallet | **Real money**, main network |
+| **Bills** | US and Mexican government bill tokens: live price, history, and buying, selling or transferring from your own wallet | **Real money**, main network |
 | **Market** | Put your fund units up at your own price, or buy what others are selling, using Stellar's built-in exchange | Test network |
 | **Portfolio** | What you own, owe and have lent, and your history | Test network |
 
@@ -56,7 +57,7 @@ If buyers can't take a whole US 500 sale at a fair price, the sale goes into an 
 
 ## Real bills with real USDC
 
-On the Bills page you can swap USDC for Etherfuse's USTRY or CETES, and back, with the [Varial](https://www.freighter.app) wallet set to Main Net. It is one transaction on Stellar's own exchange: no Beeline contract, no fee, and Beeline never holds anything.
+On a bill's page you can swap USDC for Etherfuse's USTRY or CETES, and back, with the [Varial](https://www.freighter.app) wallet set to Main Net. It is one transaction on Stellar's own exchange: no Beeline contract, no fee, and Beeline never holds anything. You can also transfer bills to another wallet that has added that token. Borrowing against them is not available.
 
 Offers there come and go. Beeline will not offer you an order that is more than 1.5% worse than Etherfuse's own value for the bill, and the transaction fills within 0.3% of the price you saw or does nothing. **The wallet step has not yet been tried with real funds.** Nothing here is audited. Etherfuse decides [who may hold its tokens](https://support.etherfuse.com/articles/3574756725-where-stablebonds-are-available) and can take them back.
 
@@ -103,8 +104,8 @@ npm run dev
 Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet.
 
 - **Borrow and Earn:** buy some of a fund first, then borrow against it. Lend from **Earn**.
-- **Trade now:** choose a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
-- **Selling more than buyers can take:** just sell. The app puts it into the fund's exit round, shows the time left and finishes it, with nothing else to do. To see this, sell **All** of the US 500 units a new account starts with. A test buyer joins by itself. Only US 500 has rounds; for the other funds the unsold part waits as an offer.
+- **Trade now:** tap a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
+- **Selling more than buyers can take:** just sell. The app puts it into the fund's exit round, shows the time left and finishes it, with nothing else to do. To see this, sell **MAX** of the US 500 units a new account starts with. A test buyer joins by itself. Only US 500 has rounds; for the other funds the unsold part waits as an offer.
 
 The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
 

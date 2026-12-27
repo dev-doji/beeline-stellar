@@ -89,11 +89,9 @@ export function App() {
   useAutoSale({ wallet, state, account, now, busy: Boolean(busy), run })
 
   const shared = { state, account, wallet, now, busy: Boolean(busy), run, start, connect, getMoney }
-  // Anything that is not one of the pages is the dashboard for one asset.
-  const Page = PAGES[route.page]
-  const asset = Page
-    ? null
-    : market.assets.find((a) => a.code === route.code) ?? market.assets[0]
+  // #/asset/CODE is one fund's page. Anything else that is not a page is the list of funds.
+  const asset = route.page === 'asset' ? market.assets.find((a) => a.code === route.code) ?? market.assets[0] : null
+  const Page = PAGES[route.page] ?? Markets
   return (
     <div className="shell">
       <Sidebar route={route} />
@@ -109,9 +107,9 @@ export function App() {
             )}
             {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
           </div>
-          {(asset || route.page === 'portfolio') && <Summary {...shared} />}
+          {route.page === 'portfolio' && <Summary {...shared} />}
           <SaleCard {...shared} />
-          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page {...shared} />}
+          {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page code={route.code} {...shared} />}
       </main>
       <footer className="foot-links">
         <a href="/#how">How it works</a>

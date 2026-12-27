@@ -107,7 +107,7 @@ export function Listings(shared) {
       <header>
         <h1>Market</h1>
         <p className="lead">Buy fund units from other people, or sell yours at your own price.</p>
-        <p className="more-links"><a href="#/markets">All stock funds</a><a href="#/bills">Treasury bills</a></p>
+        <p className="more-links"><a href="#/">All stock funds</a><a href="#/bills">Treasury bills</a></p>
       </header>
 
       <div className="deal main-first">
@@ -143,7 +143,7 @@ export function Listings(shared) {
                 )
               })}
             </ul>
-            <p className="note">Test funds. You never pay more than the price shown, and may pay less: the cheapest units are taken first. To spend a smaller amount, <a href="#/">buy on the Trade page</a>.</p>
+            <p className="note">Test funds. You never pay more than the price shown, and may pay less: the cheapest units are taken first. To spend a smaller amount, <a href="#/">buy on the fund's page</a>.</p>
           </section>
           {wallet && account?.offers.length > 0 && <div className="panel"><Offers {...shared} /></div>}
         </div>

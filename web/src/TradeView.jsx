@@ -2,15 +2,20 @@ import { useState } from 'react'
 import {
   UNIT, assetOf, decimal, format, offerOperation, quote as quoteFor, submit, toUnits, tradeNow
 } from '../../shared/testnet.js'
-import { REAL } from './assets.js'
+import { REAL, titleOf } from './assets.js'
+import { BorrowBox } from './Borrow.jsx'
 import { useLocal } from './currency.js'
-import { FundTable } from './FundTable.jsx'
-import { Insights } from './Insights.jsx'
+import { weeklyOf, yearChange } from './fund-history.js'
+import { listed } from './Listings.jsx'
 import { money } from './Markets.jsx'
+import { usMarketOpen } from './market-hours.js'
+import { Field, Pill, PriceChart, Tabs, signed } from './parts.jsx'
+import { RealFunds } from './RealFunds.jsx'
 import { clock } from './SaleCard.jsx'
 import { planSale, queueSale, roundBusy } from './sale.js'
 import { StartBox } from './StartBox.jsx'
 import { Offers, OrderBook } from './Trade.jsx'
+import { transfer } from './transfer.js'
 import { market } from './useMarket.js'
 import { Coin } from './ui.jsx'
 import { approve } from './wallet.js'
@@ -29,48 +34,139 @@ function read(text) {
   }
 }
 
-/** The trading desk for one fund: its history and the others on one side, buy and sell on the other. */
+const plain = (value) => decimal(value).replace(/\.?0+$/, '')
+
+/** One fund's page: what you have, its price and history, and what you can do with it. */
 export function TradeView({ asset, tab, ...shared }) {
   const { state, account } = shared
-  const { title, about } = REAL[asset.code]
+  const { title, about, name, ticker } = REAL[asset.code]
   const [view, setView] = useState(tab === 'exit' ? 'sell' : 'buy') // old exit round links come here
+  const [share, setShare] = useState(3500n)
   const local = useLocal()
   const quote = state?.quotes[asset.code]
-  const held = account?.assets[asset.code]
-  const value = held && quote?.value !== undefined ? (held.units * quote.value) / UNIT : undefined
+  const units = account?.assets[asset.code]?.units ?? 0n
+  const value = quote?.value !== undefined ? (units * quote.value) / UNIT : undefined
+  const change = yearChange(asset.code)
+  const title2 = titleOf(asset.code)
 
-  const option = (key, label) => <button type="button" aria-pressed={view === key} onClick={() => setView(key)}>{label}</button>
   return (
-    <div className="desk">
-      <header className="hero">
-        <Coin code={asset.code} />
-        <div>
-          <h1>{title}</h1>
-          <p className="note">{about}</p>
-        </div>
-        <div className="end">
-          <p className="big">{money(quote?.value, 2)}</p>
-          {local(quote?.value) && <p className="note">{local(quote.value)}</p>}
-          <p className="note">{held?.units ? `You have ${money(value)}` : 'for one unit'}</p>
-        </div>
-      </header>
+    <div className="asset">
+      <a className="back" href="#/">‹ All stocks</a>
+      <div className="asset-grid">
+        <div className="asset-main">
+          <section className="balance" aria-label="What you have">
+            <div>
+              <p className="ask">{title2} balance</p>
+              <p className="huge">{money(value ?? 0n)}</p>
+              <p className="note">{format(units)} units{value > 0n && local(value) ? ` · ${local(value)}` : ''}</p>
+            </div>
+            <Coin code={asset.code} />
+          </section>
 
-      <div className="ticket">
-        <StartBox {...shared} />
-        <div className="switch wide" role="group" aria-label="Buy or sell">
-          {option('buy', 'Buy')}{option('sell', 'Sell')}
-        </div>
-        <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} {...shared} />
-      </div>
+          <section className="price-part" aria-label="Price">
+            <p className="ask">{title2} price</p>
+            <p className="price-now"><strong>{money(quote?.value)}</strong> <span className={change >= 0 ? 'up' : 'down'}>{signed(change)} in a year</span></p>
+            <p className="note">Price on the test market now{local(quote?.value) ? ` · ${local(quote.value)}` : ''} · {usMarketOpen() ? 'US market open' : 'US market closed'}</p>
+            <PriceChart key={asset.code} points={weeklyOf(asset.code)} name={ticker}
+              caption={`Weekly closing prices of the real ${name} (${ticker}), from Twelve Data. Past prices do not tell you future ones.`} />
+          </section>
 
-      <div className="board">
-        <section className="panel" aria-labelledby="history-of">
-          <h2 id="history-of">Price history</h2>
-          <Insights code={asset.code} />
-        </section>
-        <FundTable state={state} account={account} selected={asset.code} />
+          <section className="panel" aria-labelledby="about-title">
+            <h2 id="about-title">About {title}</h2>
+            <p>{about}</p>
+            <p>What you trade here is {asset.code}, a test copy on Stellar's test network. It is not a share of the fund.</p>
+            <p className="note">An investment can lose value.</p>
+          </section>
+
+          <section className="panel" aria-labelledby="info-title">
+            <h2 id="info-title">Asset info</h2>
+            <dl className="rows">
+              <div><dt>Token</dt><dd>{asset.code}</dd></div>
+              <div><dt>Network</dt><dd>Stellar test network</dd></div>
+              <div><dt>Public record</dt><dd><a href={`https://stellar.expert/explorer/testnet/asset/${asset.code}-${assetOf(market, asset.code).issuer}`} target="_blank" rel="noreferrer">View token</a></dd></div>
+            </dl>
+            <details className="fold">
+              <summary>What you're buying</summary>
+              <p>A token on Stellar that stands in for {name}. Buying and selling happen on Stellar's own exchange, against other people's offers.</p>
+            </details>
+            <details className="fold">
+              <summary>Risks</summary>
+              <p>The price can fall. Buyers may not take a large sale at once. A loan against this fund can be closed if the price falls far enough. Nothing here has been audited.</p>
+            </details>
+            <details className="fold">
+              <summary>The real token on mainnet</summary>
+              <RealFunds only={asset.code} />
+            </details>
+          </section>
+        </div>
+
+        <div className="asset-side">
+          <StartBox {...shared} />
+          <section className="panel trade-card" aria-label={`Trade ${title}`}>
+            <Tabs value={view} onChange={setView} />
+            {(view === 'buy' || view === 'sell') && <TradeForm key={view} asset={asset} title={title} quote={quote} buying={view === 'buy'} {...shared} />}
+            {view === 'transfer' && <TransferForm asset={asset} title={title} {...shared} />}
+            {view === 'borrow' && (
+              <>
+                <BorrowBox code={asset.code} share={share} setShare={setShare} {...shared} />
+                <p className="note">Repay and see your loans on the <a href="#/borrow">Borrow page</a>.</p>
+              </>
+            )}
+          </section>
+        </div>
       </div>
     </div>
+  )
+}
+
+/** Hand units to another person. */
+function TransferForm({ asset, title, account, wallet, busy, run }) {
+  const [amountText, setAmount] = useState('')
+  const [to, setTo] = useState('')
+  const [sure, setSure] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const amount = read(amountText)
+  const free = (account?.assets[asset.code]?.units ?? 0n) - listed(account, asset.code)
+  const address = to.trim()
+  const problem = amount.problem || (account && amount.value > free ? `You have ${format(free)} units free to send.` : '')
+  const ready = wallet && amount.value > 0n && !problem && address.length === 56
+
+  const send = (event) => {
+    event.preventDefault()
+    if (!ready || !sure) return
+    run(`Sending ${title}…`, () => transfer(wallet, asset.code, amount.value, address), `Done. ${format(amount.value)} units of ${title} were sent.`)
+      .then((ok) => {
+        if (!ok) return
+        setAmount('')
+        setTo('')
+        setSure(false)
+      })
+  }
+
+  return (
+    <form className="trade-box" onSubmit={send}>
+      <Field id="send-amount" label="You send" value={amountText} onChange={setAmount} token={<Pill coin={<Coin code={asset.code} />} label={title} />}
+        hint={`Available: ${format(free > 0n ? free : 0n)} units`} onMax={free > 0n ? () => setAmount(plain(free)) : undefined} />
+      <div className="well">
+        <label className="ask" htmlFor="send-to">To this Stellar address</label>
+        <input id="send-to" className="address-input" autoComplete="off" spellCheck="false" placeholder="G…" value={to}
+          onChange={(e) => { setTo(e.target.value); setSure(false) }} />
+      </div>
+      {problem && <p className="problem" role="alert">{problem}</p>}
+      <label className="agree">
+        <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
+        <span>I checked the address. A transfer cannot be undone.</span>
+      </label>
+      <button type="submit" className="primary large full" disabled={busy || !ready || !sure}>
+        {!wallet ? 'Start free first' : !amount.value ? 'Enter amount' : address.length !== 56 ? 'Enter an address' : !sure ? 'Tick the box' : 'Transfer'}
+      </button>
+      {wallet && (
+        <p className="note">
+          Receiving instead? Your address is <span className="address">{wallet.address}</span>{' '}
+          <button type="button" className="link" onClick={() => navigator.clipboard.writeText(wallet.address).then(() => setCopied(true), () => {})}>{copied ? 'Copied' : 'Copy'}</button>
+        </p>
+      )}
+    </form>
   )
 }
 
@@ -109,11 +205,6 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
   const way = ownPrice ? 'offer' : buying ? 'now' : sale?.way
   const waitLeft = state?.round && now < Number(state.round.closes) && roundBusy(state.round) ? clock(Number(state.round.closes) - now) : null
 
-  const plain = (value) => decimal(value).replace(/\.?0+$/, '')
-  const quick = buying
-    ? (inCash ? [50n, 100n, 500n].map((d) => [`$${d}`, d * UNIT]) : [])
-    : [['A quarter', (have ?? 0n) / 4n], ['Half', (have ?? 0n) / 2n], ['All', have ?? 0n]]
-
   const confirm = async () => {
     const token = assetOf(market, asset.code)
     const doing = buying ? 'Buying' : 'Selling'
@@ -140,46 +231,33 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
   const when = way === 'offer' ? 'When someone agrees to your price'
     : way === 'queue' ? (waitLeft ? `In about ${waitLeft}` : 'Within 8 minutes')
       : way === 'wait' ? 'As buyers come' : 'Now, in a few seconds'
+  const cash = <Pill coin={<Coin code="USDC" />} label="USDC" />
+  const fund = <Pill coin={<Coin code={asset.code} />} label={title} />
+  // MAX spends everything, down to the cent.
+  const max = have > 0n && (buying ? inCash : true) ? () => change(setAmount)(plain(buying ? have - (have % 100_000n) : have)) : undefined
+  const available = buying ? `Available: ${money(have ?? 0n)}` : `Available: ${format(have ?? 0n)} units`
+  const receive = !complete ? '' : buying ? format(units, 4) : format(dollars)
 
   return (
     <>
-      <form className="trade" onSubmit={(e) => { e.preventDefault(); if (complete) setReview(true) }}>
-        <div className="box">
-          <label className="ask" htmlFor="trade-amount">
-            {inCash ? 'How much do you want to spend?' : `How many units do you want to ${buying ? 'buy' : 'sell'}?`}
-          </label>
-          <div className="amount">
-            {inCash && <span className="sign" aria-hidden="true">$</span>}
-            <input id="trade-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={amountText}
-              aria-invalid={Boolean(problem)} aria-describedby="trade-problem" onChange={(e) => change(setAmount)(e.target.value)} />
-            {!inCash && <span>units</span>}
-          </div>
-          <div className="quick">
-            {quick.map(([label, value]) => (
-              <button key={label} type="button" disabled={value === 0n} onClick={() => change(setAmount)(plain(value))}>{label}</button>
-            ))}
-          </div>
-          {ownPrice && (
-            <>
-              <label className="ask second" htmlFor="trade-price">What price for each unit, in dollars?</label>
-              <input id="trade-price" className="price" inputMode="decimal" autoComplete="off" value={priceText}
-                placeholder={quote?.value !== undefined ? format(quote.value, 2) : '0.00'} onChange={(e) => change(setPrice)(e.target.value)} />
-            </>
-          )}
-          <p id="trade-problem" className={problem ? 'problem' : 'note'} role={problem ? 'alert' : undefined}>
-            {problem || (have !== undefined ? `You have ${buying ? `${money(have)} in cash` : `${format(have)} units`}` : ' ')}
-          </p>
-        </div>
+      <form className="trade-box" onSubmit={(e) => { e.preventDefault(); if (complete) setReview(true) }}>
+        <Field id="trade-amount" label={buying && !ownPrice ? 'You pay' : buying ? 'Units you want' : 'You sell'} sign={inCash}
+          value={amountText} onChange={change(setAmount)} token={inCash ? cash : fund} hint={available} onMax={max} />
+        {ownPrice && (
+          <Field id="trade-price" label="Your price for each unit" sign value={priceText} onChange={change(setPrice)} token={cash}
+            hint={`Market value: ${money(quote?.value)}`} />
+        )}
+        {!(ownPrice && buying) && (
+          <Field id="trade-receive" label={way === 'offer' ? 'You receive' : 'You receive about'} sign={!buying} value={receive}
+            token={buying ? fund : cash} hint={complete && !buying && local(dollars) ? local(dollars) : ''} />
+        )}
+        {problem && <p className="problem" role="alert">{problem}</p>}
 
         {complete && (
-          <dl className="box review" aria-live="polite">
-            <div><dt>You {buying ? 'pay' : 'give'}</dt><dd>{buying ? money(dollars) : `${format(units)} units`}{buying && local(dollars) && <span className="note"> · {local(dollars)}</span>}</dd></div>
-            <div>
-              <dt>You get{way === 'offer' ? '' : ' about'}</dt>
-              <dd className="strong">{buying ? `${format(units, 4)} units` : money(dollars)}{!buying && local(dollars) && <span className="note"> · {local(dollars)}</span>}</dd>
-            </div>
-            {(way === 'queue' || way === 'wait') && <div><dt>{way === 'queue' ? 'For what sells, at least' : 'At a price of at least'}</dt><dd>{money(way === 'queue' ? sale.least : sale.each, 2)}</dd></div>}
-            {way !== 'queue' && way !== 'wait' && <div><dt>Price for each</dt><dd>{money(each, 2)}</dd></div>}
+          <dl className="rows" aria-live="polite">
+            {way !== 'queue' && way !== 'wait' && <div><dt>Price for each</dt><dd>{money(each)}</dd></div>}
+            {(way === 'queue' || way === 'wait') && <div><dt>{way === 'queue' ? 'For what sells, at least' : 'At a price of at least'}</dt><dd>{money(way === 'queue' ? sale.least : sale.each)}</dd></div>}
+            {ownPrice && buying && <div><dt>You pay if it goes through</dt><dd>{money(dollars)}</dd></div>}
             <div><dt>When</dt><dd>{when}</dd></div>
           </dl>
         )}
@@ -200,25 +278,23 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
             <button type="button" className="large" disabled={busy} onClick={() => setReview(false)}>Go back</button>
           </div>
         ) : (
-          <button className="primary large full" disabled={busy || !complete}>{buying ? 'Buy' : 'Sell'} {title}</button>
+          <button className="primary large full" disabled={busy || !complete}>{!amount.value ? 'Enter amount' : `${buying ? 'Buy' : 'Sell'} ${title}`}</button>
         )}
         {review && complete && way === 'now' && <p className="note">If the price gets worse before it goes through, nothing happens and you keep your {buying ? 'money' : 'units'}.</p>}
       </form>
 
       {wallet && account?.offers.some((o) => o.asset.code === asset.code) && (
-        <div className="panel"><Offers code={asset.code} account={account} wallet={wallet} busy={busy} run={run} /></div>
+        <Offers code={asset.code} account={account} wallet={wallet} busy={busy} run={run} />
       )}
 
-      <details className="more-info">
+      <details className="fold">
         <summary>More options</summary>
-        <div className="panel">
-          <label className="toggle">
-            <input type="checkbox" checked={ownPrice} onChange={(e) => { change(setOwnPrice)(e.target.checked); setAmount('') }} />
-            Set my own price and wait for someone to agree
-          </label>
-          <h3>Offers from other people</h3>
-          <OrderBook quote={quote} />
-        </div>
+        <label className="toggle">
+          <input type="checkbox" checked={ownPrice} onChange={(e) => { change(setOwnPrice)(e.target.checked); setAmount('') }} />
+          Set my own price and wait for someone to agree
+        </label>
+        <h3>Offers from other people</h3>
+        <OrderBook quote={quote} />
       </details>
     </>
   )

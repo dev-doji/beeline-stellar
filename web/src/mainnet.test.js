@@ -1,7 +1,7 @@
 // The real-money guard: nothing far from fair value is ever offered for signing.
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { quote, swap } from './mainnet.js'
+import { quote, send, swap } from './mainnet.js'
 
 /** Stand in for Stellar's answer: the exchange would give `amount` in return. */
 const offers = (...amounts) => {
@@ -38,4 +38,11 @@ test('no offers, or a bad amount, gives no order', async () => {
   offers()
   assert.equal(await buy(), null)
   await assert.rejects(quote({ code: 'USTRY', side: 'buy', amount: '-5', value: 1.08 }), /Enter a number/)
+})
+
+test('a transfer to a mistyped or own address is refused before anything is read or signed', async () => {
+  const wallet = { address: 'GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN' }
+  await assert.rejects(send({ wallet, code: 'USTRY', amount: '1', to: 'GNOTANADDRESS' }), /not a Stellar address/)
+  await assert.rejects(send({ wallet, code: 'USTRY', amount: '1', to: wallet.address }), /your own address/)
+  await assert.rejects(send({ wallet, code: 'USTRY', amount: '0', to: wallet.address }), /Enter a number/)
 })
