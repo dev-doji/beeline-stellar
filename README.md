@@ -164,6 +164,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Prices | **Stand-ins.** We publish the real funds' last close, when we run `npm run prices` |
 | Offers on the test network | **Stand-in.** A script of ours posts them |
 | The USDC first put into the lending pool | **Stand-in.** Ours, so there is something to borrow |
+| The standing loan | **Stand-in.** A test account of ours borrowed $12,000 from the pool, so **Earn** shows a rate with something lent out |
 | Accounts opened with **Start free** | Real testnet accounts. Their keys are kept in the browser, which is only safe for test money. Real money needs a sign-in that can be recovered |
 | Test buyer | A second testnet key kept in your browser, so one person can try a round |
 
