@@ -118,7 +118,7 @@ export function App() {
         <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">For developers</a>
       </footer>
       </div>
-      <ToastContainer position="top-right" limit={3} newestOnTop aria-label="Notifications" />
+      <ToastContainer position="top-right" pauseOnFocusLoss={false} limit={3} newestOnTop aria-label="Notifications" />
     </div>
   )
 }

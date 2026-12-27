@@ -131,11 +131,14 @@ export async function mainWallet() {
   if (!(await varial.isConnected()).isConnected) throw new Error('Install the Varial wallet (formerly Freighter) to use real money.')
   const access = await varial.requestAccess()
   if (access.error) throw new Error(access.error.message ?? 'Your wallet did not give access.')
-  const { networkPassphrase } = await varial.getNetwork()
-  if (networkPassphrase !== Networks.PUBLIC) throw new Error('Switch your wallet to Main Net, then try again.')
+  const { onNetwork } = await import('./network.js')
+  const { askToSwitch } = await import('./notify.jsx')
+  const onMain = () => onNetwork({ wallet: varial, passphrase: Networks.PUBLIC, name: 'Main Net', ask: askToSwitch })
+  await onMain()
   return {
     address: access.address,
     async signTransaction(xdr) {
+      await onMain()
       const signed = await varial.signTransaction(xdr, { networkPassphrase: Networks.PUBLIC, address: access.address })
       if (signed.error) throw new Error(signed.error.message ?? 'Your wallet did not sign.')
       return signed.signedTxXdr

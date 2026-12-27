@@ -445,10 +445,11 @@ input:not([type='checkbox']):focus-visible, textarea:focus-visible { outline: no
   --toastify-color-progress-light: var(--mint); --toastify-color-progress-success: var(--mint); --toastify-color-progress-error: var(--bad);
   --toastify-spinner-color: var(--mint); --toastify-spinner-color-empty-area: var(--tint);
 }
-.Toastify__toast-container .Toastify__toast { padding: 14px 40px 14px 16px; font-size: 0.9375rem; line-height: 1.45; overflow-wrap: anywhere; }
+.Toastify__toast-container .Toastify__toast { padding: 14px 52px 14px 16px; font-size: 0.9375rem; line-height: 1.45; overflow-wrap: anywhere; }
 .Toastify__toast-container .Toastify__toast--error { background: var(--bad-tint); color: var(--bad); }
 .Toastify__toast a { display: block; margin-top: 2px; color: var(--link); font-weight: 600; }
-.Toastify__toast .Toastify__close-button { min-height: 0; padding: 4px; color: var(--muted); background: transparent; opacity: 1; }
+.Toastify__toast .Toastify__close-button { display: grid; place-items: center; width: 32px; height: 32px; min-height: 0; padding: 0; border-radius: 999px; color: var(--ink); background: var(--well); opacity: 1; }
+.Toastify__toast .Toastify__close-button > svg { width: 14px; height: 16px; }
 /* The page removes all borders, and the spinner is drawn with one. */
 .Toastify__toast .Toastify__spinner { border: 2px solid var(--toastify-spinner-color-empty-area); border-right-color: var(--toastify-spinner-color); }
 @media (max-width: 480px) {

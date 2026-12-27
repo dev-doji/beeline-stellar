@@ -7,6 +7,8 @@ import {
 } from '../../shared/testnet.js'
 import market from '../../deployments/testnet.json'
 import { openBill } from './treasury.js'
+import { onNetwork } from './network.js'
+import { askToSwitch } from './notify.jsx'
 
 /** Units of the fund a new wallet starts with, so it has something to sell. */
 const STARTER = 500n * UNIT
@@ -41,12 +43,13 @@ export function testBuyer() {
   return keySigner(Keypair.fromSecret(secret))
 }
 
-async function signerFor(address) {
-  const { networkPassphrase } = await varial.getNetwork()
-  if (networkPassphrase !== PASSPHRASE) throw new Error('Switch your wallet to Testnet, then connect again.')
+const onTestnet = () => onNetwork({ wallet: varial, passphrase: PASSPHRASE, name: 'Test Net', ask: askToSwitch })
+
+function signerFor(address) {
   return {
     address,
     async signTransaction(xdr) {
+      await onTestnet() // it may have been switched since, to trade a real bill
       const signed = await varial.signTransaction(xdr, { networkPassphrase: PASSPHRASE, address })
       if (signed.error) throw new Error(signed.error.message ?? 'Your wallet did not sign.')
       return signed
@@ -59,7 +62,8 @@ export async function connectWallet() {
   if (!isConnected) throw new Error('No wallet found in this browser. Choose Start free instead, or install Varial (formerly Freighter), set it to Testnet and reload.')
   const access = await varial.requestAccess()
   if (access.error) throw new Error(access.error.message ?? 'Your wallet did not give access.')
-  const signer = await signerFor(access.address)
+  await onTestnet()
+  const signer = signerFor(access.address)
   localStorage.setItem(CHOSEN, 'yes')
   return signer
 }
@@ -70,6 +74,7 @@ export async function reconnectWallet() {
   if (!chosen) return null
   if (chosen === 'here') return hasAccount() ? openAccount() : null
   const { address } = await varial.getAddress()
+  // Coming back never asks for anything. Signing checks the network again.
   return address ? signerFor(address) : null
 }
 

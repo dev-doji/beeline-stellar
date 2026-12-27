@@ -19,11 +19,17 @@ export function working(text) {
     toast.update(id, { type, render, autoClose, isLoading: false, closeButton: true, closeOnClick: false, draggable: true, role: type === 'error' ? 'alert' : 'status' })
   return {
     progress: (next) => toast.update(id, { render: message(next) }),
-    // A receipt is worth reading, so it stays longer.
-    done: (result, hash) => end('success', message(result, hash && txLink(hash)), hash ? 12_000 : 6_000),
-    failed: (why) => end('error', message(why), 12_000)
+    // A receipt is worth reading, so it stays a little longer.
+    done: (result, hash) => end('success', message(result, hash && txLink(hash)), hash ? 7_000 : 5_000),
+    failed: (why) => end('error', message(why), 10_000)
   }
 }
 
 /** A real-money receipt stays until the person closes it. */
 export const realReceipt = (text, link) => toast.success(message(text, link), { autoClose: false, closeOnClick: false })
+
+/** Stays up while the wallet is on the wrong network. Returns a way to take it down. */
+export function askToSwitch(text, closedByPerson) {
+  const id = toast.info(message(text), { autoClose: false, closeOnClick: false, onClose: closedByPerson })
+  return () => toast.dismiss(id)
+}
