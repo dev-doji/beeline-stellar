@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { format, toUnits } from '../../shared/testnet.js'
 import { titleOf } from './assets.js'
 import { useLocal } from './currency.js'
-import { Dropdown } from './Dropdown.jsx'
 import { listed } from './Listings.jsx'
 import { MAX_BPS, borrow, percent, plan, repay } from './lending.js'
 import { money } from './Markets.jsx'
 import { StartBox } from './StartBox.jsx'
+import { Coin } from './ui.jsx'
 import { market } from './useMarket.js'
 
 const CHOICES = [['Careful', 2500n], ['Balanced', 3500n], ['Most', 4900n]]
@@ -38,9 +38,14 @@ export function Borrow(shared) {
   const amount = amountOf(text)
   const pool = state?.pool
   const terms = amount > 0n && price ? plan({ amount, share, price, loan }) : null
-  // The most this choice allows with everything held.
-  const most = price ? ((held + (loan?.collateral ?? 0n)) * price / 10_000_000n) * share / 10_000n - (loan?.debt ?? 0n) : 0n
-  const limit = most > 0n ? (most * 10_000n) / 10_050n : 0n
+  // The most this choice allows with everything held of one fund.
+  const limitOf = (of) => {
+    const each = state?.quotes[of]?.value
+    const open = account?.loans?.[of]
+    const most = each ? ((free(of) + (open?.collateral ?? 0n)) * each / 10_000_000n) * share / 10_000n - (open?.debt ?? 0n) : 0n
+    return most > 0n ? (most * 10_000n) / 10_050n : 0n
+  }
+  const limit = limitOf(code)
   const problem = amount === null ? 'Enter a number, like 100.'
     : !terms ? ''
       : amount < 10_000_000n ? 'The smallest loan is $1.'
@@ -61,39 +66,71 @@ export function Borrow(shared) {
         <h1>Borrow</h1>
         <p className="lead">Need money? Don't sell. Lock some of a fund, get dollars now, and have it back when you repay.</p>
       </header>
-      <StartBox {...shared} />
-      {loans.map((a) => {
-        const mine = account.loans[a.code]
-        const all = mine.debt + mine.debt / 1000n + 1n // interest keeps adding; the contract takes only what is owed
-        return (
-          <section className="panel loan" key={a.code} aria-label={`Your loan against ${titleOf(a.code)}`}>
-            <h2>Your loan against {titleOf(a.code)}</h2>
-            <dl className="facts">
-              <div><dt>You owe</dt><dd>{money(mine.debt)}{local(mine.debt) && <small>{local(mine.debt)}</small>}</dd></div>
-              <div><dt>Locked</dt><dd>{format(mine.collateral)} units</dd></div>
-              <div><dt>Price now</dt><dd>{money(mine.price)}</dd></div>
-              <div><dt>Sold if price falls below</dt><dd>{money(mine.close_price)}</dd></div>
-            </dl>
-            <button type="button" className="primary" disabled={busy || account.usdc < mine.debt}
-              onClick={() => run('Repaying…', () => repay(wallet, a, all < account.usdc ? all : account.usdc), 'Loan repaid. Your units are back.')}>
-              Repay all and unlock
-            </button>
-            {account.usdc < mine.debt && <p className="problem">You need {money(mine.debt - account.usdc)} more cash to repay it all.</p>}
+
+      <div className="deal main-first">
+        <div className="deal-main">
+          {loans.map((a) => {
+            const mine = account.loans[a.code]
+            const all = mine.debt + mine.debt / 1000n + 1n // interest keeps adding; the contract takes only what is owed
+            return (
+              <section className="panel loan" key={a.code} aria-label={`Your loan against ${titleOf(a.code)}`}>
+                <h2>Your loan against {titleOf(a.code)}</h2>
+                <dl className="rows">
+                  <div><dt>You owe</dt><dd>{money(mine.debt)}{local(mine.debt) && <small> · {local(mine.debt)}</small>}</dd></div>
+                  <div><dt>Locked until you repay</dt><dd>{format(mine.collateral)} units</dd></div>
+                  <div><dt>Price now</dt><dd>{money(mine.price)}</dd></div>
+                  <div><dt>Sold if the price falls below</dt><dd>{money(mine.close_price)}</dd></div>
+                </dl>
+                <button type="button" className="primary" disabled={busy || account.usdc < mine.debt}
+                  onClick={() => run('Repaying…', () => repay(wallet, a, all < account.usdc ? all : account.usdc), 'Loan repaid. Your units are back.')}>
+                  Repay all and unlock
+                </button>
+                {account.usdc < mine.debt && <p className="problem">You need {money(mine.debt - account.usdc)} more cash to repay it all.</p>}
+              </section>
+            )
+          })}
+          <section className="panel" aria-labelledby="against-title">
+            <h2 id="against-title">1. Choose what to borrow against</h2>
+            <ul className="items" role="radiogroup" aria-labelledby="against-title">
+              {market.assets.map((a) => (
+                <li key={a.code}>
+                  <button type="button" role="radio" aria-checked={a.code === code} onClick={() => setCode(a.code)}>
+                    <span className="cell"><Coin code={a.code} /><span><strong>{titleOf(a.code)}</strong><small>You have {format(free(a.code))} units</small></span></span>
+                    <span className="end"><strong>{limitOf(a.code) >= 10_000_000n ? money(limitOf(a.code)) : '—'}</strong><small>you can borrow</small></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <p className="note">No units yet? <a href="#/">Buy a fund first</a>.</p>
           </section>
-        )
-      })}
-      {wallet && (
-        <section className="panel form-card" aria-labelledby="borrow-title">
-          <h2 id="borrow-title">New loan</h2>
-          <form onSubmit={submit}>
-            <div className="field">Against
-              <Dropdown label="Borrow against" value={code} onChange={setCode}
-                options={market.assets.map((a) => ({ value: a.code, label: `${titleOf(a.code)} · you have ${format(free(a.code))}` }))} />
-            </div>
-            <label>How much do you need, in dollars?
-              <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} placeholder="100" />
-            </label>
-            <div className="field">How careful?
+          <section className="panel" aria-labelledby="how-title">
+            <h2 id="how-title">How it works</h2>
+            <ol className="steps">
+              <li><strong>Lock</strong><span>Some of your units are held by the contract. They are still yours.</span></li>
+              <li><strong>Get dollars</strong><span>The money lands in your cash at once. Interest builds while you owe.</span></li>
+              <li><strong>Repay</strong><span>Pay back whenever you like and your units are unlocked.</span></li>
+            </ol>
+            <p className="note">
+              If the price falls below the line shown, anyone may repay your loan and take units worth 8% more than the debt.
+              You keep the rest. The most you can ever borrow is {Number(MAX_BPS) / 100}% of the value.
+            </p>
+          </section>
+        </div>
+
+        <div className="deal-side">
+          <StartBox {...shared} />
+          {wallet && (
+            <form className="panel deal-ticket" onSubmit={submit} aria-labelledby="borrow-title">
+              <h2 id="borrow-title">2. Borrow dollars</h2>
+              <div className="well">
+                <label className="ask" htmlFor="borrow-amount">You borrow, against {titleOf(code)}</label>
+                <div className="amount">
+                  <span className="sign">$</span>
+                  <input id="borrow-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={text} onChange={(e) => setText(e.target.value)} />
+                </div>
+                <p className="note">{limit >= 10_000_000n ? `Up to ${money(limit)}` : 'Nothing to borrow against yet'}</p>
+              </div>
+              <span className="ask">How careful?</span>
               <div className="choices" role="radiogroup" aria-label="How careful">
                 {CHOICES.map(([name, bps]) => (
                   <button type="button" key={name} role="radio" aria-checked={share === bps} onClick={() => setShare(bps)}>
@@ -101,25 +138,20 @@ export function Borrow(shared) {
                   </button>
                 ))}
               </div>
-            </div>
-            {terms && !problem && (
-              <dl className="facts">
-                <div><dt>One-off fee (0.5%)</dt><dd>{money(terms.fee)}</dd></div>
+              <dl className="rows">
                 <div><dt>Interest a year, now</dt><dd>{pool ? percent(pool.borrow_rate) : '—'}</dd></div>
-                <div><dt>Units to lock</dt><dd>{format(terms.lock)}</dd></div>
-                <div><dt>Sold if price falls below</dt><dd>{money(terms.sellBelow)}<small>{Math.max(0, Math.round(100 - Number(terms.sellBelow * 1000n / price) / 10))}% below today</small></dd></div>
+                <div><dt>One-off fee (0.5%)</dt><dd>{terms && !problem ? money(terms.fee) : '—'}</dd></div>
+                <div><dt>Units locked</dt><dd>{terms && !problem ? format(terms.lock) : '—'}</dd></div>
+                <div><dt>Sold if price falls below</dt><dd>{terms && !problem ? <>{money(terms.sellBelow)} <small>({Math.max(0, Math.round(100 - Number(terms.sellBelow * 1000n / price) / 10))}% down)</small></> : '—'}</dd></div>
               </dl>
-            )}
-            {problem && <p className="problem" role="alert">{problem}</p>}
-            <button type="submit" className="primary large full" disabled={busy || !terms || Boolean(problem)}>Borrow</button>
-          </form>
-          <p className="note">
-            The interest rate moves with how much of the pool is lent out. If the price falls below the line above,
-            anyone may repay your loan and take units worth 8% more than the debt. You keep the rest.
-            The most you can ever borrow is {Number(MAX_BPS) / 100}% of the value.
-          </p>
-        </section>
-      )}
+              {problem && <p className="problem" role="alert">{problem}</p>}
+              <button type="submit" className="primary large full" disabled={busy || !terms || Boolean(problem)}>
+                {!amount ? 'Enter an amount' : 'Borrow'}
+              </button>
+            </form>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

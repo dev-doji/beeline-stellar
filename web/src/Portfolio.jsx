@@ -8,6 +8,7 @@ import { History } from './History.jsx'
 import { StartBox } from './StartBox.jsx'
 import { Offers } from './Trade.jsx'
 import { market } from './useMarket.js'
+import { Coin } from './ui.jsx'
 
 export function Portfolio(shared) {
   const { state, account, wallet } = shared
@@ -27,32 +28,34 @@ export function Portfolio(shared) {
       <StartBox {...shared} />
       {wallet && (
         <>
-          <section className="panel holdings">
-            <h2>What you own</h2>
-            <table>
-              <thead><tr><th scope="col">Name</th><th scope="col">Units</th><th scope="col">Worth</th></tr></thead>
-              <tbody>
-                <tr><td>Cash</td><td>—</td><td>{money(account?.usdc)}</td></tr>
-                {held.map(({ code }) => (
-                  <tr key={code}>
-                    <td><a href={`#/asset/${code}`}>{titleOf(code)}</a></td>
-                    <td>{format(account.assets[code].units)}</td>
-                    <td>{money(worth(code))}</td>
-                  </tr>
-                ))}
-                {(market.bills ?? []).filter((b) => account?.bills?.[b.code]?.units).map(({ code }) => (
-                  <tr key={code}>
-                    <td><a href="#/bills">{titleOf(code)}</a></td>
-                    <td>{format(account.bills[code].units)}</td>
-                    <td>{money((account.bills[code].units * (state?.bills?.[code] ?? 0n)) / 10_000_000n)}</td>
-                  </tr>
-                ))}
-                {inRounds > 0n && <tr><td><a href={`#/asset/${market.assets[0].code}`}>Being sold</a></td><td>—</td><td>{money(inRounds)}</td></tr>}
-              </tbody>
-            </table>
-          </section>
-          <CashOut />
-          <div className="panel"><Offers {...shared} /></div>
+          <div className="deal main-first">
+            <div className="deal-main">
+              <section className="panel" aria-labelledby="own-title">
+                <h2 id="own-title">What you own</h2>
+                <ul className="items">
+                  <li className="row"><span className="cell"><Coin code="USDC" /><span><strong>Cash</strong><small>Test dollars</small></span></span>
+                    <span className="end"><strong>{money(account?.usdc)}</strong></span></li>
+                  {held.map(({ code }) => (
+                    <li key={code}><a href={`#/asset/${code}`}>
+                      <span className="cell"><Coin code={code} /><span><strong>{titleOf(code)}</strong><small>{format(account.assets[code].units)} units</small></span></span>
+                      <span className="end"><strong>{money(worth(code))}</strong><small>Trade ›</small></span>
+                    </a></li>
+                  ))}
+                  {(market.bills ?? []).filter((b) => account?.bills?.[b.code]?.units).map(({ code }) => (
+                    <li key={code}><a href="#/bills">
+                      <span className="cell"><Coin code={code} /><span><strong>{titleOf(code)}</strong><small>{format(account.bills[code].units)} units</small></span></span>
+                      <span className="end"><strong>{money((account.bills[code].units * (state?.bills?.[code] ?? 0n)) / 10_000_000n)}</strong><small>Open ›</small></span>
+                    </a></li>
+                  ))}
+                  {inRounds > 0n && <li><a href={`#/asset/${market.assets[0].code}`}><span className="cell"><strong>Being sold</strong></span><span className="end"><strong>{money(inRounds)}</strong></span></a></li>}
+                </ul>
+              </section>
+            </div>
+            <div className="deal-side">
+              {account?.offers.length > 0 && <div className="panel"><Offers {...shared} /></div>}
+              <CashOut />
+            </div>
+          </div>
           <History wallet={wallet} account={account} />
           <details className="more-info">
             <summary>Account details</summary>

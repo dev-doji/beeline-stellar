@@ -86,7 +86,7 @@ export function RealBills({ code }) {
             : `${buying ? 'Buy' : 'Sell'} ${code} with my wallet`
 
   return (
-    <form className="panel swap-card" onSubmit={confirm} aria-label={`Buy or sell ${code}`}>
+    <form className="panel deal-ticket" onSubmit={confirm} aria-label={`Buy or sell ${code}`}>
       <div className="head"><h2>{buying ? 'Buy' : 'Sell'} {code}</h2><span className="tag money">Real money</span></div>
       <div className="switch wide" role="group" aria-label="Buy or sell">
         <button type="button" aria-pressed={buying} onClick={() => change('buy')}>Buy</button>

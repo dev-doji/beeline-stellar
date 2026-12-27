@@ -100,73 +100,102 @@ export function Listings(shared) {
   }
 
   const shown = (listings ?? []).filter((l) => only === 'all' || l.code === only)
-  const choices = ALL.map((a) => ({ value: a.code, label: titleOf(a.code) }))
+  const owned = wallet && account && ALL.some((a) => free(a.code) > 0n)
 
   return (
     <div className="view">
       <header>
         <h1>Market</h1>
-        <p className="lead">Put your fund units up at your own price, or buy what someone else is selling. Ownership moves the moment it is paid.</p>
+        <p className="lead">Buy fund units from other people, or sell yours at your own price.</p>
         <p className="more-links"><a href="#/markets">All stock funds</a><a href="#/bills">Treasury bills</a></p>
       </header>
-      <StartBox {...shared} />
-      {wallet && (
-        <section className="panel form-card" aria-labelledby="list-title">
-          <h2 id="list-title">Sell yours</h2>
-          <form onSubmit={list}>
-            <div className="field">What
-              <Dropdown label="What to sell" value={code} onChange={(next) => { setPicked(next); setPrice('') }}
-                options={ALL.map((a) => ({ value: a.code, label: `${titleOf(a.code)} · ${format(free(a.code))} free` }))} />
+
+      <div className="deal main-first">
+        <div className="deal-main">
+          <section className="panel" aria-labelledby="sale-title">
+            <h2 id="sale-title">For sale now</h2>
+            <div className="chips" role="group" aria-label="Show">
+              {[{ value: 'all', label: 'Everything' }, ...ALL.map((a) => ({ value: a.code, label: titleOf(a.code) }))].map(({ value, label }) => (
+                <button key={value} type="button" aria-pressed={only === value} onClick={() => setOnly(value)}>{label}</button>
+              ))}
             </div>
-            <label>How many units?
-              <input inputMode="decimal" value={unitsText} onChange={(e) => setUnits(e.target.value)} placeholder="10" />
-            </label>
-            <label>Your price for one unit, in dollars
-              <input inputMode="decimal" value={priceText} onChange={(e) => setPrice(e.target.value)} placeholder={value ? format(value) : ''} />
-            </label>
-            <p className="note">
-              Value now {money(value)}{lowest ? `, cheapest listing ${money(lowest)}` : ''}. The cheapest listing sells first.
-              If a buyer is already offering your price or more, it sells at once.
-            </p>
-            {problem && <p className="problem" role="alert">{problem}</p>}
-            <button type="submit" className="primary large full" disabled={busy || !units || !price || Boolean(problem)}>
-              {units && price && !problem ? `List for ${money((units * price) / UNIT)}` : 'List for sale'}
-            </button>
-          </form>
-        </section>
-      )}
-      {wallet && <div className="panel"><Offers {...shared} /></div>}
-      <section className="panel listings" aria-labelledby="sale-title">
-        <div className="title-row">
-          <h2 id="sale-title">For sale now</h2>
-          <Dropdown label="Show" value={only} onChange={setOnly} options={[{ value: 'all', label: 'Everything' }, ...choices]} />
+            {listings === null && <p className="note">Loading…</p>}
+            {listings !== null && shown.length === 0 && <p className="note">Nothing is for sale here yet.</p>}
+            <ul className="items">
+              {shown.map((item) => {
+                const worth = valueOf(state, item.code)
+                const gap = worth ? Number(((item.price - worth) * 10_000n) / worth) / 100 : null
+                const mine = item.seller === wallet?.address
+                const total = (item.units * item.price) / UNIT
+                return (
+                  <li key={item.id} className="row">
+                    <span className="cell"><Coin code={item.code} /><span><strong>{titleOf(item.code)}</strong>
+                      <small>{format(item.units)} units · {mine ? 'yours' : item.seller === market.maker ? 'test market maker' : `seller ${short(item.seller)}`}</small></span></span>
+                    <span className="end"><strong>{money(item.price)} each</strong>
+                      <small>{gap === null ? ' ' : Math.abs(gap) < 0.01 ? 'at market value' : `${Math.abs(gap).toFixed(2)}% ${gap > 0 ? 'above' : 'below'} value`}</small></span>
+                    {mine || !wallet ? <span className="tag test">{mine ? 'Your listing' : 'Start free to buy'}</span> : (
+                      <button type="button" className="primary" disabled={busy || !account || account.usdc < item.price / 100n} onClick={() => buy(item)}
+                        aria-label={`Buy ${format(item.units)} units of ${titleOf(item.code)} at ${money(item.price)}`}>
+                        {account && total > account.usdc ? 'Buy what I can' : `Buy all · ${money(total)}`}
+                      </button>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+            <p className="note">Test funds. You never pay more than the price shown, and may pay less: the cheapest units are taken first. To spend a smaller amount, <a href="#/">buy on the Trade page</a>.</p>
+          </section>
+          {wallet && account?.offers.length > 0 && <div className="panel"><Offers {...shared} /></div>}
         </div>
-        {listings === null && <p className="note">Loading…</p>}
-        {listings !== null && shown.length === 0 && <p className="note">Nothing is listed here yet.</p>}
-        <ul>
-          {shown.map((item) => {
-            const worth = valueOf(state, item.code)
-            const gap = worth ? Number(((item.price - worth) * 10_000n) / worth) / 100 : null
-            const mine = item.seller === wallet?.address
-            return (
-              <li key={item.id}>
-                <span className="cell"><Coin code={item.code} /><span><strong>{titleOf(item.code)}</strong>
-                  <small>{mine ? 'Your listing' : item.seller === market.maker ? 'Test market maker' : `Seller ${short(item.seller)}`}</small></span></span>
-                <span><small>Units</small>{format(item.units)}</span>
-                <span><small>Each</small>{money(item.price)}{local(item.price) && <small>{local(item.price)}</small>}</span>
-                <span><small>Against value</small>{gap === null ? '—' : Math.abs(gap) < 0.01 ? 'At value' : `${Math.abs(gap).toFixed(2)}% ${gap > 0 ? 'above' : 'below'}`}</span>
-                {mine || !wallet ? <span /> : (
-                  <button type="button" className="primary" disabled={busy || !account || account.usdc < item.price / 100n} onClick={() => buy(item)}
-                    aria-label={`Buy ${format(item.units)} units of ${titleOf(item.code)} at ${money(item.price)}`}>
-                    {account && (item.units * item.price) / UNIT > account.usdc ? 'Buy what I can' : `Buy for ${money((item.units * item.price) / UNIT)}`}
+
+        <div className="deal-side">
+          <StartBox {...shared} />
+          {wallet && (
+            <form className="panel deal-ticket" onSubmit={list} aria-labelledby="list-title">
+              <h2 id="list-title">Sell yours</h2>
+              {!owned ? (
+                <p className="note">You have nothing to sell yet. <a href="#/">Buy a fund first</a>.</p>
+              ) : (
+                <>
+                  <div className="field">
+                    <span className="ask">What you are selling</span>
+                    <Dropdown label="What to sell" value={code} onChange={(next) => { setPicked(next); setPrice(''); setUnits('') }}
+                      options={ALL.map((a) => ({ value: a.code, label: `${titleOf(a.code)} · ${format(free(a.code))} free` }))} />
+                  </div>
+                  <div className="well">
+                    <label className="ask" htmlFor="list-units">Units</label>
+                    <div className="amount">
+                      <input id="list-units" inputMode="decimal" autoComplete="off" placeholder="0" value={unitsText} onChange={(e) => setUnits(e.target.value)} />
+                    </div>
+                    <div className="chips">
+                      {[['A quarter', 4n], ['Half', 2n], ['All', 1n]].map(([name, part]) => (
+                        <button key={name} type="button" disabled={free(code) <= 0n} onClick={() => setUnits(decimal(free(code) / part))}>{name}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="well">
+                    <label className="ask" htmlFor="list-price">Your price for each</label>
+                    <div className="amount">
+                      <span className="sign">$</span>
+                      <input id="list-price" inputMode="decimal" autoComplete="off" placeholder={value ? format(value) : '0'} value={priceText} onChange={(e) => setPrice(e.target.value)} />
+                    </div>
+                    <p className="note">Left empty, it uses the market value, {money(value)}.</p>
+                  </div>
+                  <dl className="rows">
+                    <div><dt>Cheapest listing now</dt><dd>{lowest ? money(lowest) : 'None'}</dd></div>
+                    <div><dt>You receive when sold</dt><dd>{units && price && !problem ? money((units * price) / UNIT) : '—'}</dd></div>
+                  </dl>
+                  {problem && <p className="problem" role="alert">{problem}</p>}
+                  <button type="submit" className="primary large full" disabled={busy || !units || !price || Boolean(problem)}>
+                    {!units ? 'Enter how many units' : 'List for sale'}
                   </button>
-                )}
-              </li>
-            )
-          })}
-        </ul>
-        <p className="note">These are test funds. Buying takes the cheapest units first, so you never pay more than the price shown and may pay less.</p>
-      </section>
+                  <p className="note">The cheapest listing sells first. If someone already offers your price, it sells at once.</p>
+                </>
+              )}
+            </form>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

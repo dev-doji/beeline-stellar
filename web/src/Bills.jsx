@@ -68,7 +68,7 @@ export function Bills(shared) {
       </header>
       {failed && <p className="problem" role="alert">Can't reach Stellar's main network right now. Trying again in a minute.</p>}
 
-      <div className="bill-pick" role="radiogroup" aria-label="Which bill">
+      <div className="pick" role="radiogroup" aria-label="Which bill">
         {BILLS.map(({ code: c, title }) => (
           <button key={c} type="button" role="radio" aria-checked={c === code} onClick={() => setCode(c)}>
             <span className={`coin ${c.toLowerCase()}`} aria-hidden="true">{c === 'USTRY' ? 'US' : 'MX'}</span>
@@ -81,9 +81,9 @@ export function Bills(shared) {
         ))}
       </div>
 
-      <div className="bill-desk">
+      <div className="deal">
         <RealBills code={code} />
-        <section className="panel about" aria-label={`About ${chosen.title}`}>
+        <section className="panel deal-main" aria-label={`About ${chosen.title}`}>
           <h2>{chosen.title}</h2>
           <p className="note">{chosen.about}</p>
           <Chart code={code} history={bill?.history} />

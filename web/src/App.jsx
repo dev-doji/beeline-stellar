@@ -109,7 +109,7 @@ export function App() {
             )}
             {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
           </div>
-          {route.page !== 'bills' && <Summary {...shared} />}
+          {(asset || route.page === 'portfolio') && <Summary {...shared} />}
           <SaleCard {...shared} />
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page {...shared} />}
       </main>
