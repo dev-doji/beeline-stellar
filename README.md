@@ -4,7 +4,7 @@
 
 **Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade/)). Choose **Start free**: there is nothing to install.
 
-**Trading, borrowing and earning run on the test network with test money. No real money can be put in, the stock funds are test copies, and nothing here has been audited.** The Treasury bills page shows live data from Stellar's main network and does not buy or sell.
+**Trading, borrowing, earning and exit rounds run on the test network with test money. The stock funds are test copies.** The Treasury bills page is different: it uses Stellar's main network, and buys and sells real bill tokens with **real money** from your own wallet. Nothing here has been audited.
 
 ## The problem
 
@@ -30,7 +30,7 @@ On [usebeeline.xyz/trade](https://usebeeline.xyz/trade/), with nothing installed
 5. **Market:** list a few units just under the cheapest listing, or buy someone's listing.
 6. **Sell:** on US 500 choose **Sell**, then **All**. It is more than buyers can take, so it joins an exit round and pays out by itself within about eight minutes.
 
-Each action shows a **View receipt** link to the transaction on testnet.
+Each action shows a **View receipt** link to the transaction on testnet. **Bills** is separate and spends real money: you can check a price there without a wallet or paying anything.
 
 ## What you can do
 
@@ -39,7 +39,7 @@ Each action shows a **View receipt** link to the transaction on testnet.
 | **Trade** and **Stocks** | Buy and sell four stock funds with USDC, at any hour | Test network |
 | **Borrow** | Lock some of a fund, get dollars, repay and get it back. You see the price at which it would be sold before you borrow | Test network |
 | **Earn** | Lend dollars to the pool and receive the interest borrowers pay | Test network |
-| **Bills** | US and Mexican government bill tokens on the main network: live price, six-month change and what you would get for selling. No buying or selling | Live data, read only |
+| **Bills** | US and Mexican government bill tokens: live price, six-month change, and buying or selling with USDC from your own wallet | **Real money**, main network |
 | **Market** | Put your fund units up at your own price, or buy what others are selling, using Stellar's built-in exchange | Test network |
 | **Portfolio** | What you own, owe and have lent, and your history | Test network |
 
@@ -53,6 +53,12 @@ If buyers can't take a whole US 500 sale at a fair price, the sale goes into an 
 - The borrowing rate is 3% a year when nothing is lent, 10% when 80% of the pool is lent, and rises steeply to 60% after that, so lenders can get out.
 - Lenders receive 85% of the interest. The other 15% is kept as reserves, which take losses before lenders do.
 - Without a fresh price nothing new is lent, but loans can still be repaid.
+
+## Real bills with real USDC
+
+On the Bills page you can swap USDC for Etherfuse's USTRY or CETES, and back, with the [Varial](https://www.freighter.app) wallet set to Main Net. It is one transaction on Stellar's own exchange: no Beeline contract, no fee, and Beeline never holds anything.
+
+Offers there come and go. Beeline will not offer you an order that is more than 1.5% worse than Etherfuse's own value for the bill, and the transaction fills within 0.3% of the price you saw or does nothing. **The wallet step has not yet been tried with real funds.** Nothing here is audited. Etherfuse decides [who may hold its tokens](https://support.etherfuse.com/articles/3574756725-where-stablebonds-are-available) and can take them back.
 
 ## Nigerian Treasury bills: coming soon
 
@@ -116,6 +122,7 @@ This also needs [Rust](https://rustup.rs) and Python 3. The first run compiles e
 |---|---|
 | Contract rules | Every function and every refusal, including each price check |
 | Bills | Never sold without the money to pay it, paid only from its date, no one pays more than they signed for |
+| Real-money guard | A price far from fair value is never sent to the wallet |
 | Lending | Interest, fees, repaying, closing bad loans, losses, stale prices and who may act |
 | Random rounds | Nobody trades outside their limit, and the contract never owes more than it holds |
 | Cross-check | Rust, JavaScript and a separate Python model agree exactly on 1,500 rounds |
@@ -155,6 +162,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 |---|---|
 | Trades, loans, lending, exit rounds, approval rules | Real transactions, on Stellar testnet |
 | Treasury bill prices, offers and holders (USTRY, CETES) | Real, read from Stellar mainnet. Beeline cannot lend against them |
+| Buying and selling USTRY and CETES | **Real money**, on Stellar mainnet, signed by your own wallet |
 | Wallet and offer counts for the real funds | Real, read from Stellar mainnet |
 | Fund price history | Real weekly closes from Twelve Data, saved when we run `npm run history` |
 | USDC price check | Real: [Reflector](https://reflector.network)'s testnet oracle |
@@ -194,7 +202,6 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 
 None of this is in the app.
 
-- **Buy real bills with USDC** from your own wallet, on the main network.
 
 - **Hold your stocks anywhere, borrow on Stellar.** Stocks stay locked on Solana, Base or Ethereum, a messaging service such as Axelar or LayerZero tells Stellar, and the loan is paid out in USDC there. It depends on each issuer allowing a contract to hold its token, on selling collateral safely while stock markets are closed, and on audits of both sides. We would start with one token from one chain, on test networks.
 - **Real bills as collateral.** This needs an audit and a price that cannot be moved by one trade on a thin market.

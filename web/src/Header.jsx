@@ -9,7 +9,7 @@ const OPTIONS = Object.entries(CURRENCIES).map(([value, [label]]) => ({ value, l
 const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 
 /** The bar across the top: how amounts are shown, adding money, and who is signed in. */
-export function Header({ wallet, setWallet, start, getMoney, busy }) {
+export function Header({ real, wallet, setWallet, start, getMoney, busy }) {
   const [theme, toggleTheme] = useTheme()
   const currency = useCurrency()
   const signOut = () => {
@@ -19,7 +19,7 @@ export function Header({ wallet, setWallet, start, getMoney, busy }) {
   return (
     <header className="header">
       <a className="brand" href="/"><span><img src="/mint-mark.svg" alt="" /></span>Beeline</a>
-      <p className="test-tag">Test version</p>
+      <p className="test-tag">{real ? 'Real money on this page' : 'Test version'}</p>
       <div className="tools">
         <Dropdown className="currency" label="Also show amounts in" value={currency} options={OPTIONS} onChange={setCurrency} />
         <button type="button" className="theme" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
@@ -27,7 +27,7 @@ export function Header({ wallet, setWallet, start, getMoney, busy }) {
         </button>
         {wallet ? (
           <>
-            <button type="button" className="primary add-money" disabled={busy} onClick={getMoney}>Add test money</button>
+            {!real && <button type="button" className="primary add-money" disabled={busy} onClick={getMoney}>Add test money</button>}
             <details className="account-menu"
               onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && e.currentTarget.removeAttribute('open')}
               onKeyDown={(e) => e.key === 'Escape' && (e.currentTarget.removeAttribute('open'), e.currentTarget.firstChild.focus())}>

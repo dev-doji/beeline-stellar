@@ -4,6 +4,7 @@ import { useLocal } from './currency.js'
 import { money } from './Markets.jsx'
 import { UNIT, format, toUnits } from '../../shared/testnet.js'
 import { listed } from './Listings.jsx'
+import { RealBills } from './RealBills.jsx'
 import { StartBox } from './StartBox.jsx'
 import { buyBill, cost, redeemBill } from './treasury.js'
 import { approve } from './wallet.js'
@@ -118,6 +119,7 @@ export function Bills(shared) {
       <h2 className="section-title">US and Mexican bills <span className="tag live">Live</span></h2>
       <p className="note">Real tokens on Stellar's main network, with real prices and real offers.</p>
       {failed && <p className="problem" role="alert">Can't reach Stellar's main network right now. Trying again in a minute.</p>}
+      <RealBills />
       <section className="panel form-card">
         <label>If you wanted to sell this much today, in dollars
           <input inputMode="decimal" value={text} onChange={(e) => setText(e.target.value)} />
@@ -150,7 +152,7 @@ export function Bills(shared) {
         })}
       </div>
       <p className="note">
-        Buying and borrowing against these from Beeline is not built yet. Etherfuse issues them, can take them back,
+        Borrowing against these is not built yet. Etherfuse issues them, can take them back,
         and sets who may buy. Beeline has no tie to Etherfuse.
       </p>
     </div>

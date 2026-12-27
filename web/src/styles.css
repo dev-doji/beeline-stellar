@@ -208,6 +208,9 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 .tag.test { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--well); color: var(--muted); font-size: 0.75rem; font-weight: 600; }
 .section-title { font-size: 1.25rem; }
 .bill .button { justify-self: start; margin-bottom: 8px; }
+.tag.money { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--bad-tint); color: var(--bad); font-size: 0.75rem; font-weight: 600; }
+form label.agree { display: flex; flex-direction: row; align-items: flex-start; gap: 8px; font-size: 0.875rem; }
+form label.agree input { width: 18px; height: 18px; min-height: 0; flex: none; margin: 2px 0 0; padding: 0; accent-color: var(--leaf); }
 .tag.live { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--tint); color: var(--leaf); font-size: 0.75rem; font-weight: 600; }
 
 /* Market */

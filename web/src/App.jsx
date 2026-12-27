@@ -98,7 +98,7 @@ export function App() {
     <div className="shell">
       <Sidebar route={route} />
       <div className="content">
-      <Header wallet={wallet} setWallet={setWallet} start={start} getMoney={getMoney} busy={Boolean(busy)} />
+      <Header real={route.page === 'bills'} wallet={wallet} setWallet={setWallet} start={start} getMoney={getMoney} busy={Boolean(busy)} />
       <main>
           <div className="status" role="status" aria-live="polite">
             {busy && <p className="working">{busy}</p>}
@@ -109,7 +109,7 @@ export function App() {
             )}
             {offline && <p className="failed">Can't reach the market right now. Trying again…</p>}
           </div>
-          <Summary {...shared} />
+          {route.page !== 'bills' && <Summary {...shared} />}
           <SaleCard {...shared} />
           {asset ? <TradeView key={asset.code} asset={asset} tab={route.tab} {...shared} /> : <Page {...shared} />}
       </main>

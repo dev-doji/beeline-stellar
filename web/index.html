@@ -26,7 +26,7 @@
           <h1>Get money from your funds without waiting for a buyer.</h1>
           <p class="lead">Beeline is for people who hold tokenized funds on Stellar. Buy with USDC, borrow dollars without selling, earn by lending, and sell at one shared price when buyers run short.</p>
           <p class="buttons"><a class="button primary" href="/trade/">Get started</a></p>
-          <p class="mono">test network · test copies of real funds · no real money</p>
+          <p class="mono">funds and loans use test money · treasury bills use real money</p>
         </div>
         <div class="block"><img class="art" src="/art-blue/hero.svg" alt="" width="620" height="660" /></div>
       </header>
@@ -47,7 +47,7 @@
           <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/#/borrow">Borrow</a></strong>Lock some of a fund, get dollars, repay and get it back.</dd></div>
           <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/#/earn">Earn</a></strong>Lend dollars to borrowers and receive the interest they pay.</dd></div>
           <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/#/listings">Market</a></strong>Put your units up at your own price, or buy what others are selling.</dd></div>
-          <div><dt class="yes">Live prices</dt><dd><strong><a href="/trade/#/bills">Treasury bills</a></strong>See US and Mexican bill prices from Stellar's main network. You can't buy them here yet.</dd></div>
+          <div><dt class="yes">Real money</dt><dd><strong><a href="/trade/#/bills">Treasury bills</a></strong>Buy or sell US and Mexican bills with USDC from your own wallet, on Stellar's main network.</dd></div>
         </dl>
       </section>
 
@@ -85,8 +85,9 @@
             <div><dt class="yes">On testnet</dt><dd><strong>The exit round contract</strong>Orders, settlement, receipts and refunds, on tSPXU. It has no owner who can move funds. <a data-contract="exit">See the contract</a></dd></div>
             <div><dt class="yes">On testnet</dt><dd><strong>Borrowing and lending</strong>One pool: borrow up to half your collateral's value, or lend to it. <a data-contract="lend">See the contract</a></dd></div>
             <div><dt class="yes">On testnet</dt><dd><strong>Price checks</strong>A missing, old or jumping fund price, or USDC far from a dollar, stops the round.</dd></div>
+            <div><dt class="yes">On mainnet</dt><dd><strong>Treasury bills</strong>Real tokens, swapped with USDC on Stellar's exchange from your own wallet. No Beeline contract and no fee. Not audited.</dd></div>
             <div><dt>Stand-in</dt><dd><strong>The tokens, the approval desk and the offers</strong>Four test copies that hold nothing. Our desk approves anyone, and a script of ours posts the offers, so there is someone to trade with.</dd></div>
-            <div><dt class="no">Not done</dt><dd><strong>Real money, real funds and audit</strong>You can't pay or borrow real money here. Only a fund's issuer can approve holders of its token. Nothing has been audited.</dd></div>
+            <div><dt class="no">Not done</dt><dd><strong>Real stock funds, real loans and audit</strong>You can't buy real stock funds or borrow real money here. Only a fund's issuer can approve holders of its token. Nothing has been audited.</dd></div>
           </dl>
         </section>
       </div>
@@ -103,7 +104,7 @@
     <footer class="foot wrap">
       <div>
         <a class="brand" href="/"><span><img src="/mint-mark.svg" alt="" width="24" height="24" /></span>Beeline</a>
-        <p>A test-network demo for buying, borrowing against and selling tokenized funds. Not financial advice. Not audited.</p>
+        <p>Tokenized funds and loans on the test network, and real Treasury bills on the main network. Not financial advice. Not audited.</p>
       </div>
       <nav aria-label="App"><h2>App</h2><a href="/trade/#/markets">Stock funds</a><a href="/trade/#/borrow">Borrow</a><a href="/trade/#/earn">Earn</a><a href="/trade/#/listings">Market</a><a href="/trade/#/bills">Bills</a><a href="/trade/#/portfolio">Portfolio</a></nav>
       <nav aria-label="On testnet"><h2>On testnet</h2><a data-contract="exit">Exit contract</a><a data-contract="lend">Lending pool</a><a data-contract="gate">Approval desk</a><a data-contract="navFeed">Value feed</a></nav>
