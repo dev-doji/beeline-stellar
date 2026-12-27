@@ -18,7 +18,7 @@ export function StartBox({ wallet, account, busy, start, connect, getMoney }) {
         <h2>{hasAccount() ? 'Welcome back' : 'Try it with test money'}</h2>
         <p>{hasAccount() ? 'Your account is still here.' : 'Nothing to install and no forms. We set up your account in under a minute.'}</p>
       </div>
-      <div className="choices">
+      <div className="ways">
         <button className="primary large" disabled={busy} onClick={start}>{busy ? 'One moment…' : hasAccount() ? 'Continue' : 'Start free'}</button>
         <button type="button" className="link" disabled={busy} onClick={connect}>I have a Stellar wallet</button>
       </div>

@@ -138,7 +138,7 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
   }
 
   const when = way === 'offer' ? 'When someone agrees to your price'
-    : way === 'queue' ? (waitLeft ? `In about ${waitLeft}` : 'In up to 5 minutes')
+    : way === 'queue' ? (waitLeft ? `In about ${waitLeft}` : 'Within 8 minutes')
       : way === 'wait' ? 'As buyers come' : 'Now, in a few seconds'
 
   return (

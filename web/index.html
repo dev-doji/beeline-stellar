@@ -3,17 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A trading desk for tokenized stock funds on Stellar testnet, with exit rounds where every seller gets the same price." />
+    <meta name="description" content="Buy tokenized stock funds on Stellar testnet, borrow against them, earn by lending, and sell at one shared price when buyers run short." />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/blue-icon.svg" />
-    <title>Beeline: a trading desk for tokenized stock funds</title>
+    <title>Beeline: buy, borrow against and sell tokenized funds on Stellar</title>
   </head>
   <body>
     <nav class="top-nav wrap" aria-label="Main">
       <a class="brand" href="/"><span><img src="/mint-mark.svg" alt="" width="24" height="24" /></span>Beeline</a>
       <div class="links">
         <a href="#problem">The problem</a>
-        <a href="#how">How it works</a>
+        <a href="#do">What you can do</a>
+        <a href="#how">Exit rounds</a>
         <a href="#real">What's real</a>
       </div>
       <a class="button primary" href="/trade/">Open app</a>
@@ -22,10 +23,10 @@
     <main>
       <header class="hero wrap">
         <div>
-          <h1>Now there is somewhere to trade stock funds.</h1>
-          <p class="lead">Buy and sell with USDC at any hour. When many holders want out at once, an exit round gives every accepted seller the same price.</p>
+          <h1>Get money from your funds without waiting for a buyer.</h1>
+          <p class="lead">Beeline is for people who hold tokenized funds on Stellar. Buy with USDC, borrow dollars without selling, earn by lending, and sell at one shared price when buyers run short.</p>
           <p class="buttons"><a class="button primary" href="/trade/">Get started</a></p>
-          <p class="mono">testnet · test copies of real funds · nothing here is worth money</p>
+          <p class="mono">test network · test copies of real funds · no real money</p>
         </div>
         <div class="block"><img class="art" src="/art-blue/hero.svg" alt="" width="620" height="660" /></div>
       </header>
@@ -39,10 +40,22 @@
         <p class="mono">read live from stellar mainnet · wisdomtree's tokens · beeline has no tie to wisdomtree</p>
       </section>
 
+      <section id="do" class="wrap products" aria-labelledby="do-title">
+        <h2 id="do-title">What you can do</h2>
+        <dl class="status">
+          <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/">Buy and sell</a></strong>Four stock funds, paid in USDC on Stellar's exchange.</dd></div>
+          <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/#/borrow">Borrow</a></strong>Lock some of a fund, get dollars, repay and get it back.</dd></div>
+          <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/#/earn">Earn</a></strong>Lend dollars to borrowers and receive the interest they pay.</dd></div>
+          <div><dt class="yes">Test money</dt><dd><strong><a href="/trade/#/listings">Market</a></strong>Put your units up at your own price, or buy what others are selling.</dd></div>
+          <div><dt class="yes">Live prices</dt><dd><strong><a href="/trade/#/bills">Treasury bills</a></strong>See US and Mexican bill prices from Stellar's main network. You can't buy them here yet.</dd></div>
+        </dl>
+      </section>
+
       <section id="how" class="split tint" aria-labelledby="how-title">
         <div class="wrap">
           <div>
-            <h2 id="how-title">How an exit round works</h2>
+            <h2 id="how-title">When buyers run short: the exit round</h2>
+            <p>If buyers can't take your whole sale of the US 500 fund at a fair price, it joins a round. Beeline does the steps for you.</p>
             <ol class="how">
               <li><h3>Set your limit</h3><p>Sellers lock tokens and set the largest discount they accept. Buyers lock USDC and set the discount they want.</p></li>
               <li><h3>The round settles</h3><p>Anyone can settle a closed round. The contract checks the prices, then uses the cheapest buyers first.</p></li>
@@ -70,9 +83,10 @@
           <dl class="status">
             <div><dt class="yes">On testnet</dt><dd><strong>Buying and selling</strong>Real trades on Stellar's exchange, between accounts approved to hold the asset.</dd></div>
             <div><dt class="yes">On testnet</dt><dd><strong>The exit round contract</strong>Orders, settlement, receipts and refunds, on tSPXU. It has no owner who can move funds. <a data-contract="exit">See the contract</a></dd></div>
+            <div><dt class="yes">On testnet</dt><dd><strong>Borrowing and lending</strong>One pool: borrow up to half your collateral's value, or lend to it. <a data-contract="lend">See the contract</a></dd></div>
             <div><dt class="yes">On testnet</dt><dd><strong>Price checks</strong>A missing, old or jumping fund price, or USDC far from a dollar, stops the round.</dd></div>
             <div><dt>Stand-in</dt><dd><strong>The tokens, the approval desk and the offers</strong>Four test copies that hold nothing. Our desk approves anyone, and a script of ours posts the offers, so there is someone to trade with.</dd></div>
-            <div><dt class="no">Not done</dt><dd><strong>Real tokens, audit and mainnet</strong>Only a fund's issuer can approve holders of its token. Nothing here has been audited.</dd></div>
+            <div><dt class="no">Not done</dt><dd><strong>Real money, real funds and audit</strong>You can't pay or borrow real money here. Only a fund's issuer can approve holders of its token. Nothing has been audited.</dd></div>
           </dl>
         </section>
       </div>
@@ -89,10 +103,10 @@
     <footer class="foot wrap">
       <div>
         <a class="brand" href="/"><span><img src="/mint-mark.svg" alt="" width="24" height="24" /></span>Beeline</a>
-        <p>A testnet demo of a trading desk for tokenized stock funds. Not financial advice. Not audited.</p>
+        <p>A test-network demo for buying, borrowing against and selling tokenized funds. Not financial advice. Not audited.</p>
       </div>
-      <nav aria-label="App"><h2>App</h2><a href="/trade/#/markets">Stock funds</a><a href="/trade/#/asset/tSPXU/exit">Sell</a><a href="/trade/#/portfolio">Portfolio</a></nav>
-      <nav aria-label="On testnet"><h2>On testnet</h2><a data-contract="exit">Exit contract</a><a data-contract="gate">Approval desk</a><a data-contract="navFeed">Value feed</a></nav>
+      <nav aria-label="App"><h2>App</h2><a href="/trade/#/markets">Stock funds</a><a href="/trade/#/borrow">Borrow</a><a href="/trade/#/earn">Earn</a><a href="/trade/#/listings">Market</a><a href="/trade/#/bills">Bills</a><a href="/trade/#/portfolio">Portfolio</a></nav>
+      <nav aria-label="On testnet"><h2>On testnet</h2><a data-contract="exit">Exit contract</a><a data-contract="lend">Lending pool</a><a data-contract="gate">Approval desk</a><a data-contract="navFeed">Value feed</a></nav>
       <nav aria-label="About"><h2>About</h2><a href="https://www.stacka.xyz" target="_blank" rel="noreferrer">Stacka</a><a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">Source code</a></nav>
     </footer>
     <script type="module" src="/src/landing.js"></script>

@@ -1,5 +1,5 @@
 //! Beeline: a daily market where holders of a tokenized fund sell for USDC and every
-//! accepted seller gets the same price and the same sold share. See docs/SPEC.md.
+//! accepted seller gets the same price and the same sold share. See docs/earlier/SPEC.md.
 //!
 //! Testnet prototype. Not audited.
 #![no_std]

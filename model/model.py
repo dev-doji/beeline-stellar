@@ -1,6 +1,6 @@
 """Reference model of one Beeline round. Integers only, standard library only.
 
-It is written for readability and follows docs/SPEC.md step by step. The contract uses a
+It is written for readability and follows docs/earlier/SPEC.md step by step. The contract uses a
 faster method (running totals); `vectors.py` checks that both give identical results.
 """
 from dataclasses import dataclass

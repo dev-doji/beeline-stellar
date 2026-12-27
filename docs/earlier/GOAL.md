@@ -1,8 +1,10 @@
+> Earlier plan, kept for history. It does not describe the app as it is now: see the [README](../../README.md).
+
 # Goal
 
 **By midday on 29 December 2026 (Lagos time), submit Beeline to Stellar Hacks: Full Orbit as a working testnet app that a judge can clone and run with one command.** The hard deadline is 21:00 the same day.
 
-Beeline is a place to buy and sell tokenized assets on Stellar. Its core feature is the exit round: fund holders sell for stablecoins and everyone who sells that round gets the same price. Details: [PRD](docs/PRD.md) and [spec](docs/SPEC.md).
+Beeline is a place to buy and sell tokenized assets on Stellar. Its core feature is the exit round: fund holders sell for stablecoins and everyone who sells that round gets the same price. Details: [PRD](PRD.md) and [spec](SPEC.md).
 
 ## Done means
 

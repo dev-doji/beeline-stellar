@@ -404,29 +404,20 @@ export function payout(outcome, side, amount, step) {
 }
 
 /**
- * Every published price, and the index fund's mix, in one request. Reading them through
- * the contracts takes one request each, which is slow when the public server is. This
- * repeats the arithmetic of `lastprice` (contracts/test-nav) and `value` (contracts/index).
+ * Every published price, in one request. Reading them one by one through the contract takes
+ * one request each, which is slow when the public server is. This repeats the arithmetic of
+ * `lastprice` in contracts/test-nav.
  */
 export async function publishedPrices(market) {
-  const contracts = [market.navFeed, market.index].filter(Boolean)
-  const { entries } = await server.getLedgerEntries(...contracts.map((id) => new Contract(id).getFootprint()))
+  const { entries } = await server.getLedgerEntries(new Contract(market.navFeed).getFootprint())
   const stored = entries.flatMap((e) => e.val.contractData.val.instance.storage ?? [])
     .map((e) => [scValToNative(e.key), scValToNative(e.val)])
   const now = BigInt(Math.floor(Date.now() / 1000))
-  const parts = stored.find(([key]) => key[0] === 'Parts')?.[1] ?? []
   const prices = {}
   for (const [key, source] of stored) {
     if (key[0] !== 'Source' || key[1][0] !== 'Stellar') continue
     const [kind, { price, timestamp }, bps] = source
     prices[key[1][1]] = kind === 'Growing' ? price + (price * BigInt(bps) * (now - timestamp)) / (10_000n * 31_536_000n) : price
   }
-  const values = {}
-  for (const { code, kind, contract } of market.assets) {
-    if (kind !== 'index') values[code] = prices[contract]
-    else if (parts.length && parts.every((part) => prices[part.token] !== undefined)) {
-      values[code] = parts.reduce((sum, part) => sum + (part.per_share * prices[part.token]) / UNIT, 0n)
-    }
-  }
-  return { values, parts }
+  return Object.fromEntries(market.assets.map(({ code, contract }) => [code, prices[contract]]))
 }

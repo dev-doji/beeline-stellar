@@ -18,6 +18,4 @@ for (const { code, name, kind, value, growth, region } of ASSETS) {
   }
   listed.push({ code, name, kind, region, contract: token })
 }
-// The index share is added by scripts/index-fund.mjs, not from ASSETS.
-listed.push(...market.assets.filter((a) => a.kind === 'index'))
 writeFileSync(new URL('../deployments/testnet.json', import.meta.url), JSON.stringify({ ...market, assets: listed }, null, 2) + '\n')

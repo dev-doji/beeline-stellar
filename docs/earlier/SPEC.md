@@ -1,3 +1,5 @@
+> Earlier plan, kept for history. It does not describe the app as it is now: see the [README](../../README.md).
+
 # Beeline: technical spec
 
 24 December 2026 · Implements the [PRD](PRD.md) · Target: Stellar testnet, Protocol 30

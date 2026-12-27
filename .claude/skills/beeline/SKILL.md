@@ -1,17 +1,18 @@
 ---
 name: beeline
-description: Rules for building, testing and reviewing Beeline, the daily same-price exit market for tokenized funds on Stellar. Use for any change to its contracts, model, demo script, web app or README.
+description: Rules for building, testing and reviewing Beeline, a Stellar testnet app to buy, borrow against, lend and sell tokenized funds. Use for any change to its contracts, model, demo script, web app or README.
 ---
 
 # Working on Beeline
 
-Read `GOAL.md` for what counts as done, and `docs/SPEC.md` before changing behaviour. If code and spec disagree, stop and say so. Change the spec in the same commit as the behaviour.
+Read `README.md` before changing behaviour. The README and landing page must say exactly what the app does: change them in the same commit as the behaviour. Old plans are in `docs/earlier/`.
 
 ## Layout
 
 | Path | Holds |
 |---|---|
-| `contracts/exit/` | The market contract (Rust, Soroban) |
+| `contracts/exit/` | The exit round contract (Rust, Soroban) |
+| `contracts/lend/` | The lending pool |
 | `contracts/test-gate/`, `contracts/test-nav/` | Stand-in approval desk and value feed |
 | `scripts/market.mjs` | Stand-in market maker on Stellar's exchange |
 | `model/` | Python reference model, cross-checked against the contract |

@@ -22,7 +22,7 @@ export function Summary({ wallet, state, account, getMoney, connect, busy }) {
   const cards = [['total', 'Total balance', total], ['cash', 'Cash', account?.usdc], ['funds', 'In stock funds', invested],
     ...(inRounds > 0n ? [['selling', 'Being sold', inRounds]] : []),
     ...(billed > 0n ? [['bills', 'In Treasury bills', billed]] : []),
-    ...(lent > 0n ? [['earning', 'Earning', lent]] : []),
+    ...(lent >= 100_000n ? [['earning', 'Earning', lent]] : []),
     ...(owed > 0n ? [['owed', 'You owe', owed]] : [])]
   // a part that is tiny but not nothing must not read as 0%, nor nearly everything as 100%
   const percent = (part) => (part > 0 && part < 1 ? 'under 1%' : part > 99 && part < 100 ? 'over 99%' : `${Math.round(part)}%`)

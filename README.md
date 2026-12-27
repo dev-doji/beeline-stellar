@@ -4,13 +4,33 @@
 
 **Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade/)). Choose **Start free**: there is nothing to install.
 
-**Trading, borrowing and earning run on the test network with test money. The stock funds are test copies, and nothing here has been audited.** The Treasury bills page is the exception: it shows real assets from Stellar's main network, read only.
+**Trading, borrowing and earning run on the test network with test money. No real money can be put in, the stock funds are test copies, and nothing here has been audited.** The Treasury bills page shows live data from Stellar's main network and does not buy or sell.
 
 ## The problem
 
 Tokenized assets are arriving on Stellar, but holding one is often all you can do with it. WisdomTree's stock fund tokens (SPXU, TECH, EQTY, LNGV) are held by wallets the issuer has approved, and when we checked on 25 December 2026 none of the four had a single offer against USDC on Stellar's exchange. Someone who needs money has to find a buyer, or wait.
 
 Beeline has no tie to WisdomTree or Etherfuse and cannot trade WisdomTree's tokens: only the issuer can approve who holds them. We show what an issuer could switch on, using test copies. We have not yet confirmed with an issuer or a holder that they want it.
+
+## Who it is for
+
+- **People holding a tokenized fund who need cash** and don't want to sell it, or can't find a buyer.
+- **People with spare USDC** who want interest from loans backed by those funds, or to buy a fund slightly below its value in an exit round.
+- **People new to crypto:** one tap opens an account, amounts can be shown in local money, and there are no rounds or contracts to learn.
+- **Fund issuers,** who decide who may hold their token and could switch this on for those people.
+
+## Check it yourself
+
+On [usebeeline.xyz/trade](https://usebeeline.xyz/trade/), with nothing installed:
+
+1. **Start free.** Wait for the test money.
+2. **Trade:** buy $100 of any fund.
+3. **Borrow:** lock some US 500, borrow dollars, then repay.
+4. **Earn:** lend some dollars, then take them out.
+5. **Market:** list a few units just under the cheapest listing, or buy someone's listing.
+6. **Sell:** on US 500 choose **Sell**, then **All**. It is more than buyers can take, so it joins an exit round and pays out by itself within about eight minutes.
+
+Each action shows a **View receipt** link to the transaction on testnet.
 
 ## What you can do
 
@@ -19,11 +39,11 @@ Beeline has no tie to WisdomTree or Etherfuse and cannot trade WisdomTree's toke
 | **Trade** and **Stocks** | Buy and sell four stock funds with USDC, at any hour | Test network |
 | **Borrow** | Lock some of a fund, get dollars, repay and get it back. You see the price at which it would be sold before you borrow | Test network |
 | **Earn** | Lend dollars to the pool and receive the interest borrowers pay | Test network |
-| **Bills** | US and Mexican government bill tokens: live price, six-month change, and what you would get if you sold today | Real, main network, read only |
-| **Market** | Put your fund units or bills up at your own price, or buy what others are selling, using Stellar's built-in exchange | Test network |
+| **Bills** | US and Mexican government bill tokens on the main network: live price, six-month change and what you would get for selling. No buying or selling | Live data, read only |
+| **Market** | Put your fund units up at your own price, or buy what others are selling, using Stellar's built-in exchange | Test network |
 | **Portfolio** | What you own, owe and have lent, and your history | Test network |
 
-Selling more than buyers can take puts the rest of a US 500 sale into an **exit round**, where every accepted seller gets the same price.
+If buyers can't take a whole US 500 sale at a fair price, the sale goes into an **exit round**, where every accepted seller gets the same price.
 
 ## Borrowing and lending
 
@@ -36,7 +56,7 @@ Selling more than buyers can take puts the rest of a US 500 sale into an **exit 
 
 ## Nigerian Treasury bills: coming soon
 
-We found no real Nigerian Treasury bill token on Stellar, so the app does not offer one. `contracts/bill` is a tested contract for the day an issuer holding real bills exists: it sells a bill below face value, pays face value on its date, and refuses a sale it could not pay. It is not in the app. `node scripts/ngbill.mjs --demo` runs a three-minute example on the test network. It is not audited.
+We found no real Nigerian Treasury bill token on Stellar, so the app does not offer one. `contracts/bill` is a tested contract for the day an issuer holding real bills exists: it sells a bill below face value, pays face value on its date, and refuses a sale it could not pay. The screens for it are in the web code but switched off, because no bill is deployed for them. `node scripts/ngbill.mjs --demo` runs a three-minute example on the test network. It is not audited.
 
 ### How Beeline earns
 
@@ -81,6 +101,8 @@ Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to
 - **Selling more than buyers can take:** just sell. The app puts it into the fund's exit round, shows the time left and finishes it, with nothing else to do. To see this, sell **All** of the US 500 units a new account starts with. A test buyer joins by itself. Only US 500 has rounds; for the other funds the unsold part waits as an offer.
 
 The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
+
+No environment variables are needed. One optional part is switched off on the live site: a naira cash-out panel (`api/switch.js`, `CashOut.jsx`) that appears only when `SWITCH_SANDBOX_KEY` is set, and works with Switch's sandbox, so no money moves.
 
 ### Tests
 
@@ -132,7 +154,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Part | Status |
 |---|---|
 | Trades, loans, lending, exit rounds, approval rules | Real transactions, on Stellar testnet |
-| Treasury bill prices, offers and holders (USTRY, CETES) | Real, read from Stellar mainnet. Beeline cannot buy or lend against them yet |
+| Treasury bill prices, offers and holders (USTRY, CETES) | Real, read from Stellar mainnet. Beeline cannot lend against them |
 | Wallet and offer counts for the real funds | Real, read from Stellar mainnet |
 | Fund price history | Real weekly closes from Twelve Data, saved when we run `npm run history` |
 | USDC price check | Real: [Reflector](https://reflector.network)'s testnet oracle |
@@ -167,18 +189,29 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 - Lenders can only take out what is not lent out.
 - Real lending would need an audit, licences and each issuer's approval.
 
+## What's next
+
+None of this is in the app.
+
+- **Buy real bills with USDC** from your own wallet, on the main network.
+
+- **Hold your stocks anywhere, borrow on Stellar.** Stocks stay locked on Solana, Base or Ethereum, a messaging service such as Axelar or LayerZero tells Stellar, and the loan is paid out in USDC there. It depends on each issuer allowing a contract to hold its token, on selling collateral safely while stock markets are closed, and on audits of both sides. We would start with one token from one chain, on test networks.
+- **Real bills as collateral.** This needs an audit and a price that cannot be moved by one trade on a thin market.
+- **Nigerian Treasury bills,** when an issuer holding real ones exists.
+- **Real stock funds,** when an issuer approves ordinary buyers.
+
 ## Where things are
 
 | Folder | Contents |
 |---|---|
+| `api` | The optional cash-out server function |
 | `contracts/bill` | A Treasury bill contract, not yet in the app |
 | `contracts/lend` | The lending pool |
 | `contracts/exit` | The exit round contract |
-| `contracts/index` | An index fund contract from an earlier version. The app no longer uses it |
 | `contracts/test-gate`, `contracts/test-nav` | The stand-in approval desk and value feed |
 | `model` | The Python model used to check the contract |
 | `shared`, `scripts`, `web` | Testnet code, the demo and the web app |
-| `docs` | [Fees](docs/FEES.md). The [requirements](docs/PRD.md) and [spec](docs/SPEC.md) were written for the earlier exit-round version |
+| `docs` | [Fees](docs/FEES.md). [Earlier plans](docs/earlier), written when the project was only exit rounds |
 
 ## Earlier work
 

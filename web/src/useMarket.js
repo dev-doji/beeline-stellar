@@ -24,20 +24,20 @@ const unbig = (key, value) => (value?.big !== undefined ? BigInt(value.big) : va
 
 function recall() {
   try {
-    const { values, parts } = JSON.parse(localStorage.getItem(SAVED), unbig)
+    const { values } = JSON.parse(localStorage.getItem(SAVED), unbig)
     // Saved prices only. Offers change too often to show old ones.
     const quotes = Object.fromEntries(Object.entries(values).map(([code, value]) => [code, { value, book: { asks: [], bids: [] }, loading: true }]))
     Object.entries(values).forEach(([code, value]) => { known[code] = value })
-    return { quotes, parts }
+    return { quotes }
   } catch {
     return null // nothing saved, or storage is switched off
   }
 }
 
-function remember({ quotes, parts }) {
+function remember({ quotes }) {
   try {
     const values = Object.fromEntries(Object.entries(quotes).map(([code, q]) => [code, q.value]))
-    localStorage.setItem(SAVED, JSON.stringify({ values, parts }, big))
+    localStorage.setItem(SAVED, JSON.stringify({ values }, big))
   } catch {
     // storage is full or switched off: the next visit just waits for the network
   }
@@ -49,17 +49,15 @@ const NO_OFFERS = { asks: [], bids: [] }
 async function loadQuotes(arrived) {
   // All the values come in one request. The offers come from a second, faster server.
   const published = publishedPrices(market).then((found) => {
-    Object.assign(known, found.values)
+    Object.assign(known, found)
     arrived({
-      parts: found.parts,
       quotes: Object.fromEntries(market.assets.map(({ code }) => [code, { value: known[code], book: NO_OFFERS, loading: true }]))
     })
-    return found
   })
   const books = Promise.all(market.assets.map((asset) => orderBook(assetOf(market, asset.code))))
-  const [{ parts }, found] = await Promise.all([published, books])
+  const [, found] = await Promise.all([published, books])
   const quotes = Object.fromEntries(market.assets.map(({ code }, i) => [code, { value: known[code], book: found[i] }]))
-  return { quotes, parts }
+  return { quotes }
 }
 
 /** Everything about the market. `arrived` gets the values early. */
@@ -71,8 +69,8 @@ async function loadMarket(arrived) {
     price(REFLECTOR, otherAsset('USDC')),
     networkTime()
   ])])
-  const [{ quotes, parts }, [n, round, preview, nav, usdc, now], pool, series] = await Promise.all([loadQuotes(arrived), round_, readPool(), readBills()])
-  return { n, round, preview, nav, usdc, pool, series, bills: Object.fromEntries(Object.entries(series).map(([code, s]) => [code, s.price])), quotes, parts, clockGap: now - Date.now() / 1000 }
+  const [{ quotes }, [n, round, preview, nav, usdc, now], pool, series] = await Promise.all([loadQuotes(arrived), round_, readPool(), readBills()])
+  return { n, round, preview, nav, usdc, pool, series, bills: Object.fromEntries(Object.entries(series).map(([code, s]) => [code, s.price])), quotes, clockGap: now - Date.now() / 1000 }
 }
 
 /** The user's orders in recent rounds, newest first. Collected ones never change, so keep them. */

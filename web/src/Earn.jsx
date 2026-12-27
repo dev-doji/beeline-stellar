@@ -51,7 +51,7 @@ export function Earn(shared) {
           <div><dt>Borrowers pay</dt><dd className="big">{pool ? percent(pool.borrow_rate) : '—'}</dd></div>
           <div><dt>Pool size</dt><dd className="big">{money(pool?.lenders)}</dd></div>
           <div><dt>Lent out now</dt><dd className="big">{pool ? `${Math.round(used)}%` : '—'}</dd></div>
-          {wallet && <div><dt>Your money here</dt><dd className="big">{money(worth)}{worth > 0n && local(worth) && <small>{local(worth)}</small>}</dd></div>}
+          {wallet && <div><dt>Your money here</dt><dd className="big">{money(worth)}{worth >= 100_000n && local(worth) && <small>{local(worth)}</small>}</dd></div>}
         </dl>
       </section>
       {wallet && (

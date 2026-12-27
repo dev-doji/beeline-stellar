@@ -1,3 +1,5 @@
+> Earlier plan, kept for history. It does not describe the app as it is now: see the [README](../../README.md).
+
 # Beeline: product requirements
 
 24 December 2026 · For Stellar Hacks: Full Orbit · Submit by 29 December, 21:00 Lagos time · [Technical spec](SPEC.md)
