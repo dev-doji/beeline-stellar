@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { toUnits } from '../../shared/testnet.js'
 import { useLocal } from './currency.js'
 import { WORST, balances, issuerValue, mainWallet, quote, send, swap } from './mainnet.js'
-import { Field, Pill, Tabs, dollars } from './parts.jsx'
+import { Field, Pill, Tabs, dollars, trim } from './parts.jsx'
 import { Coin } from './ui.jsx'
 
 const show = (n, places) => n.toLocaleString('en', { minimumFractionDigits: places, maximumFractionDigits: places })
@@ -110,7 +110,7 @@ function Swap({ code, side, held, refresh }) {
   return (
     <form className="trade-box" onSubmit={confirm}>
       <Field id="bill-amount" label={buying ? 'You pay' : 'You sell'} value={amount} onChange={type} token={token(from)}
-        hint={held ? `Available: ${held[from]} ${from}` : buying ? 'Try $1' : ''} onMax={held && Number(held[from]) > 0 ? () => type(held[from]) : undefined} />
+        hint={held ? `Available: ${held[from]} ${from}` : buying ? 'Try $1' : ''} onMax={held && Number(held[from]) > 0 ? () => type(trim(held[from])) : undefined} />
       <Field id="bill-receive" label="You receive about" value={current ? show(current.receive, buying ? 4 : 2) : ''} token={token(into)} hint={worth} />
       {current && (
         <dl className="rows">
@@ -164,7 +164,7 @@ function Send({ code, held, refresh }) {
   return (
     <form className="trade-box" onSubmit={confirm}>
       <Field id="bill-send" label="You send" value={amount} onChange={(v) => { setAmount(v); setDone(null) }} token={token(code)}
-        hint={held ? `Available: ${held[code]} ${code}` : ''} onMax={held && Number(held[code]) > 0 ? () => setAmount(held[code]) : undefined} />
+        hint={held ? `Available: ${held[code]} ${code}` : ''} onMax={held && Number(held[code]) > 0 ? () => setAmount(trim(held[code])) : undefined} />
       <div className="well">
         <label className="ask" htmlFor="bill-to">To this Stellar address</label>
         <input id="bill-to" className="address-input" autoComplete="off" spellCheck="false" placeholder="G…" value={to}

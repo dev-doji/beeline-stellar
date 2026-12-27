@@ -150,7 +150,7 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 .amount input { flex: 1; min-width: 0; min-height: 48px; padding: 0; background: transparent; font: 400 2.375rem/1.2 var(--display); letter-spacing: -0.02em; }
 .amount input[aria-invalid='true'] { color: var(--bad); background: transparent; }
 .amount .sign { font: 400 2.375rem/1.2 var(--display); }
-.amount > span:not(.sign) { color: var(--muted); }
+.amount > span:not(.sign, .fit) { color: var(--muted); }
 .quick { display: flex; flex-wrap: wrap; gap: 8px; }
 .quick button { background: var(--card); min-width: 56px; min-height: 32px; }
 .quick button:disabled { background: var(--card); opacity: 0.6; }
@@ -434,3 +434,8 @@ input:not([type='checkbox']):focus-visible, textarea:focus-visible { outline: no
 .header-connect { white-space: nowrap; }
 /* Phones have no wallet extension, and the start box still offers it. */
 @media (max-width: 700px) { .header .header-connect { display: none; } }
+/* Long amounts get smaller instead of running out of their box. A digit is about 0.62 of the text size wide. */
+.fit { display: block; flex: 1; min-width: 0; container-type: inline-size; }
+.amount .fit input, .amount .fit .out { display: block; width: 100%; white-space: nowrap; overflow: hidden; font-size: min(2.375rem, calc(100cqi / (var(--chars) * 0.62))); }
+.huge { overflow-wrap: anywhere; min-width: 0; }
+.balance > div { min-width: 0; }

@@ -9,7 +9,7 @@ import { weeklyOf, yearChange } from './fund-history.js'
 import { listed } from './Listings.jsx'
 import { money } from './Markets.jsx'
 import { usMarketOpen } from './market-hours.js'
-import { Field, Pill, PriceChart, Tabs, signed } from './parts.jsx'
+import { Field, Pill, PriceChart, Tabs, signed, trim } from './parts.jsx'
 import { RealFunds } from './RealFunds.jsx'
 import { clock } from './SaleCard.jsx'
 import { planSale, queueSale, roundBusy } from './sale.js'
@@ -34,7 +34,7 @@ function read(text) {
   }
 }
 
-const plain = (value) => decimal(value).replace(/\.?0+$/, '')
+const plain = (value) => trim(decimal(value))
 
 /** One fund's page: what you have, its price and history, and what you can do with it. */
 export function TradeView({ asset, tab, ...shared }) {

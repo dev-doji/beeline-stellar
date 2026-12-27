@@ -5,6 +5,12 @@ export const dollars = (n, places = 2) => `$${n.toLocaleString('en', { minimumFr
 export const signed = (n) => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(2)}%`
 const day = (time) => new Date(time).toLocaleDateString('en', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 
+/** An amount as typed, without the zeros the network pads it with: "3502.1500000" becomes "3502.15". */
+export const trim = (amount) => (amount.includes('.') ? amount.replace(/\.?0+$/, '') : amount)
+
+/** Holds a large number and shrinks its text so all of it stays inside the box. */
+export const Fit = ({ text, children }) => <span className="fit" style={{ '--chars': Math.max(1, String(text).length) }}>{children}</span>
+
 /** A round badge and short name, as a token is shown beside an amount. */
 export const Pill = ({ coin, label }) => <span className="token">{coin}<span>{label}</span></span>
 
@@ -15,9 +21,11 @@ export function Field({ id, label, value, onChange, token, hint, onMax, sign }) 
       <label className="ask" htmlFor={id}>{label}</label>
       <div className="amount">
         {sign && <span className="sign" aria-hidden="true">$</span>}
-        {onChange
-          ? <input id={id} inputMode="decimal" autoComplete="off" placeholder="0" value={value} onChange={(e) => onChange(e.target.value)} />
-          : <output id={id} className="out">{value || '—'}</output>}
+        <Fit text={value}>
+          {onChange
+            ? <input id={id} inputMode="decimal" autoComplete="off" placeholder="0" value={value} onChange={(e) => onChange(e.target.value)} />
+            : <output id={id} className="out">{value || '—'}</output>}
+        </Fit>
         {token}
       </div>
       {(hint || onMax) && (

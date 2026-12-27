@@ -3,6 +3,7 @@ import { decimal, toUnits } from '../../shared/testnet.js'
 import { useLocal } from './currency.js'
 import { RESERVE_PERCENT, earnRate, percent, supply, withdraw } from './lending.js'
 import { money } from './Markets.jsx'
+import { Fit, trim } from './parts.jsx'
 import { StartBox } from './StartBox.jsx'
 
 const amountOf = (text) => {
@@ -86,11 +87,11 @@ export function Earn(shared) {
                 <label className="ask" htmlFor="earn-amount">{out ? 'You take out' : 'You lend'}</label>
                 <div className="amount">
                   <span className="sign">$</span>
-                  <input id="earn-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={text} onChange={(e) => setText(e.target.value)} />
+                  <Fit text={text}><input id="earn-amount" inputMode="decimal" autoComplete="off" placeholder="0" value={text} onChange={(e) => setText(e.target.value)} /></Fit>
                 </div>
                 <div className="chips">
                   {[['A quarter', 4n], ['Half', 2n], ['All', 1n]].map(([name, part]) => (
-                    <button key={name} type="button" disabled={most <= 0n} onClick={() => setText(decimal(most / part))}>{name}</button>
+                    <button key={name} type="button" disabled={most <= 0n} onClick={() => setText(trim(decimal(most / part)))}>{name}</button>
                   ))}
                 </div>
               </div>

@@ -5,6 +5,7 @@ import { titleOf } from './assets.js'
 import { useLocal } from './currency.js'
 import { Dropdown } from './Dropdown.jsx'
 import { money } from './Markets.jsx'
+import { Fit, trim } from './parts.jsx'
 import { StartBox } from './StartBox.jsx'
 import { Offers } from './Trade.jsx'
 import { Coin } from './ui.jsx'
@@ -165,11 +166,11 @@ export function Listings(shared) {
                   <div className="well">
                     <label className="ask" htmlFor="list-units">Units</label>
                     <div className="amount">
-                      <input id="list-units" inputMode="decimal" autoComplete="off" placeholder="0" value={unitsText} onChange={(e) => setUnits(e.target.value)} />
+                      <Fit text={unitsText}><input id="list-units" inputMode="decimal" autoComplete="off" placeholder="0" value={unitsText} onChange={(e) => setUnits(e.target.value)} /></Fit>
                     </div>
                     <div className="chips">
                       {[['A quarter', 4n], ['Half', 2n], ['All', 1n]].map(([name, part]) => (
-                        <button key={name} type="button" disabled={free(code) <= 0n} onClick={() => setUnits(decimal(free(code) / part))}>{name}</button>
+                        <button key={name} type="button" disabled={free(code) <= 0n} onClick={() => setUnits(trim(decimal(free(code) / part)))}>{name}</button>
                       ))}
                     </div>
                   </div>
@@ -177,7 +178,7 @@ export function Listings(shared) {
                     <label className="ask" htmlFor="list-price">Your price for each</label>
                     <div className="amount">
                       <span className="sign">$</span>
-                      <input id="list-price" inputMode="decimal" autoComplete="off" placeholder={value ? format(value) : '0'} value={priceText} onChange={(e) => setPrice(e.target.value)} />
+                      <Fit text={priceText}><input id="list-price" inputMode="decimal" autoComplete="off" placeholder={value ? format(value) : '0'} value={priceText} onChange={(e) => setPrice(e.target.value)} /></Fit>
                     </div>
                     <p className="note">Left empty, it uses the market value, {money(value)}.</p>
                   </div>

@@ -5,7 +5,7 @@ import { useLocal } from './currency.js'
 import { listed } from './Listings.jsx'
 import { MAX_BPS, borrow, percent, plan, repay } from './lending.js'
 import { money } from './Markets.jsx'
-import { Field, Pill } from './parts.jsx'
+import { Field, Pill, trim } from './parts.jsx'
 import { StartBox } from './StartBox.jsx'
 import { Coin } from './ui.jsx'
 import { market } from './useMarket.js'
@@ -57,7 +57,7 @@ export function BorrowBox({ code, share, setShare, state, account, wallet, busy,
     <form className="trade-box" onSubmit={submit}>
       <Field id="borrow-amount" label="You borrow" sign value={text} onChange={setText} token={<Pill coin={<Coin code="USDC" />} label="USDC" />}
         hint={limit >= 10_000_000n ? `Up to ${money(limit)} against ${format(held)} ${titleOf(code)}` : `No ${titleOf(code)} to borrow against yet`}
-        onMax={limit >= 10_000_000n ? () => setText(decimal(limit - (limit % 100_000n))) : undefined} />
+        onMax={limit >= 10_000_000n ? () => setText(trim(decimal(limit - (limit % 100_000n)))) : undefined} />
       <span className="ask">How careful?</span>
       <div className="choices" role="radiogroup" aria-label="How careful">
         {CHOICES.map(([name, bps]) => (
