@@ -32,13 +32,13 @@ const approvedOf = (account, code) => (account.assets[code] ?? account.bills?.[c
 export const listed = (account, code) =>
   (account?.offers ?? []).filter((o) => o.side === 'sell' && o.asset.code === code).reduce((sum, o) => sum + o.amount, 0n)
 
-/** Everything anyone has put up for sale, cheapest first within each fund. */
+/** What people have put up for sale, cheapest first within each fund. The test market maker's offers are left out. */
 async function readListings() {
   const found = await Promise.all(ALL.map(async ({ code }) => {
     const { records } = await horizon.offers().selling(assetOf(market, code)).buying(USDC).limit(100).call()
     return records.map((r) => ({ id: r.id, code, seller: r.seller, units: toUnits(r.amount), price: toUnits(Number(r.price).toFixed(7)) }))
   }))
-  return found.flat().filter((l) => l.price > 0n && l.units > 0n)
+  return found.flat().filter((l) => l.seller !== market.maker && l.price > 0n && l.units > 0n)
     .sort((a, b) => a.code.localeCompare(b.code) || Number(a.price - b.price))
 }
 
@@ -121,7 +121,7 @@ export function Listings(shared) {
               ))}
             </div>
             {listings === null && <p className="note">Loading…</p>}
-            {listings !== null && shown.length === 0 && <p className="note">Nothing is for sale here yet.</p>}
+            {listings !== null && shown.length === 0 && <p className="note">Nobody has listed anything here yet.</p>}
             <ul className="items">
               {shown.map((item) => {
                 const worth = valueOf(state, item.code)
@@ -131,7 +131,7 @@ export function Listings(shared) {
                 return (
                   <li key={item.id} className="row">
                     <span className="cell"><Coin code={item.code} /><span><strong>{titleOf(item.code)}</strong>
-                      <small>{format(item.units)} units · {mine ? 'yours' : item.seller === market.maker ? 'test market maker' : `seller ${short(item.seller)}`}</small></span></span>
+                      <small>{format(item.units)} units · {mine ? 'yours' : `seller ${short(item.seller)}`}</small></span></span>
                     <span className="end"><strong>{money(item.price)} each</strong>
                       <small>{gap === null ? ' ' : Math.abs(gap) < 0.01 ? 'at market value' : `${Math.abs(gap).toFixed(2)}% ${gap > 0 ? 'above' : 'below'} value`}</small></span>
                     {mine || !wallet ? <span className="tag test">{mine ? 'Your listing' : 'Start free to buy'}</span> : (
@@ -144,7 +144,7 @@ export function Listings(shared) {
                 )
               })}
             </ul>
-            <p className="note">Test funds. You never pay more than the price shown, and may pay less: the cheapest units are taken first. To spend a smaller amount, <a href="#/">buy on the fund's page</a>.</p>
+            <p className="note">Test funds. Only listings from people are shown; our test market maker also sells on each <a href="#/">fund's page</a>. You never pay more than the price shown, and may pay less: the cheapest units are taken first.</p>
           </section>
           {wallet && account?.offers.length > 0 && <div className="panel"><Offers {...shared} /></div>}
         </div>
@@ -183,14 +183,14 @@ export function Listings(shared) {
                     <p className="note">Left empty, it uses the market value, {money(value)}.</p>
                   </div>
                   <dl className="rows">
-                    <div><dt>Cheapest listing now</dt><dd>{lowest ? money(lowest) : 'None'}</dd></div>
+                    <div><dt>Cheapest person's listing</dt><dd>{lowest ? money(lowest) : 'None'}</dd></div>
                     <div><dt>You receive when sold</dt><dd>{units && price && !problem ? money((units * price) / UNIT) : '—'}</dd></div>
                   </dl>
                   {problem && <p className="problem" role="alert">{problem}</p>}
                   <button type="submit" className="primary large full" disabled={busy || !units || !price || Boolean(problem)}>
                     {!units ? 'Enter how many units' : 'List for sale'}
                   </button>
-                  <p className="note">The cheapest listing sells first. If someone already offers your price, it sells at once.</p>
+                  <p className="note">The cheapest offer sells first. If someone already offers your price, it sells at once.</p>
                 </>
               )}
             </form>

@@ -108,7 +108,7 @@ Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to
 - **Trade now:** tap a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
 - **Selling more than buyers can take:** just sell. The app puts it into the fund's exit round, shows the time left and finishes it, with nothing else to do. To see this, sell **MAX** of the US 500 units a new account starts with. A test buyer joins by itself. Only US 500 has rounds; for the other funds the unsold part waits as an offer.
 
-The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
+The offers on the exchange come from a test market maker. The Market page leaves them out and shows only what people have listed; the maker's offers are used when you buy or sell on a fund's page. To refill them on your own deployment, run `npm run market`.
 
 No environment variables are needed. One optional part is switched off on the live site: a naira cash-out panel (`api/switch.js`, `CashOut.jsx`) that appears only when `SWITCH_SANDBOX_KEY` is set, and was built for Switch's sandbox, so no money moves. **It does not work today:** on 27 December 2026 Switch answered that Stellar USDC is supported neither for cashing out nor for buying with naira.
 
