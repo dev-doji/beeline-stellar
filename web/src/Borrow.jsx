@@ -92,7 +92,7 @@ export function BorrowBox({ code, share, setShare, state, account, wallet, busy,
       </p>
       {problem && <p className="problem" role="alert">{problem}</p>}
       <button type="submit" className="primary large full" disabled={busy || !wallet || !terms || Boolean(problem)}>
-        {!wallet ? 'Start free first' : !amount ? 'Enter amount' : 'Borrow'}
+        {!wallet ? 'Sign in first' : !amount ? 'Enter amount' : 'Borrow'}
       </button>
     </form>
   )

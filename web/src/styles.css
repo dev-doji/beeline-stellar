@@ -135,7 +135,6 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 .sale { background: var(--tint); margin-bottom: 20px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
 .sale .total { font: 500 2.5rem/1.2 var(--display); }
 .sale button { background: var(--card); }
-.ways { display: grid; justify-items: start; gap: 4px; }
 
 .switch.wide { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--well); }
 .switch button { min-height: 40px; background: transparent; color: var(--muted); font-size: 0.875rem; }
@@ -427,9 +426,7 @@ input:not([type='checkbox']):focus-visible, textarea:focus-visible { outline: no
 @media (max-width: 1100px) { .asset-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .asset-side { position: static; order: -1; } }
 @media (max-width: 420px) { .rows-list .go { display: none; } .tabs button { font-size: 0.8125rem; } .huge { font-size: 2.25rem; } }
 
-.header-connect { white-space: nowrap; }
 /* Phones have no wallet extension, and the start box still offers it. */
-@media (max-width: 700px) { .header .header-connect { display: none; } }
 /* Long amounts get smaller instead of running out of their box. A digit is about 0.62 of the text size wide. */
 .fit { display: block; flex: 1; min-width: 0; container-type: inline-size; }
 .amount .fit input, .amount .fit .out { display: block; width: 100%; white-space: nowrap; overflow: hidden; font-size: min(2.375rem, calc(100cqi / (var(--chars) * 0.62))); }
@@ -456,3 +453,17 @@ input:not([type='checkbox']):focus-visible, textarea:focus-visible { outline: no
   .Toastify__toast-container { --toastify-toast-width: calc(100vw - 24px); --toastify-toast-top: 68px; left: 12px; right: 12px; width: auto; padding: 0; }
   .Toastify__toast-container .Toastify__toast { margin-bottom: 8px; border-radius: 12px; }
 }
+
+/* ---- the sign-in window ---- */
+.sign-in { width: min(400px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 16px; background: var(--card); color: var(--ink); box-shadow: 0 24px 64px rgb(10 16 30 / 0.24); }
+.sign-in::backdrop { background: rgb(10 16 30 / 0.5); }
+.sign-in > div { display: grid; gap: 8px; padding: 20px; }
+.sign-in header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.sign-in h2 { font-size: 1.25rem; }
+.sign-in .shut { width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--well); color: var(--ink); font-size: 1.25rem; cursor: pointer; }
+.sign-in .way { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 16px; border: 0; border-radius: 12px; background: var(--well); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sign-in .way:hover { background: var(--tint); }
+.sign-in .way i { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--mint); color: var(--on-green); font-style: normal; font-weight: 600; }
+.sign-in .way span { display: grid; flex: 1; gap: 2px; }
+.sign-in .way small { color: var(--muted); font-size: 0.8125rem; }
+.sign-in .way em { color: var(--muted); font-size: 0.75rem; font-style: normal; }

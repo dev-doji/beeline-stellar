@@ -134,7 +134,7 @@ export function Listings(shared) {
                       <small>{format(item.units)} units · {mine ? 'yours' : `seller ${short(item.seller)}`}</small></span></span>
                     <span className="end"><strong>{money(item.price)} each</strong>
                       <small>{gap === null ? ' ' : Math.abs(gap) < 0.01 ? 'at market value' : `${Math.abs(gap).toFixed(2)}% ${gap > 0 ? 'above' : 'below'} value`}</small></span>
-                    {mine || !wallet ? <span className="tag test">{mine ? 'Your listing' : 'Start free to buy'}</span> : (
+                    {mine || !wallet ? <span className="tag test">{mine ? 'Your listing' : 'Sign in to buy'}</span> : (
                       <button type="button" className="primary" disabled={busy || !account || account.usdc < item.price / 100n} onClick={() => buy(item)}
                         aria-label={`Buy ${format(item.units)} units of ${titleOf(item.code)} at ${money(item.price)}`}>
                         {account && total > account.usdc ? 'Buy what I can' : `Buy all · ${money(total)}`}

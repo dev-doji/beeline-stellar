@@ -158,7 +158,7 @@ function TransferForm({ asset, title, account, wallet, busy, run }) {
         <span>I checked the address. A transfer cannot be undone.</span>
       </label>
       <button type="submit" className="primary large full" disabled={busy || !ready || !sure}>
-        {!wallet ? 'Start free first' : !amount.value ? 'Enter amount' : address.length !== 56 ? 'Enter an address' : !sure ? 'Tick the box' : 'Transfer'}
+        {!wallet ? 'Sign in first' : !amount.value ? 'Enter amount' : address.length !== 56 ? 'Enter an address' : !sure ? 'Tick the box' : 'Transfer'}
       </button>
       {wallet && (
         <p className="note">
@@ -170,7 +170,7 @@ function TransferForm({ asset, title, account, wallet, busy, run }) {
   )
 }
 
-function TradeForm({ asset, title, quote, buying, state, account, wallet, now, busy, run, start }) {
+function TradeForm({ asset, title, quote, buying, state, account, wallet, now, busy, run, signIn }) {
   const [amountText, setAmount] = useState('')
   const [priceText, setPrice] = useState('')
   const [ownPrice, setOwnPrice] = useState(false)
@@ -271,7 +271,7 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
         )}
 
         {!wallet ? (
-          <button type="button" className="primary large full" disabled={busy} onClick={start}>{busy ? 'One moment…' : `Start free to ${buying ? 'buy' : 'sell'}`}</button>
+          <button type="button" className="primary large full" disabled={busy} onClick={signIn}>{busy ? 'One moment…' : `Sign in to ${buying ? 'buy' : 'sell'}`}</button>
         ) : review && complete ? (
           <div className="confirm" role="group" aria-label="Confirm">
             <button type="button" className="primary large" disabled={busy} onClick={confirm}>

@@ -2,14 +2,14 @@ import { CURRENCIES, setCurrency, useCurrency } from './currency.js'
 import { Dropdown } from './Dropdown.jsx'
 import { useTheme } from './theme.js'
 import { Icon } from './ui.jsx'
-import { forgetWallet, hasAccount } from './wallet.js'
+import { forgetWallet } from './wallet.js'
 
 const SIGNS = { USD: '$', NGN: '₦', GHS: '₵', KES: 'KSh', ZAR: 'R', GBP: '£', EUR: '€' }
 const OPTIONS = Object.entries(CURRENCIES).map(([value, [label]]) => ({ value, label, mark: SIGNS[value] }))
 const short = (address) => `${address.slice(0, 5)}…${address.slice(-4)}`
 
 /** The bar across the top: how amounts are shown, adding money, and who is signed in. */
-export function Header({ real, wallet, setWallet, start, connect, getMoney, busy }) {
+export function Header({ real, wallet, setWallet, signIn, connect, getMoney, busy }) {
   const [theme, toggleTheme] = useTheme()
   const currency = useCurrency()
   const signOut = () => {
@@ -41,10 +41,7 @@ export function Header({ real, wallet, setWallet, start, connect, getMoney, busy
             </details>
           </>
         ) : (
-          <>
-            {!real && <button type="button" className="link header-connect" disabled={busy} onClick={connect}>Connect wallet</button>}
-            <button type="button" className="primary" disabled={busy} onClick={start}>{hasAccount() ? 'Continue' : 'Start free'}</button>
-          </>
+          <button type="button" className="primary" disabled={busy} onClick={signIn}>Sign in</button>
         )}
       </div>
     </header>

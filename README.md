@@ -2,7 +2,7 @@
 
 **Buy tokenized assets on Stellar, borrow against them without selling, and earn by lending.** Built for Stellar Hacks: Full Orbit.
 
-**Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade/)). Choose **Start free**: there is nothing to install.
+**Try it: [usebeeline.xyz](https://usebeeline.xyz)** (the app is at [usebeeline.xyz/trade](https://usebeeline.xyz/trade/)). Choose **Sign in**, then **Start free without a wallet**: there is nothing to install.
 
 **Trading, borrowing, earning and exit rounds run on the test network with test money. The stock funds are test copies.** The Treasury bills page is different: it uses Stellar's main network, and buys and sells real bill tokens with **real money** from your own wallet. Nothing here has been audited.
 
@@ -23,7 +23,7 @@ Beeline has no tie to WisdomTree or Etherfuse and cannot trade WisdomTree's toke
 
 On [usebeeline.xyz/trade](https://usebeeline.xyz/trade/), with nothing installed:
 
-1. **Start free.** Wait for the test money.
+1. **Sign in** and choose **Start free without a wallet**. Wait for the test money.
 2. **Stocks:** tap a fund and buy $100 of it.
 3. **Borrow:** lock some US 500, choose 15, 30 or 90 days, borrow dollars, then repay.
 4. **Earn:** lend some dollars, then take them out.
@@ -102,7 +102,7 @@ The demo covers trading and exit rounds, not lending. It takes about six minutes
 npm run dev
 ```
 
-Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **I have a Stellar wallet**, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet. Your wallet then asks you to approve each step: adding test money, buying, selling, borrowing and transferring. **Connect wallet** is at the top of the app.
+Open http://localhost:5173/trade/ choose **Sign in**, then **Start free without a wallet**. There is nothing to install: it opens a real Stellar testnet account with test money in it. To use your own wallet, choose **Varial wallet** in the same window, which needs the [Varial](https://www.freighter.app) extension (formerly Freighter) set to Testnet. Your wallet then asks you to approve each step: adding test money, buying, selling, borrowing and transferring. **Sign in** is at the top of the app.
 
 - **Borrow and Earn:** buy some of a fund first, then borrow against it. Lend from **Earn**.
 - **Trade now:** tap a fund, enter an amount, check the summary and confirm. The first purchase of a fund also gets the account approved to hold it.
@@ -175,7 +175,7 @@ The demo creates fresh contracts from the same code each time, so its IDs differ
 | Offers on the test network | **Stand-in.** A script of ours posts them |
 | The USDC first put into the lending pool | **Stand-in.** Ours, so there is something to borrow |
 | The standing loan | **Stand-in.** A test account of ours borrowed $12,000 from the pool, so **Earn** shows a rate with something lent out |
-| Accounts opened with **Start free** | Real testnet accounts. Their keys are kept in the browser, which is only safe for test money. Real money needs a sign-in that can be recovered |
+| Accounts opened with **Start free without a wallet** | Real testnet accounts. Their keys are kept in the browser, which is only safe for test money. Real money needs a sign-in that can be recovered |
 | Test buyer | A second testnet key kept in your browser, so one person can try a round |
 
 ## Design choices

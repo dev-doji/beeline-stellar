@@ -7,6 +7,7 @@ import { Earn } from './Earn.jsx'
 import { Listings } from './Listings.jsx'
 import { Portfolio } from './Portfolio.jsx'
 import { Header } from './Header.jsx'
+import { SignIn } from './SignIn.jsx'
 import { Summary } from './Summary.jsx'
 import { Sidebar } from './Sidebar.jsx'
 import { SaleCard } from './SaleCard.jsx'
@@ -45,6 +46,7 @@ function useRoute() {
 export function App() {
   const [wallet, setWallet] = useState(null)
   const [busy, setBusy] = useState('')
+  const [signing, setSigning] = useState(false)
   const { state, account, offline, refresh } = useMarket(wallet?.address)
   const now = useNow(state?.clockGap)
   const latest = useRef(refresh) // opening an account changes what to refresh while the action still runs
@@ -99,7 +101,7 @@ export function App() {
 
   useAutoSale({ wallet, state, account, now, busy: Boolean(busy), run })
 
-  const shared = { state, account, wallet, now, busy: Boolean(busy), run, start, connect, getMoney }
+  const shared = { state, account, wallet, now, busy: Boolean(busy), run, signIn: () => setSigning(true), getMoney }
   // #/asset/CODE is one fund's page. Anything else that is not a page is the list of funds.
   const asset = route.page === 'asset' ? market.assets.find((a) => a.code === route.code) ?? market.assets[0] : null
   const Page = PAGES[route.page] ?? Markets
@@ -107,7 +109,7 @@ export function App() {
     <div className="shell">
       <Sidebar route={route} />
       <div className="content">
-      <Header real={route.page === 'bills'} wallet={wallet} setWallet={setWallet} start={start} connect={connect} getMoney={getMoney} busy={Boolean(busy)} />
+      <Header real={route.page === 'bills'} wallet={wallet} setWallet={setWallet} signIn={shared.signIn} connect={connect} getMoney={getMoney} busy={Boolean(busy)} />
       <main>
           {route.page === 'portfolio' && <Summary {...shared} />}
           <SaleCard {...shared} />
@@ -118,6 +120,7 @@ export function App() {
         <a href="https://github.com/dev-doji/beeline-stellar" target="_blank" rel="noreferrer">For developers</a>
       </footer>
       </div>
+      <SignIn open={signing} onClose={() => setSigning(false)} start={start} connect={connect} />
       <ToastContainer position="top-right" pauseOnFocusLoss={false} newestOnTop aria-label="Notifications" />
     </div>
   )

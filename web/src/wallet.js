@@ -57,9 +57,12 @@ function signerFor(address) {
   }
 }
 
+/** Whether the Varial extension is in this browser. */
+export const hasVarial = async () => Boolean((await varial.isConnected()).isConnected)
+
 export async function connectWallet() {
   const { isConnected } = await varial.isConnected()
-  if (!isConnected) throw new Error('No wallet found in this browser. Choose Start free instead, or install Varial (formerly Freighter), set it to Testnet and reload.')
+  if (!isConnected) throw new Error('No wallet found in this browser. Sign in without a wallet instead, or install Varial (formerly Freighter), set it to Testnet and reload.')
   const access = await varial.requestAccess()
   if (access.error) throw new Error(access.error.message ?? 'Your wallet did not give access.')
   await onTestnet()
