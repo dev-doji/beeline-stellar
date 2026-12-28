@@ -13,8 +13,11 @@ const message = (text, link) => (
  * Shows that something is under way. The same pop-up then says how it ended:
  * `progress` changes what it says, `done` and `failed` finish it.
  */
+let last
 export function working(text) {
+  if (last !== undefined) toast.dismiss(last) // only the newest action needs saying
   const id = toast.loading(message(text))
+  last = id
   const end = (type, render, autoClose) =>
     toast.update(id, { type, render, autoClose, isLoading: false, closeButton: true, closeOnClick: false, draggable: true, role: type === 'error' ? 'alert' : 'status' })
   return {

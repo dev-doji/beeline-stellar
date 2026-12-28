@@ -184,7 +184,9 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
   // Buying at today's price starts from dollars. Everything else is counted in units.
   const inCash = !ownPrice && buying
   const cost = ownPrice && buying ? (amount.value * price.value) / UNIT : 0n
-  const have = buying ? account?.usdc : held?.units
+  // Units put up for sale on the Market page cannot be sold a second time.
+  const spare = (held?.units ?? 0n) - listed(account, asset.code)
+  const have = buying ? account?.usdc : held && (spare > 0n ? spare : 0n)
   const needed = ownPrice && buying ? cost : amount.value
   const offersIn = quote && !quote.loading
   const estimate = buying && !ownPrice && offersIn && amount.value > 0n ? quoteFor(quote.book, true, amount.value) : null
@@ -193,7 +195,7 @@ function TradeForm({ asset, title, quote, buying, state, account, wallet, now, b
 
   let problem = amount.problem || (ownPrice ? price.problem : '')
   if (!problem && account && needed > (have ?? 0n)) {
-    problem = buying ? `You have ${money(have ?? 0n)} to spend.` : `You have ${format(have ?? 0n)} units to sell.`
+    problem = buying ? `You have ${money(have ?? 0n)} to spend.` : `You have ${format(have ?? 0n)} units free to sell.`
   }
   if (!problem && estimate && !estimate.filled) problem = 'Nobody is offering that much right now. Try a smaller amount.'
   const complete = amount.value > 0n && !problem && (ownPrice ? price.value > 0n : buying ? estimate?.filled : Boolean(sale))

@@ -110,7 +110,7 @@ Open http://localhost:5173/trade/ and choose **Start free**. There is nothing to
 
 The offers on the exchange come from a test market maker. To refill them on your own deployment, run `npm run market`.
 
-No environment variables are needed. One optional part is switched off on the live site: a naira cash-out panel (`api/switch.js`, `CashOut.jsx`) that appears only when `SWITCH_SANDBOX_KEY` is set, and works with Switch's sandbox, so no money moves.
+No environment variables are needed. One optional part is switched off on the live site: a naira cash-out panel (`api/switch.js`, `CashOut.jsx`) that appears only when `SWITCH_SANDBOX_KEY` is set, and was built for Switch's sandbox, so no money moves. **It does not work today:** on 27 December 2026 Switch answered that Stellar USDC is supported neither for cashing out nor for buying with naira.
 
 ### Tests
 
