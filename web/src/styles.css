@@ -134,7 +134,8 @@ main { max-width: 1200px; min-height: 60vh; margin-inline: auto; padding: 24px 3
 .approve, .sale { display: grid; gap: 10px; justify-items: start; }
 .sale { background: var(--tint); margin-bottom: 20px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
 .sale .total { font: 500 2.5rem/1.2 var(--display); }
-.sale button { background: var(--card); }
+.sale button:not(.primary) { background: var(--card); }
+.sale button.primary:disabled { background: var(--mint); color: var(--on-green); opacity: 0.55; }
 
 .switch.wide { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; background: var(--well); }
 .switch button { min-height: 40px; background: transparent; color: var(--muted); font-size: 0.875rem; }
