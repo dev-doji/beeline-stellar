@@ -467,3 +467,9 @@ input:not([type='checkbox']):focus-visible, textarea:focus-visible { outline: no
 .sign-in .way span { display: grid; flex: 1; gap: 2px; }
 .sign-in .way small { color: var(--muted); font-size: 0.8125rem; }
 .sign-in .way em { color: var(--muted); font-size: 0.75rem; font-style: normal; }
+
+/* ---- one shape for every button: fully rounded. Rows that carry a whole record stay cards. ---- */
+button:not(.items li > [role='radio']), .button, .drop-button, .menu a, .side nav a, .side-foot a,
+.choices, .tabs, .ranges, .switch, .quick { border-radius: 999px !important; }
+.sign-in .way { padding-left: 20px; padding-right: 20px; }
+.sign-in .way i { border-radius: 50%; }
